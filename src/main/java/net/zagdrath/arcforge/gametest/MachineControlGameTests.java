@@ -347,7 +347,7 @@ public final class MachineControlGameTests {
     static void shellArraysCoverage(GameTestHelper helper) {
         SteamGameTests.buildShell(helper, new BlockPos(0, 1, 0), Direction.Axis.Y, 4, ModBlocks.STEAM_BOILER_ARRAY_CASING.get(), new BlockPos(1, 2, 0));
         SteamGameTests.buildShell(helper, new BlockPos(0, 1, 4), Direction.Axis.X, 3, ModBlocks.STEAM_TURBINE_ARRAY_CASING.get());
-        SteamGameTests.buildShell(helper, new BlockPos(4, 1, 0), Direction.Axis.X, 5, ModBlocks.GAS_TURBINE_ARRAY_CASING.get());
+        SteamGameTests.buildShell(helper, new BlockPos(4, 1, 0), Direction.Axis.X, 7, ModBlocks.GAS_TURBINE_ARRAY_CASING.get());
         helper.startSequence()
                 .thenIdle(3)
                 .thenExecute(() -> {
@@ -1215,7 +1215,7 @@ public final class MachineControlGameTests {
         MultiblockTestHelpers.buildCube(helper, new BlockPos(4, 1, 4), ModBlocks.CONDENSER_ARRAY_CASING.get());
         SteamGameTests.buildShell(helper, new BlockPos(8, 1, 4), Direction.Axis.Y, 4, ModBlocks.STEAM_BOILER_ARRAY_CASING.get());
         SteamGameTests.buildShell(helper, new BlockPos(0, 1, 8), Direction.Axis.X, 3, ModBlocks.STEAM_TURBINE_ARRAY_CASING.get());
-        SteamGameTests.buildShell(helper, new BlockPos(4, 1, 8), Direction.Axis.X, 5, ModBlocks.GAS_TURBINE_ARRAY_CASING.get());
+        SteamGameTests.buildShell(helper, new BlockPos(4, 1, 8), Direction.Axis.X, 7, ModBlocks.GAS_TURBINE_ARRAY_CASING.get());
         helper.startSequence()
                 .thenIdle(3)
                 .thenExecute(() -> checkRoles(helper, "Array", new BlockPos(1, 2, 1), new BlockPos(5, 2, 1), new BlockPos(9, 2, 1), new BlockPos(1, 2, 5),

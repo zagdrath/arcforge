@@ -50,7 +50,7 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
 
     public static final Identifier UID = Identifier.fromNamespaceAndPath(Arcforge.MODID, "steam_cycle");
 
-    public enum Kind { SUPERHEATER, CONDENSER, TURBINE, BOILER, NUCLEAR_TURBINE, HELIUM_TURBINE }
+    public enum Kind { SUPERHEATER, CONDENSER, TURBINE, BOILER, NUCLEAR_TURBINE, HELIUM_TURBINE, HRSG }
 
     // Superheater: a = the input grade (-1 none), b = the grade made (-1 passing through), c = mB/t, d = °C.
     // Condenser: c = mB/t condensed. Turbine: a = 1 with an Exhaust port, b = 1 with the vacuum bonus, c = mB of exhaust,
@@ -61,6 +61,9 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
     // low-pressure casing's number times 256 and how many there are times 4096.
     // Helium turbine: b = the Hot Helium coming in (mB/t), c = its rated flow (mB/t), d = the HeliumTurbineLayout.Part the
     // block shows, plus 1 (0 unknown), its Spot times 16, its power turbine's number times 256 and how many times 4096.
+    // HRSG: a = the gas temperature after the duct burners (°C) plus the HrsgLayout.Part the block shows plus 1 times 8192,
+    // and its Spot times 65536; b = the gas it cooled (mB/t); c = High-Pressure (or Superheated) Steam made, plus 1 << 30
+    // when superheated; d = Steam made at low pressure.
     public record Data(int kind, int a, int b, int c, int d) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Data> STREAM_CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Data::kind,
@@ -114,6 +117,18 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
             }
             return new Data(Kind.NUCLEAR_TURBINE.ordinal(), (turbine.hasExhaust() ? 1 : 0) | (turbine.isTripped() ? 2 : 0),
                     (int) Math.round(turbine.getInflow()), turbine.minFlow(), where);
+        }
+        var hrsgMaster = blockEntity instanceof net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity casing ? casing.getMaster() : null;
+        if (hrsgMaster instanceof net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity hrsg) {
+            int where = 0;
+            ShellStructure.Shell shell = hrsg.getShell();
+            net.zagdrath.arcforge.steam.HrsgLayout layout = hrsg.layout();
+            if (shell != null && layout != null && shell.contains(accessor.getPosition())) {
+                where = (layout.partAt(layout.canonicalBlockU(shell, accessor.getPosition())).ordinal() + 1) << 13
+                        | layout.spotAt(shell, accessor.getPosition()).ordinal() << 16;
+            }
+            return new Data(Kind.HRSG.ordinal(), Math.min(hrsg.getFiredCelsius(), 8191) | where, hrsg.getGasIn(),
+                    hrsg.getHighMade() | (hrsg.isSuperheating() ? 1 << 30 : 0), hrsg.getLowMade());
         }
         var heliumMaster = blockEntity instanceof HeliumGasTurbineBlockEntity casing ? casing.getMaster() : null;
         if (heliumMaster instanceof HeliumGasTurbineBlockEntity turbine) {
@@ -188,6 +203,24 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
                         }
                         if ((data.a() & 1) == 0) {
                             tooltip.add(Component.translatable("gui.arcforge.turbine.venting").withStyle(ChatFormatting.GRAY));
+                        }
+                    }
+                    case HRSG -> {
+                        int part = (data.a() >> 13 & 7) - 1;
+                        if (part >= 0 && part < net.zagdrath.arcforge.steam.HrsgLayout.Part.values().length) {
+                            tooltip.add(Component.translatable("jade.arcforge.turbine.section",
+                                    Component.translatable(net.zagdrath.arcforge.steam.HrsgLayout.Part.values()[part].translationKey())).withStyle(ChatFormatting.GRAY));
+                        }
+                        int spot = data.a() >> 16 & 15;
+                        if (spot > 0 && spot < net.zagdrath.arcforge.steam.HrsgLayout.Spot.values().length) {
+                            tooltip.add(Component.translatable(net.zagdrath.arcforge.steam.HrsgLayout.Spot.values()[spot].translationKey())
+                                    .withStyle(ChatFormatting.GRAY));
+                        }
+                        if (data.b() > 0) {
+                            tooltip.add(Component.translatable("jade.arcforge.hrsg.gas", display.humanReadableNumber(data.b(), "", false), data.a() & 8191));
+                            boolean superheated = (data.c() & 1 << 30) != 0;
+                            tooltip.add(Component.translatable(superheated ? "jade.arcforge.hrsg.steam_superheated" : "jade.arcforge.hrsg.steam",
+                                    display.humanReadableNumber(data.c() & ~(1 << 30), "", false), display.humanReadableNumber(data.d(), "", false)));
                         }
                     }
                     case HELIUM_TURBINE -> {

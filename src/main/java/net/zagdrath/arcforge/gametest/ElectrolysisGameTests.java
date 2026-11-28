@@ -208,11 +208,12 @@ public final class ElectrolysisGameTests {
         helper.assertTrue(Math.abs(EnergyBalance.thermoelectricFePerHu() - 1.725) < 0.001, "Thermoelectric route is " + EnergyBalance.thermoelectricFePerHu());
         double hydrogen = EnergyBalance.recoverableFePerMb(ModFluids.HYDROGEN.get());
         helper.assertTrue(Math.abs(hydrogen - 60 * 2.0 * best) < 1e-6, "Hydrogen gives back " + hydrogen + " FE/mB");
-        // The Gas Turbine Array burns it straight to FE (1.5 x 1.12 on Lubricant, plus a quarter of the heat as
-        // exhaust raising steam: 4.30 FE per HU), under the upgraded burner route (20.79), so the floor stays the
-        // burner's. recoverableFePerMb takes the larger of the two if the turbine is ever tuned past it.
+        // The Gas Turbine Array burns it straight to FE (7.0 x 1.12 on Lubricant, plus six tenths of the heat as
+        // exhaust, counted at the best steam route though an HRSG gets less: 14.12 FE per HU), under the upgraded
+        // burner route (20.94), so the floor stays the burner's. recoverableFePerMb takes the larger of the two if the
+        // turbine is ever tuned past it.
         double turbine = 60 * EnergyBalance.gasTurbineFePerHu(1_400);
-        helper.assertTrue(Math.abs(turbine / 60 - (1.5 * 1.12 + 0.25 * best)) < 1e-6, "The Gas Turbine route is " + turbine / 60 + " FE/HU");
+        helper.assertTrue(Math.abs(turbine / 60 - (7.0 * 1.12 + 0.6 * best)) < 1e-6, "The Gas Turbine route is " + turbine / 60 + " FE/HU");
         helper.assertTrue(hydrogen >= turbine, "Hydrogen gives back " + hydrogen + " FE/mB, less than the Gas Turbine's " + turbine);
         helper.assertTrue(EnergyBalance.recoverableFePerMb(ModFluids.OXYGEN.get()) == 0.0, "Oxygen burns");
 

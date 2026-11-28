@@ -34,6 +34,7 @@ import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.EnergyHandlerUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -46,9 +47,6 @@ import net.zagdrath.arcforge.conduit.ConnectionMode;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
 import net.zagdrath.arcforge.heat.BurnerFuel;
 import net.zagdrath.arcforge.heat.FlueGas;
-import net.zagdrath.arcforge.heat.HeatBuffer;
-import net.zagdrath.arcforge.heat.HeatHandler;
-import net.zagdrath.arcforge.machine.MachineOutputs;
 import net.zagdrath.arcforge.machine.MachineStatus;
 import net.zagdrath.arcforge.machine.PowerGeneration;
 import net.zagdrath.arcforge.machine.config.RedstoneMode;
@@ -59,8 +57,8 @@ import net.zagdrath.arcforge.menu.multiblock.GasTurbineArrayMenu;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
 import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.registry.ModBlockEntityTypes;
-import net.zagdrath.arcforge.registry.ModCapabilities;
 import net.zagdrath.arcforge.registry.ModSounds;
+import net.zagdrath.arcforge.steam.ExhaustGas;
 import net.zagdrath.arcforge.steam.Lubricant;
 import net.zagdrath.arcforge.transfer.AutomationResourceHandler;
 import net.zagdrath.arcforge.transfer.energy.GeneratorEnergyHandler;
@@ -70,30 +68,31 @@ import net.zagdrath.arcforge.machine.output.OutputLimit;
 import net.zagdrath.arcforge.machine.output.OutputLimited;
 
 // The Gas Turbine Array (see ShellMultiblockBlockEntity): a turbine 5 to 9 blocks long that burns Fuel Burner fuels
-// straight to FE. It burns up to maxFuelHeatPerLength x L HU/t of fuel (2,500 x L: about 34,000 FE/t at 9 long) (the
+// straight to FE. It burns up to maxFuelHeatPerLength x L HU/t of fuel (2,500 x L: about 157,000 FE/t at 9 long) (the
 // limit is heat, so Hydrogen's thin HU/mB isn't punished), scaled by the throttle: full in the standard redstone modes,
-// signal / 15 in THROTTLE. Each HU makes simpleCycleFactor FE (1.5), less for fuels burning cooler than the reference
-// temperature, scaled by how close the rotor is to its speed, +8% with lubricant (+12% with Lubricant), and times
-// power.generationMultiplier. Its output cap is its full-throttle lubricated output, and its FE buffer
-// energyBufferTicks of that. A quarter of the heat leaves as exhaust at half the burn temperature, pushed out of Heat
-// ports (a Steam Boiler Array takes it) or vented. One end is the intake, which needs air in front of it; the other is
-// the exhaust. Starting takes 20 ticks of ignition; running dry is a flameout, and it waits 20 ticks before it can
-// ignite again. With a Gas Output port (named Flue Gas) it gives off Carbon Dioxide through it while burning carbon
-// fuels, in proportion to the fuel's heat (see FlueGas); Hydrogen gives none, and with no such port nothing changes.
+// signal / 15 in THROTTLE. Each HU makes simpleCycleFactor FE (7.0, a real gas turbine's 35-40%), less for fuels burning
+// cooler than the reference temperature, scaled by how close the rotor is to its speed, +8% with lubricant (+12% with
+// Lubricant), and times power.generationMultiplier. Its output cap is its full-throttle lubricated output, and its FE
+// buffer energyBufferTicks of that. exhaustFraction of the heat (0.6) leaves as Hot Exhaust Gas at half the burn
+// temperature (see ExhaustGas: its heat follows its temperature), pushed out of Exhaust ports into Pressurized Conduits
+// or a touching Heat Recovery Steam Generator; what nothing has taken by the next tick is vented. One end is the
+// intake, which needs air in front of it; the other is the exhaust. Starting takes 20 ticks of ignition; running dry is a
+// flameout, and it waits 20 ticks before it can ignite again. Burning a carbon fuel, its Carbon Dioxide (in proportion to
+// the fuel's heat, see FlueGas) travels with the exhaust gas; the share in exhaust that vents goes out of its Gas Output
+// ports (named Flue Gas) instead, if it has any. Hydrogen gives none. Turbines saved with Heat ports get Exhaust ports
+// in their place.
 public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited {
     public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
     // Eight blades look the same every 45°, so a turn of more than 22.5° a tick would look like it went
     // backwards; the stagger hides most of that, and full speed turns 60° a tick.
     private static final double MAX_DEGREES_PER_TICK = 60.0;
-    private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.ENERGY, SideMode.LUBRICANT, SideMode.HEAT, SideMode.GAS_OUTPUT);
+    private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.ENERGY, SideMode.LUBRICANT, SideMode.EXHAUST,
+            SideMode.GAS_OUTPUT);
     // The rotor's state is sent to clients at most this often, and only once it has changed noticeably: the speed or
     // the load by SYNC_SHARE of full, the exhaust's heat by EXHAUST_SHARE of what it was (or the venting stops or starts).
     private static final int SYNC_INTERVAL = 10;
     private static final double SYNC_SHARE = 0.02, EXHAUST_SHARE = 0.05;
     private static final int SIGNAL_CHECK_INTERVAL = 10;
-    // The hottest exhaust (Hydrogen, 1,400°C x 0.5, with room above).
-    private static final int EXHAUST_MAX_CELSIUS = 1_400;
-    private static final int MAX_LENGTH = 9;
 
     public enum Phase {
         OFF, IGNITING, RUNNING;
@@ -112,14 +111,17 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
     private final FilteredFluidTank lubricant;
     private final ResourceHandler<FluidResource> lubricantInput;
     private final ResourceHandler<FluidResource> fluidAutomation;
-    private final HeatBuffer exhaust;
-    private final HeatHandler exhaustOutput;
+    // Hot Exhaust Gas made this tick, waiting for the Exhaust ports (and conduits pulling on their own tick) until the next.
+    private final FilteredFluidTank exhaust;
+    private final ResourceHandler<FluidResource> exhaustOutput;
     private final ContainerData data;
     private final List<BlockCapabilityCache<EnergyHandler, @Nullable Direction>> energyTargets = new ArrayList<>();
-    private final List<BlockCapabilityCache<HeatHandler, @Nullable Direction>> heatTargets = new ArrayList<>();
+    private final List<BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction>> exhaustTargets = new ArrayList<>();
     private final List<BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction>> flueTargets = new ArrayList<>();
     private final FlueGas flue;
     private boolean targetsDirty = true;
+    // Whether Heat ports from before the exhaust was a gas have been turned into Exhaust ports.
+    private boolean portsMigrated;
 
     private Phase phase = Phase.OFF;
     private int ignitionLeft;
@@ -138,6 +140,9 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
     private int fePerTick;
     private int exhaustHu;
     private int exhaustCelsius;
+    private int exhaustMb;
+    // Exhaust gas owed below a whole mB, carried to the next tick.
+    private double exhaustOwed;
     // Exhaust vented last tick (HU): what nothing took.
     private int ventedHu;
     private float syncedRpm;
@@ -155,15 +160,13 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
                 new SideConfig(SideMode.NONE, SideMode.NONE, SideMode.NONE, SideMode.NONE, SideMode.NONE, SideMode.NONE),
                 SIDE_MODES);
         this.energy = newEnergy(5);
-        this.fuel = new FilteredFluidTank(ArcforgeConfig.GAS_TURBINE_TANK_PER_LENGTH.getAsInt() * 5, GasTurbineArrayBlockEntity::isFuel, this::setChanged);
+        this.fuel = new FilteredFluidTank(ArcforgeConfig.GAS_TURBINE_TANK_PER_LENGTH.getAsInt() * GasTurbineArrayCasingBlock.MIN_LENGTH, GasTurbineArrayBlockEntity::isFuel, this::setChanged);
         this.fuelInput = new AutomationResourceHandler<>(fuel, index -> true, index -> false);
         this.lubricant = new FilteredFluidTank(ArcforgeConfig.TURBINE_ARRAY_LUBRICANT_CAPACITY.getAsInt(), Lubricant::isLubricant, this::setChanged);
         this.lubricantInput = new AutomationResourceHandler<>(lubricant, index -> true, index -> false);
         this.fluidAutomation = new CombinedResourceHandler<>(fuelInput, lubricantInput);
-        // Twenty ticks of a full-length array's exhaust.
-        this.exhaust = new HeatBuffer((int) Math.ceil(20 * ArcforgeConfig.GAS_TURBINE_MAX_HU_PER_LENGTH.getAsInt() * MAX_LENGTH
-                * ArcforgeConfig.GAS_TURBINE_EXHAUST_FRACTION.getAsDouble()), EXHAUST_MAX_CELSIUS, this::setChanged);
-        this.exhaustOutput = exhaust.output();
+        this.exhaust = new FilteredFluidTank(ArcforgeConfig.GAS_TURBINE_EXHAUST_TANK.getAsInt(), ExhaustGas::is, this::setChanged);
+        this.exhaustOutput = new AutomationResourceHandler<>(exhaust, index -> false, index -> true);
         this.flue = new FlueGas(ArcforgeConfig.FLUE_GAS_ARRAY_TANK_CAPACITY.getAsInt(), this::setChanged);
         this.data = new WideIntContainerData(GasTurbineArrayMenu.DATA_VALUES) {
             @Override
@@ -190,6 +193,7 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
                     case GasTurbineArrayMenu.DATA_EXHAUST_HU -> exhaustHu;
                     case GasTurbineArrayMenu.DATA_EXHAUST_CELSIUS -> exhaustCelsius;
                     case GasTurbineArrayMenu.DATA_VENTED_HU -> ventedHu;
+                    case GasTurbineArrayMenu.DATA_EXHAUST_MB -> exhaustMb;
                     case GasTurbineArrayMenu.DATA_FE_PER_MB_X10 -> (int) Math.round(fePerMb(BurnerFuel.of(fuel.getResource(0))) * 10.0);
                     default -> 0;
                 };
@@ -230,26 +234,51 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
 
     public int getLength() {
         ShellStructure.Shell shell = getShell();
-        return shell != null ? shell.length() : 5;
+        return shell != null ? shell.length() : GasTurbineArrayCasingBlock.MIN_LENGTH;
+    }
+
+    // How big it is for its rating: a block of length of a 3x3 counts 1, a wider one width x height / 9 a block, so a
+    // 3x3x9 counts 9, a 5x5x9 25 and a 7x7x21 114.33.
+    public static double sections(ShellStructure.Shell shell) {
+        return shell.length() * shell.a() * shell.b() / 9.0;
+    }
+
+    // Width x height x length, as the title shows it.
+    public String sizeText() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null) {
+            return "3×3×" + GasTurbineArrayCasingBlock.MIN_LENGTH;
+        }
+        int width = shell.size(shell.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X);
+        return width + "×" + shell.size(Direction.Axis.Y) + "×" + shell.length();
+    }
+
+    public double getSections() {
+        ShellStructure.Shell shell = getShell();
+        return shell != null ? sections(shell) : GasTurbineArrayCasingBlock.MIN_LENGTH;
     }
 
     public int maxHuPerTick() {
-        return ArcforgeConfig.GAS_TURBINE_MAX_HU_PER_LENGTH.getAsInt() * getLength();
+        return (int) Math.round(ArcforgeConfig.GAS_TURBINE_MAX_HU_PER_LENGTH.getAsInt() * getSections());
     }
 
-    // The most FE/t it makes at this length: full throttle on a fuel at the reference temperature, lubricated, times
-    // the power multiplier. Also the most its energy ports push out a tick.
-    public static int maxOutput(int length) {
-        return PowerGeneration.cap((double) ArcforgeConfig.GAS_TURBINE_MAX_HU_PER_LENGTH.getAsInt() * length
+    // The most FE/t it makes at this size (in sections): full throttle on a fuel at the reference temperature,
+    // lubricated, times the power multiplier. Also the most its energy ports push out a tick.
+    public static int maxOutput(double sections) {
+        return PowerGeneration.cap(Math.round(ArcforgeConfig.GAS_TURBINE_MAX_HU_PER_LENGTH.getAsInt() * sections)
                 * ArcforgeConfig.GAS_TURBINE_SIMPLE_CYCLE_FACTOR.getAsDouble() * Lubricant.best());
     }
 
     public int maxOutput() {
-        return maxOutput(getLength());
+        return maxOutput(getSections());
     }
 
-    private GeneratorEnergyHandler newEnergy(int length) {
-        int output = maxOutput(length);
+    private int tankCapacity(double sections) {
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(ArcforgeConfig.GAS_TURBINE_TANK_PER_LENGTH.getAsInt() * sections));
+    }
+
+    private GeneratorEnergyHandler newEnergy(double sections) {
+        int output = maxOutput(sections);
         long capacity = (long) output * ArcforgeConfig.GAS_TURBINE_ENERGY_BUFFER_TICKS.getAsInt();
         return new GeneratorEnergyHandler((int) Math.min(Integer.MAX_VALUE, capacity), output, this::setChanged);
     }
@@ -283,8 +312,8 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
     public void setShell(ShellStructure.@Nullable Shell shell) {
         super.setShell(shell);
         if (shell != null) {
-            fuel.setCapacity(ArcforgeConfig.GAS_TURBINE_TANK_PER_LENGTH.getAsInt() * shell.length());
-            GeneratorEnergyHandler resized = newEnergy(shell.length());
+            fuel.setCapacity(tankCapacity(sections(shell)));
+            GeneratorEnergyHandler resized = newEnergy(sections(shell));
             if (resized.getCapacityAsInt() != energy.getCapacityAsInt()) {
                 resized.generate(energy.getAmountAsInt());
                 energy = resized;
@@ -358,6 +387,9 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         if (shell == null) {
             return;
         }
+        if (!portsMigrated) {
+            migratePorts(level);
+        }
         long time = level.getGameTime();
         if (!intakeChecked || time % ArcforgeConfig.GAS_TURBINE_INTAKE_CHECK_INTERVAL.getAsInt() == 0) {
             intakeOpen = openAt(level, shell, intakeEnd);
@@ -425,11 +457,16 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         if (rpm < 0.5 && target == 0) {
             rpm = 0;
         }
-        // Exhaust nothing took since last tick is vented. Heat ports push it out in pushHeat, but Thermodynamic
-        // Conduits pull it on their own tick, after this one, so it has to wait a tick for them.
-        ventedHu = exhaust.bleed(exhaust.getStored());
+        if (targetsDirty) {
+            refreshTargets(level);
+        }
+        // Exhaust gas nothing took since last tick is vented (its Carbon Dioxide out of a Flue Gas port, if there is one).
+        // Exhaust ports push it out in pushExhaust, but Pressurized Conduits pull it on their own tick, after this one, so it
+        // has to wait a tick for them.
+        ventedHu = vent();
         fePerTick = 0;
         exhaustHu = 0;
+        exhaustMb = 0;
         if (burnedHu > 0 && burning != null) {
             int celsius = burnTemperature(burning);
             double spun = Mth.clamp(rpm / Math.max(target, 1.0), 0.0, 1.0);
@@ -439,25 +476,15 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
                 useLubricant();
             }
             exhaustHu = (int) Math.round(burnedHu * ArcforgeConfig.GAS_TURBINE_EXHAUST_FRACTION.getAsDouble());
-            exhaustCelsius = exhaustCelsius(burning);
-            exhaust.setProducingAt(exhaustCelsius);
-            exhaust.add(exhaustHu);
-            if (!flueTargets.isEmpty()) {
-                controlState.producedFluid(flue.emit(burnedHu, carbon));
-            } else {
-                flue.idle();
-            }
+            exhaustCelsius = ExhaustGas.snap(exhaustCelsius(burning));
+            makeExhaust(carbon);
             setChanged();
         } else {
-            exhaust.setProducing(false);
-            flue.idle();
-        }
-        if (targetsDirty) {
-            refreshTargets(level);
+            exhaustOwed = 0;
         }
         flue.pushTo(flueTargets);
-        // Exhaust heat goes out of the Heat ports; whatever nothing takes by next tick is vented (above).
-        pushHeat(level);
+        // Exhaust gas goes out of the Exhaust ports; whatever nothing takes by next tick is vented (above).
+        pushExhaust();
 
         status = status(allowed, hasFuel, target);
         pushEnergy(level);
@@ -477,6 +504,55 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
             syncedExhaustHu = exhaustHu;
             lastSync = time;
             sync();
+        }
+    }
+
+    // Vents the exhaust gas left from last tick; returns the heat it carried (HU). Its Carbon Dioxide goes into the flue for
+    // the Flue Gas ports, if there are any.
+    private int vent() {
+        int left = exhaust.getAmount();
+        if (left <= 0) {
+            flue.idle();
+            return 0;
+        }
+        FluidResource gas = exhaust.getResource(0);
+        ExhaustGas.State state = ExhaustGas.state(gas);
+        try (Transaction tx = Transaction.openRoot()) {
+            exhaust.extract(0, gas, left, tx);
+            tx.commit();
+        }
+        flue.idle();
+        if (!flueTargets.isEmpty() && state.carbonDioxide() > 0) {
+            controlState.producedFluid(flue.add(left * state.carbonDioxide() / 1_000.0));
+        }
+        return (int) Math.round(left * ExhaustGas.heatPerMb(state.celsius()));
+    }
+
+    // This tick's exhaust as Hot Exhaust Gas: exhaustHu at exhaustCelsius, with the fuel's Carbon Dioxide (if a carbon
+    // fuel) in mB per 1,000 mB of gas. Gas too cool to carry heat past the stack is lost straight away.
+    private void makeExhaust(boolean carbon) {
+        double exact = ExhaustGas.mbFor(exhaustHu, exhaustCelsius);
+        if (exact <= 0) {
+            ventedHu += exhaustHu;
+            return;
+        }
+        exhaustOwed += exact;
+        int whole = (int) exhaustOwed;
+        exhaustOwed -= whole;
+        if (whole <= 0) {
+            return;
+        }
+        int carbonDioxide = carbon ? (int) Math.round(FlueGas.carbonDioxideFor(burnedHu) / exact * 1_000.0) : 0;
+        int fit = Math.min(whole, exhaust.getSpace());
+        if (fit > 0) {
+            try (Transaction tx = Transaction.openRoot()) {
+                exhaustMb = exhaust.insert(0, ExhaustGas.of(exhaustCelsius, carbonDioxide), fit, tx);
+                tx.commit();
+            }
+            controlState.producedFluid(exhaustMb);
+        }
+        if (whole > fit) {
+            ventedHu += (int) Math.round((whole - fit) * ExhaustGas.heatPerMb(exhaustCelsius));
         }
     }
 
@@ -554,7 +630,7 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
 
     // 1 mB every lubricantInterval ticks for every 3 blocks of length (as the Steam Turbine Array).
     private void useLubricant() {
-        lubricantUsed += getLength() / 3.0 / ArcforgeConfig.TURBINE_ARRAY_LUBRICANT_INTERVAL.getAsInt();
+        lubricantUsed += getSections() / 3.0 / ArcforgeConfig.TURBINE_ARRAY_LUBRICANT_INTERVAL.getAsInt();
         int whole = (int) Math.min(Math.floor(lubricantUsed), lubricant.getAmount());
         if (whole > 0) {
             lubricantUsed -= whole;
@@ -570,14 +646,14 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
     private void refreshTargets(ServerLevel level) {
         targetsDirty = false;
         energyTargets.clear();
-        heatTargets.clear();
+        exhaustTargets.clear();
         flueTargets.clear();
         for (MultiblockPorts.Port port : MultiblockPorts.list(level, this)) {
             BlockPos target = port.pos().relative(port.face()).immutable();
             if (port.mode() == SideMode.ENERGY) {
                 energyTargets.add(BlockCapabilityCache.create(Capabilities.Energy.BLOCK, level, target, port.face().getOpposite()));
-            } else if (port.mode() == SideMode.HEAT) {
-                heatTargets.add(BlockCapabilityCache.create(ModCapabilities.HEAT, level, target, port.face().getOpposite()));
+            } else if (port.mode() == SideMode.EXHAUST) {
+                exhaustTargets.add(BlockCapabilityCache.create(Capabilities.Fluid.BLOCK, level, target, port.face().getOpposite()));
             } else if (port.mode() == SideMode.GAS_OUTPUT) {
                 flueTargets.add(BlockCapabilityCache.create(Capabilities.Fluid.BLOCK, level, target, port.face().getOpposite()));
             }
@@ -600,21 +676,38 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         }
     }
 
-    private void pushHeat(ServerLevel level) {
-        if (targetsDirty) {
-            refreshTargets(level);
-        }
-        if (exhaust.getStored() <= 0) {
-            return;
-        }
-        // At least what it's making, so none of it is lost when the contact rate is lower.
-        int rate = Math.max(ArcforgeConfig.HEAT_CONTACT_RATE.getAsInt(), exhaustHu);
-        for (BlockCapabilityCache<HeatHandler, @Nullable Direction> target : heatTargets) {
-            HeatHandler handler = target.getCapability();
+    // Pushes the exhaust gas into what touches the Exhaust ports (a Pressurized Conduit, an HRSG's Exhaust port).
+    private void pushExhaust() {
+        for (BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction> target : exhaustTargets) {
+            if (exhaust.getAmount() <= 0) {
+                return;
+            }
+            ResourceHandler<FluidResource> handler = target.getCapability();
             if (handler != null) {
-                MachineOutputs.moveHeat(exhaust, handler, rate);
+                ResourceHandlerUtil.move(exhaustOutput, handler, resource -> true, exhaust.getAmount(), null);
             }
         }
+    }
+
+    // Turns Heat ports saved from before the exhaust was a gas into Exhaust ports.
+    private void migratePorts(ServerLevel level) {
+        portsMigrated = true;
+        for (MultiblockPorts.Port port : MultiblockPorts.list(level, this)) {
+            if (port.mode() == SideMode.HEAT) {
+                MultiblockPorts.set(level, this, port.pos(), SideMode.EXHAUST, port.face());
+            }
+        }
+    }
+
+    // A new turbine's exhaust port: in the middle of its exhaust end, facing out, where an HRSG's inlet duct meets it.
+    @Override
+    public java.util.Map<BlockPos, MultiblockPorts.DefaultPort> defaultPorts(Level level) {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null) {
+            return java.util.Map.of();
+        }
+        Direction.AxisDirection end = intakeEnd.opposite();
+        return java.util.Map.of(shell.endCenter(end), new MultiblockPorts.DefaultPort(SideMode.EXHAUST, Direction.fromAxisAndDirection(shell.axis(), end)));
     }
 
     public GeneratorEnergyHandler getEnergy() {
@@ -649,8 +742,14 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         return burnedHu;
     }
 
-    public HeatBuffer getExhaust() {
+    // The Hot Exhaust Gas made this tick, waiting for the Exhaust ports.
+    public FilteredFluidTank getExhaust() {
         return exhaust;
+    }
+
+    // mB of Hot Exhaust Gas made last tick.
+    public int getExhaustMb() {
+        return exhaustMb;
     }
 
     public int getExhaustHu() {
@@ -725,6 +824,7 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
             case INPUT -> fuelInput;
             case LUBRICANT -> lubricantInput;
             case GAS_OUTPUT -> flue.getOutput();
+            case EXHAUST -> exhaustOutput;
             default -> null;
         };
     }
@@ -736,23 +836,16 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         return faceMode(pos, side) == SideMode.ENERGY ? energy : null;
     }
 
-    public @Nullable HeatHandler heatHandlerAt(BlockPos pos, @Nullable Direction side) {
-        if (side == null) {
-            return exhaustOutput;
-        }
-        return faceMode(pos, side) == SideMode.HEAT ? exhaustOutput : null;
-    }
-
     // Liquid fuel through fluid conduits and gaseous fuel (Hydrogen) through gas conduits, both into Input
-    // ports; lubricant through fluid conduits.
+    // ports; lubricant through fluid conduits; exhaust gas and flue gas out through gas conduits.
     @Override
     public ConnectionMode getConduitConnection(SideMode mode, ConduitType type) {
         return switch (type) {
-            case GAS -> mode == SideMode.INPUT ? ConnectionMode.INPUT : mode == SideMode.GAS_OUTPUT ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
+            case GAS -> mode == SideMode.INPUT ? ConnectionMode.INPUT
+                    : mode == SideMode.GAS_OUTPUT || mode == SideMode.EXHAUST ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
             case FLUID -> mode == SideMode.INPUT || mode == SideMode.LUBRICANT ? ConnectionMode.INPUT : ConnectionMode.NONE;
             case ENERGY -> mode == SideMode.ENERGY ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
-            case THERMAL -> mode == SideMode.HEAT ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
-            case ITEM -> ConnectionMode.NONE;
+            case THERMAL, ITEM -> ConnectionMode.NONE;
         };
     }
 
@@ -761,12 +854,14 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        fuel.setCapacity(ArcforgeConfig.GAS_TURBINE_TANK_PER_LENGTH.getAsInt() * getLength());
-        energy = newEnergy(getLength());
+        fuel.setCapacity(tankCapacity(getSections()));
+        energy = newEnergy(getSections());
         energy.deserialize(input.childOrEmpty("energy"));
         fuel.deserialize(input.childOrEmpty("fuel"));
         lubricant.deserialize(input.childOrEmpty("lubricant"));
         flue.load(input);
+        exhaust.deserialize(input.childOrEmpty("exhaust_gas"));
+        exhaustOwed = input.getDoubleOr("exhaust_owed", 0.0);
         phase = Phase.byId(input.getIntOr("phase", 0));
         ignitionLeft = input.getIntOr("ignition_left", 0);
         reignitionDelay = input.getIntOr("reignition_delay", 0);
@@ -780,6 +875,7 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         ventedHu = input.getIntOr("vented_hu", 0);
         syncedVenting = isVenting();
         exhaustHu = input.getIntOr("exhaust_hu", 0);
+        exhaustMb = input.getIntOr("exhaust_mb", 0);
         syncedExhaustHu = exhaustHu;
         targetsDirty = true;
     }
@@ -791,6 +887,8 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         fuel.serialize(output.child("fuel"));
         lubricant.serialize(output.child("lubricant"));
         flue.save(output);
+        exhaust.serialize(output.child("exhaust_gas"));
+        output.putDouble("exhaust_owed", exhaustOwed);
         output.putInt("phase", phase.ordinal());
         output.putInt("ignition_left", ignitionLeft);
         output.putInt("reignition_delay", reignitionDelay);
@@ -802,11 +900,12 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         output.putFloat("load", load());
         output.putInt("vented_hu", ventedHu);
         output.putInt("exhaust_hu", exhaustHu);
+        output.putInt("exhaust_mb", exhaustMb);
     }
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.arcforge.gas_turbine_array.sized", getLength());
+        return Component.translatable("container.arcforge.gas_turbine_array.sized", sizeText());
     }
 
     @Override

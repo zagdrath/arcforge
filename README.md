@@ -414,37 +414,72 @@ underneath the low-pressure exhaust neck (Exhaust, where a Condenser Array can s
 port on each; a port anywhere else gets a pipe
 from the machine out to it. Jade names the section and these spots.
 
-**Gas Turbine Array** (Hardened). A 3x3 tube 5 to 9 long along either horizontal axis, built like the Steam
-Turbine Array (Pressure Glass windows allowed, but the middle of each end must be a casing). It burns fuel
-straight to FE.
+**Gas Turbine Array** (Hardened). A tube 3 to 7 blocks wide and tall (each on its own) and 7 to 21 long along
+either horizontal axis, the Heat Recovery Steam Generator's sizes, built like the Steam Turbine Array (Pressure Glass
+windows allowed on its faces, but its edges and the middle of each end must be casings). It burns fuel straight to FE.
+Its rating counts each block of length of a 3x3 as one section and a wider one as width x height / 9 (a 5x5x9 is 25
+sections, a 7x7x21 114.3).
+
+- **Model.** Formed, it's drawn as one cold-end-drive gas turbine-generator set on a skid, sized to the array: the
+  exciter and generator (its red terminal box on the front) at the intake end, the inlet filter house standing on the
+  inlet plenum with its weather hoods facing the intake, the compressor, the combustion section ringed with combustor
+  cans and their yellow fuel manifold (the fuel module on the front), the heat-blued turbine, the exhaust diffuser and
+  the exhaust collector filling the exhaust end. A walkway with a yellow handrail runs along the front, and the casings
+  collide as the model, so you can walk it. Jade names the part you're looking at and the fitted port spots: the
+  exhaust collector (Exhaust), the fuel module (fuel input) and the generator terminals (energy), on the front's bottom
+  row.
 
 - **Intake and exhaust.** The end with air in front of its middle is the intake (the west or north end if
   both are open); the other is the exhaust. Block the intake and it shuts down. The intake's middle can't
   hold a port.
 - **Fuel.** Any `arcforge:burner_fuels` fuel not marked `"gas_turbine": false`: Naphtha, Light Oil, Kerosene,
-  Diesel, Ethanol, Hydrogen, Refinery Gas and Natural Gas (Heavy Oil, Creosote and the sour fuels are refused). 32,000 mB of tank per block of length, one fuel at a time;
+  Diesel, Ethanol, Hydrogen, Refinery Gas and Natural Gas (Heavy Oil, Creosote and the sour fuels are refused). 32,000 mB of tank per section, one fuel at a time;
   liquids through fluid conduits, Hydrogen through Pressurized Conduits.
-- **Output.** It burns up to 2,500 HU/t per block of length, at 1.5 FE per HU times the fuel's burn temperature
-  over 1,200°C (at most 1). Its output cap is its full-throttle lubricated output, and its FE buffer 400 ticks of that:
+- **Output.** It burns up to 2,500 HU/t per section, at 7 FE per HU (a real gas turbine's 35-40%) times the
+  fuel's burn temperature over 1,200°C (at most 1). Its output cap is its full-throttle lubricated output, and its FE
+  buffer 400 ticks of that:
 
-  | Fuel | FE/mB | 9-long max FE/t | mB/t (9-long) |
+  | Fuel | FE/mB | 3x3x9 max FE/t | mB/t (3x3x9) |
   |---|---|---|---|
-  | Naphtha | 600 | 33,750 | 56.3 |
-  | Light Oil | 312.5 | 28,125 | 90 |
-  | Ethanol | 337.5 | 25,313 | 75 |
-  | Hydrogen | 90 | 33,750 | 375 |
-  | Natural Gas | 82.5 | 33,750 | 409.1 |
+  | Naphtha | 2,800 | 157,500 | 56.3 |
+  | Light Oil | 1,458 | 131,250 | 90 |
+  | Ethanol | 1,575 | 118,125 | 75 |
+  | Hydrogen | 420 | 157,500 | 375 |
+  | Natural Gas | 385 | 157,500 | 409.1 |
 
 - **Throttle.** In the **Throttle** redstone mode the signal strength sets the fuel burned (signal 5 burns a
   third); the other modes run it flat out.
 - **Starting and stopping.** It ignites for a second before it burns. Running out of fuel is a flameout, and
   it waits a second before it relights. The rotor spools up in about 1.5 s (faster with Heavy Oil
   lubricant, which also adds 8%) and coasts down over about 4 s; output follows the rotor.
-- **Exhaust heat.** A quarter of the fuel's heat leaves at half its burn temperature (Naphtha: 600°C) through
-  Heat ports, e.g. into a Steam Boiler Array's Heat port for High-Pressure Steam, on top of the turbine's own
-  FE. With nowhere to go, it vents as a heat haze.
-- A new one has an energy port on the bottom-left block of the intake end, a heat port in the middle of the
-  exhaust end, and a fuel port under the middle of its length.
+- **Exhaust.** Six tenths of the fuel's heat leaves at half its burn temperature (Naphtha: 600°C) as **Hot Exhaust
+  Gas** out of Exhaust ports (a new array has one in the middle of its exhaust end), through Pressurized Conduits or
+  straight into a Heat Recovery Steam Generator. The gas carries its temperature (0.1 HU a mB for each °C over the
+  HRSG's 120°C stack) and a carbon fuel's Carbon Dioxide. With nowhere to go, it vents as a heat haze (its Carbon
+  Dioxide out of a Flue Gas port, if there is one).
+- A new one has an Exhaust port in the middle of its exhaust end; add the fuel and energy ports where you want them.
+
+**Heat Recovery Steam Generator** (Hardened). A box of HRSG Casings 3-7 wide, 3-7 tall and 7-21 long along either
+horizontal axis, filled with HRSG Tube Banks (Duct Burners and air also allowed inside); no windows. Its hot end is the
+end a Gas Turbine Array stands against when it forms.
+
+- **Recovery.** Each tube bank takes up to 400 HU/t from the gas, which it cools to the 120°C stack: the heat above
+  260°C boils High-Pressure Steam (6 HU a mB; Superheated at 9.33 from gas at 900°C or hotter), the heat below it Steam
+  (3.33 HU a mB), each worth about 6 FE per HU in a Steam Turbine Array. With no Output (Low-Pressure Steam) port it
+  runs single-pressure, everything as High-Pressure Steam. A mB of feedwater per mB of steam.
+- **Duct firing.** Each Duct Burner fires a Fuel Burner fuel (Input port) into the gas, up to 5,000 HU/t, into tube
+  capacity the exhaust leaves spare, never past the fuel's burn temperature or 1,000°C.
+- **Ports.** Exhaust (gas in), Input (feedwater and duct burner fuel), Steam (High-Pressure or Superheated out),
+  Output (Steam out), Gas Output (the stack's Carbon Dioxide). A new one gets them on its model's fitted spots: Exhaust
+  in the middle of the hot end, Input low on the front, Steam and Output on the top row of the back where each drum's
+  steam line comes down, Gas Output on the top row of the cold end under the stack.
+- **Combined cycle.** Per HU of fuel: a Firebox Array, large Steam Boiler Array and Steam Turbine Array make about
+  8.6 FE, a Gas Turbine Array alone 7, and a Gas Turbine Array with an HRSG and Steam Turbine Arrays about 10.6. Config:
+  the `heatRecoverySteamGenerator` section (beside `gasTurbineArray`).
+- **Model.** Formed, it's one packaged boiler: the inlet duct with its expansion joint and the feed pump skid under it,
+  the casing clad in corrugated aluminium on teal skids with access doors, two steam drums end to end along the roof
+  with their steam lines, safety valves and downcomers, a grating walkway with safety-yellow rails and a caged ladder,
+  a teal control cabinet, and the stack over a tapering hood with its sampling platform.
 
 **Superheater Array.** A solid box of Superheater Array Casings (Hardened tier), 3 to 7 blocks each way. A
 3×3×3 forms like the Arc Crushing Array; a bigger box forms as one connected casing, run from its minimum corner.

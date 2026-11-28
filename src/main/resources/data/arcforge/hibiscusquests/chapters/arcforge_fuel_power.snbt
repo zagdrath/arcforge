@@ -46,7 +46,7 @@
             title: "Gas Turbine Array",
             icon: "arcforge:gas_turbine_array_casing",
             description: [
-                "A hollow 3×3 tube 5 to 9 long (the middles of both ends are casings). It burns Naphtha, Light Oil, Kerosene, Diesel, Gasoline, Ethanol, Hydrogen, Refinery Gas, Natural Gas, Biogas or Syngas straight to FE, up to 33,750 FE/t at 9 long. Its exhaust heat comes out of a heat port for a combined cycle.",
+                "A hollow tube 3×3 to 7×7 across and 7 to 21 long (the middles of both ends are casings). It burns Naphtha, Light Oil, Kerosene, Diesel, Gasoline, Ethanol, Hydrogen, Refinery Gas, Natural Gas, Biogas or Syngas straight to FE, 7 FE per HU: up to 157,500 FE/t for a 3×3×9, about 2 million for a 7×7×21. Its Hot Exhaust Gas comes out of an Exhaust port for a combined cycle.",
                 "",
                 "**Covers:** {item:arcforge:gas_turbine_array_casing}"
             ],
@@ -81,6 +81,45 @@
             ]
         },
         {
+            id: "combined_cycle",
+            title: "Combined Cycle",
+            icon: "arcforge:hrsg_casing",
+            description: [
+                "Stand a Heat Recovery Steam Generator against the Gas Turbine Array's exhaust end: a box of HRSG Casings 3-7 across and 7-21 long, filled with HRSG Tube Banks. It cools the exhaust gas to the stack and boils steam for your Steam Turbine Arrays: about 10.6 FE per HU of fuel in all, against 7 for the turbine alone. Duct Burners inside fire extra fuel for more steam.",
+                "",
+                "**Covers:** {item:arcforge:hrsg_casing}, {item:arcforge:hrsg_tube_bank}, {item:arcforge:duct_burner}"
+            ],
+            x: 3d,
+            y: 0d,
+            shape: "hexagon",
+            size: 1.5d,
+            dependencies: ["gas_turbine"],
+            tasks: [
+                {
+                    type: "criterion",
+                    criterion: {
+                        trigger: "arcforge:multiblock_formed",
+                        conditions: {
+                            multiblock: "arcforge:heat_recovery_steam_generator"
+                        }
+                    },
+                    title: "Form the Heat Recovery Steam Generator",
+                    icon: "arcforge:hrsg_casing"
+                }
+            ],
+            rewards: [
+                {
+                    type: "item",
+                    item: "arcforge:hrsg_tube_bank",
+                    count: 16
+                },
+                {
+                    type: "xp_levels",
+                    levels: 12
+                }
+            ]
+        },
+        {
             id: "throttle_lever",
             title: "Throttle",
             icon: "arcforge:throttle_lever",
@@ -90,7 +129,7 @@
                 "**Covers:** {item:arcforge:throttle_lever}"
             ],
             x: 3d,
-            y: 0d,
+            y: 1.25d,
             dependencies: ["gas_turbine"],
             tasks: [
                 {
@@ -116,7 +155,7 @@
             icon: "arcforge:throttle_lever",
             description: ["A Gas Turbine Array at full speed on a throttle signal of 15."],
             x: 4.5d,
-            y: 0d,
+            y: 1.25d,
             shape: "gear",
             size: 1.5d,
             dependencies: ["throttle_lever"],
@@ -223,7 +262,7 @@
             icon: "arcforge:diesel_generator_casing",
             description: ["The 9-long Diesel Generator: 15,000 FE/t."],
             x: 3d,
-            y: 1.25d,
+            y: 2.5d,
             shape: "gear",
             size: 1.5d,
             dependencies: ["diesel_generator"],

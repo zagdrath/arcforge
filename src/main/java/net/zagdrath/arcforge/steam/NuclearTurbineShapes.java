@@ -12,8 +12,8 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
-// The formed Nuclear Steam Turbine's (and Helium Gas Turbine's) collision shape, taken from its model (NuclearTurbineMesh,
-// or HeliumTurbineMesh) as TurbineShapes takes
+// The formed Nuclear Steam Turbine's (and Helium Gas Turbine's and Gas Turbine Array's) collision shape, taken from its
+// model (NuclearTurbineMesh, HeliumTurbineMesh or GasTurbineMesh) as TurbineShapes takes
 // the Steam Turbine Array's: every pixel the model's still parts and shaft pass through, and every pixel they close off
 // from the air outside, so its parts are solid (px; x across, y up, u along), cut up by blocks. The hollow core is
 // air, so the shell's blocks carry it all: each its own block's pieces, and the first layer of the core is shared out
@@ -111,6 +111,14 @@ public final class NuclearTurbineShapes {
         HeliumTurbineMesh mesh = new HeliumTurbineMesh(layout, false);
         float[][] still = mesh.buildStatic(List.of());
         return new NuclearTurbineShapes(layout.length(), HeliumTurbineLayout.WIDTH, HeliumTurbineLayout.HEIGHT, still[0], still[1], mesh.buildRotor());
+    }
+
+    // The Gas Turbine Array's, whatever its cross-section (its model already turned end for end when its intake is the
+    // structure's positive end, so these are in the structure's frame as the others are).
+    public static NuclearTurbineShapes of(GasTurbineLayout layout) {
+        GasTurbineMesh mesh = new GasTurbineMesh(layout, false);
+        float[][] still = mesh.buildStatic(List.of());
+        return new NuclearTurbineShapes(layout.length(), layout.width(), layout.height(), still[0], still[1], mesh.buildRotor());
     }
 
     // The boxes of the shell block at (u, y, x) in the turbine's frame (see TurbineLayout.blockU and blockX), in its own

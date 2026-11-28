@@ -177,10 +177,11 @@ Water, heat and pressure: the boiler, turbine, superheater and condenser arrays,
 
 Power Generation · Gas turbines and diesel generators · gate: arcforge_steelmaking/hardened_alloy
 
-Burning refined fuel straight to FE: the Gas Turbine Array with its throttle and exhaust heat, and the V8, V12 and V16 Diesel Generators.
+Burning refined fuel straight to FE: the Gas Turbine Array with its throttle, a Heat Recovery Steam Generator on its exhaust for a combined cycle, and the V8, V12 and V16 Diesel Generators.
 
 - **Blades and Combustors** `turbine_parts`: Obtain Turbine Blade Set; Obtain Combustor. After: arcforge_steelmaking/hardened_alloy. Rewards: 4× Carbon Fiber, 5 lvl
 - ★ **Gas Turbine Array** `gas_turbine`: Form the Gas Turbine Array. After: turbine_parts. Rewards: 8× Gas Turbine Array Casing, 10 lvl
+- ★ **Combined Cycle** `combined_cycle`: Form the Heat Recovery Steam Generator. After: gas_turbine. Rewards: 16× HRSG Tube Bank, 12 lvl
 - **Throttle** `throttle_lever`: Obtain Throttle Lever. After: gas_turbine. Rewards: 4× Comparator, 4 lvl
 - ◆ **Full Throttle** `full_throttle`: Full speed at throttle 15. After: throttle_lever. Rewards: 4× Gasoline Bucket, 15 lvl
 - **Engine Block** `diesel_parts`: Obtain Diesel Generator Casing; Obtain Diesel Generator Controller. After: arcforge_steelmaking/hardened_alloy. Rewards: 8× Steel Gear, 4 lvl

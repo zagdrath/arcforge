@@ -435,8 +435,9 @@ the same layout on all of them); ModelMesh `modules` and `plating` lay them.
 Converted: the **Pumpjack**, the **Oil Derrick**, the **refinery tower** (Distillation Array), the **Steam Turbine
 Array**, the **Nuclear Steam Turbine** (built that way, in the turbine enamel), and the refinery units' models (the
 **Cracking Unit**, the **Steam Cracker**, the **Diesel Generator** and the **Flare Stack**'s stack). Their renderers shade
-each face as a block face turned its way is, so the models sit in the light like the blocks round them. Models still to
-bring into line: the **Gas Turbine Array** and the **Industrial Water Intake**.
+each face as a block face turned its way is, so the models sit in the light like the blocks round them. The **Gas Turbine
+Array** is one now too (built that way, in a sand enamel: see "Gas Turbine Array model"). Still to bring into line: the
+**Industrial Water Intake**.
 
 ### Natural materials: ores, raw items, raw blocks, crystals (VANILLA texture language)
 
@@ -554,9 +555,9 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
 
 ## Mekanism-style block models
 - Single-block machines may use UV-unwrapped element models (64x64 sheet, 1 px bevels per face) instead of cubes; emissive screens are separate animated textures with light_emission 15. First: Security Terminal (desk console, monitor tilted 22.5°).
-- Gas Turbine Array rotor: the combustor is a 16-sided can (8 crossed bands at ±22.5°/45°, r 14 px) with flat #3A3F47 end discs. A bearing sits at each end of the shaft on the inside: a 16-sided housing (r 6.5) with a r 9 flange that carries 4 bolt heads.
+- Gas Turbine Array rotor (retired: the array is a large model now, see "Gas Turbine Array model"; its part models and textures are no longer drawn): the combustor is a 16-sided can (8 crossed bands at ±22.5°/45°, r 14 px) with flat #3A3F47 end discs. A bearing sits at each end of the shaft on the inside: a 16-sided housing (r 6.5) with a r 9 flange that carries 4 bolt heads.
 - Fermenter: the UV-unwrapped vat on a 64×64 sheet with no loose protrusions. Its default ports are part of the model: the input socket on top, the output port under the plinth, and the energy socket on the back.
-- Gas Turbine Array skin: the steam turbine's banded plates at double height with a thin Hardened-purple line; 3x3 end caps (48x48) drawn by the BER keep the outer 3 px clear for frame beams.
+- Gas Turbine Array skin (retired with the rotor: formed, its casings now draw nothing, see "Gas Turbine Array model"): the steam turbine's banded plates at double height with a thin Hardened-purple line; 3x3 end caps (48x48) drawn by the BER kept the outer 3 px clear for frame beams.
 - Any 3D machine with default ports follows "Ports": 8×8 plates at its default faces, on a socket to the block edge when the body is inset.
 
 ## Meters, Chargepad, Conduit Facade, oxy-fuel
@@ -1080,6 +1081,53 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
     (BANDED risers through the deck into each inlet ring), the discharge pipe, the precooler's water headers and every
     flange and collar. **FE red** only on the terminal box.
 - **Hitbox**: voxelized from HeliumTurbineMesh by NuclearTurbineShapes, the same way.
+
+## Gas Turbine Array model
+- Formed, the array's casings and Pressure Glass draw nothing but their port plates (`gas_turbine_array/hidden`, the
+  `arcforge:ported` loader); GasTurbineArrayRenderer draws one heavy-duty, cold-end-drive gas turbine-generator set from
+  GasTurbineLayout, built by GasTurbineMesh, on its own sheet `block/gas_turbine_array/turbine` (128×384,
+  `tools/gas_turbine_sheet_gen.py`). It's a large model ("Large model texturing") in the Helium Gas Turbine's and Nuclear
+  Steam Turbine's manner, sized to the array: 3 to 7 blocks across and tall, 7 to 21 long, every part scaled from one
+  reference radius (the generator's stator: half the machine's width beside the walkway, or what fits under the filter
+  house, whichever is less).
+- **Sheet:** the Nuclear Steam Turbine's, with the turbine enamel moved to a warm **sand** (hue 0.105, saturation up to
+  0.24, value kept a step lower), so the plates, grain, ramps and scuffs carry over. Added on this sheet:
+  - safety yellow flat tones at row 24 (x 48–59: `#F2C94C` lit, `#D9A21B` face, `#9A6F0E` shade), where the HRSG's sheet
+    has them, so `Y_LIT`, `Y` and `Y_DARK` land on either;
+  - the heat-blued Hardened ramps (`HARD_RAMPS`, rows 368–375), laid out as the steel `RAMPS` row (a ramp 2 to 14 px
+    across at `rampX(p)`), in seven tones from `#2A2036` to `#A17ECC`: the Hardened purple drawn toward the machine steel,
+    lightest just off centre. On a large model a `HARDENED` round part now carries these instead of the steel ramp.
+- **Layout**, intake end (where the air is drawn in) to exhaust end (where the HRSG goes):
+  - the exciter (a ribbed enamel housing) and the generator (a 16-sided enamel stator with domed end shields, girth bands,
+    two steel feet, a finned cooler on top where there's room) with its terminal box (FE red: the darker red body, a
+    brighter door panel and lid) on its front, out to the walkway;
+  - the load coupling between two bearing pedestals (steel PLATE), the shaft and coupling turning with the rotor;
+  - the inlet plenum (an enamel box with stiffeners) carrying the **filter house** (an enamel box from the plenum to the
+    top, reaching back over the coupling and the generator's far end on two steel legs with a cross brace): its face
+    toward the intake end is a stack of weather hoods, each an enamel hood over a louvred `VENT` filter face, framed
+    round, with stiffeners down its sides;
+  - the compressor: a 16-sided enamel casing narrowing from its inlet to its discharge, a stage joint every ~6 px, and its
+    horizontal split flange along both sides with bolt heads (`RIVET`) on top;
+  - the combustion section: a steel wrapper with flanges, ringed by 8, 10 or 14 combustor cans (steel tubes leaning in
+    toward the turbine, each with a cover flange), a **safety-yellow** fuel manifold ring with a pigtail to every cover,
+    and the fuel module (a steel cabinet with a louvred side) on the front at the baseplate, its yellow feed rising to the
+    ring with a red handwheel;
+  - the turbine: a stepped casing (one straight stage casing each, so every facet carries the ramp) in the heat-blued
+    Hardened ramp, a flange at every step and both ends, and its split flange;
+  - the exhaust diffuser: a steel cone widening to the collector, two stiffener rings, on two legs at the exhaust frame;
+  - the exhaust collector: a plated steel (PLATE) box across the whole exhaust end with stiffener angles, its end face a
+    flanged frame round the dark (`DEEP`) opening the Hot Exhaust Gas leaves by.
+- **Skid:** a baseplate (DECK plates, the girder-flange `STRAP` edge) under it all, 4 px tall; the walkway (a `GRATE` on
+  girder stringers, 14 px wide so a player fits between the machine and the rail) along the front from the intake end
+  to the collector, with a safety-yellow handrail (posts every block, top and knee rails, a toe board), open in front of
+  the fuel module and the terminal box, where their ports go. A wide, low array (room of 10 px or more beside the
+  generator) also gets the lube oil module on the back: an enamel cabinet with a louvred end, its reservoir tank on two
+  saddles, two pumps and an oil line to the pedestals.
+- **Ports:** the exhaust in the middle of the exhaust end, the fuel module and the terminal box on the front's bottom
+  row; a nozzle (the PLAIN collar) runs from any port in to the model.
+- **Hitbox:** formed, each casing and window collides as the model's pieces in it (NuclearTurbineShapes, voxelized from
+  GasTurbineMesh), so the walkway is walked; deep-core parts on a 5×5 or bigger are kept clear by TurbineDeepCollision.
+  It's picked as a full block, and the whole array outlines as one box (TurbineOutline).
 
 ## Lithium and the Battery Array
 - **Spodumene** follows the ore method: Cody's green ore (as for fluorite, without the alternate purple clusters), his green
@@ -2243,3 +2291,61 @@ materials' vanilla language.
   warm pearl `#8E877C → #F8F6F1`; Magnesia Bricks his blue-green bricks on chalky grey-white `#6A6660 → #EAE8E2`.
 - **Fluids:** Potash Brine *thin*, rosy `#8A6A70 → #EAD8D8`; Potassium Hydroxide Solution *milky*, Lye with a lilac
   cast `#807C88 → #EAE8EE`. Acetylene is a gas on the shared texture, tinted `#F2EEE4`.
+
+## Heat Recovery Steam Generator model
+
+A large model (see "Large model texturing"), built by `HrsgMesh` from `HrsgLayout` on
+`block/heat_recovery_steam_generator/hrsg` (`tools/hrsg_texture_gen.py`), after a packaged horizontal HRSG: clad,
+skid-mounted, with safety-yellow access steel and teal structural steel, not a bare steel box.
+
+- **Sheet:** the Nuclear Steam Turbine's, with the turbine enamel turned to a heat-resistant aluminium paint. Each pixel
+  keeps its value, and the hue goes to a warm 0.11 at under 5% saturation, so the plates, grain and ramps carry over as
+  a pale silver. Machine steel stays machine steel. Added on this sheet only:
+  - **Corrugated cladding** (`SIDING`, `Steel.SIDING`, rows 320–351 in place of the enamel's scuffed grain): the clean
+    aluminium grain with vertical ribs on a 4 px pitch (luminance +14, +5, −3, −16 across it: the crest's lit face, the
+    crest, the far flank, the trough's shadow). Plated with the aluminium's edges, so each panel is a few big sheets.
+  - **Structural teal** (`TEAL_PLAIN`, `Steel.TEAL`): the machine steel's grain, edges and rivet carried step for step onto
+    a teal ramp (field median `#3A736D`; `#10201F` to `#86C2B8`), its field at rows 40–63 (116×24), edge columns at x
+    125–127 (rows 128–191), edge rows 237–239 and rivet at (6, 232).
+  - **Flat tones** (row 24, 4×4 each, for thin parts only): safety yellow `#F2C94C` lit, `#D9A21B` face, `#9A6F0E` shade
+    (`Y_LIT`, `Y`, `Y_DARK`), and teal `#4F918A`, `#3A736D`, `#24504B` (`TEAL_LIT`, `TEAL`, `TEAL_DARK`). A big teal face
+    plates in `Steel.TEAL`; yellow only goes on rails, posts, rungs, cage hoops, toe boards, gas lines and the coupling
+    guard, none over 4.5 px both ways.
+- **Casing:** corrugated cladding (SIDING) on the long sides and ends, an aluminium roof (EN_PLAIN), a dark machine-steel
+  base channel, an aluminium cap flashing round the roof edge, corner trims, battens down both sides every two blocks
+  (a girt across them halfway up a casing over 44 px tall) and roof stiffeners every two blocks. It stands 4 px up on two
+  teal I-beam skids (flanges TEAL_PLAIN, web TEAL_DARK) with cross beams. Bolted access doors (raised EN_PLAIN panels,
+  steel hinges and handle) sit between the battens on the front, clear of the ladder, burner registers and feed port.
+- **Inlet duct:** dark plated machine steel (PLATE). A straight neck from the turbine with a two-rib bellows expansion
+  joint, flaring to the casing over the rest of its 24 px; the mouth is dark (DEEP) in a flanged frame, on teal legs and
+  a cross beam. The feedwater pump skid sits under the flare: a teal frame, the pump casing (steel ramp), a yellow
+  coupling guard and the motor (M_MOTOR), its discharge running into the casing's base.
+- **Outlet section** (the last two blocks, three on a section 6 or 7 wide): clad as the casing, a little inside it, behind
+  a dark expansion joint. Over it a **transition hood** of four PLATE faces tapers to a square round the stack's foot.
+- **Stack:** dark machine steel (the steel ramp) with stiffening rings every 24 px, an aluminium band (ENAMEL) two fifths
+  up, a lip and a dark open mouth. Its round **sampling platform** has a GRATE deck, a yellow toe board, eight yellow
+  posts and two 16-sided yellow ring rails, on teal brackets; a grating landing over the hood (teal posts, yellow rails)
+  is reached by a yellow ladder from the walkway, and another climbs the stack to the platform.
+- **Drums:** two, end to end along the roof behind the walkway, in the aluminium (ENAMEL; dished heads bare grain), each
+  with girth bands at its two steel saddles. Each one also has:
+  - an insulated steam line (ENAMEL) from its top over to the back and down to the roof, with a stop valve and a red
+    handwheel (FE red);
+  - two safety valves with vents capped in red;
+  - two downcomers (steel) down the back to the bottom header, clipped to the cladding.
+  The high-pressure drum also has a manway on its hot head and a red water column on its front.
+- **Walkway:** a GRATE strip along the front of the roof the whole length, with yellow posts, top and mid rails and a toe
+  board (open where the ladder arrives) and end rails. A **caged ladder** in yellow climbs the front near the hot end:
+  stringers, rungs every 3 px, steel stand-offs, and hoops every 7 px from head height with three straps.
+- **Control cabinet:** a teal cabinet (TEAL_PLAIN) on the ground at the outlet section's front, with a door seam, hinges,
+  a handle and a conduit into the section.
+- **Duct Burners:** each one shows on the front as a register: a steel box with a VENT face, its gas line in safety
+  yellow running up to the roof through a valve with a red handle.
+- **Shimmer:** a faint shimmer of heat-haze particles rises from the stack while the HRSG runs.
+- **Loose blocks:**
+  - HRSG Casing: the Nuclear Steam Turbine's casing with its enamel in the aluminium, keeping its Hardened tier pips.
+  - HRSG Tube Bank: the Steam Generator Tubes' faces, finned (every other row of each tube a step darker), with ends a
+    step darker.
+  - Duct Burner: the tube frame round a burner register: a recessed dark box with a ring flame holder, fuel spuds round
+    it and a cross of bars through it. Its end is a plain face with the fuel header's pipe across it.
+- **Hot Exhaust Gas:** the shared gas texture tinted `#C2B2A4`, a dusky warm grey. It is browner than Exhaust Steam and
+  greyer than Syngas and Hot Helium.

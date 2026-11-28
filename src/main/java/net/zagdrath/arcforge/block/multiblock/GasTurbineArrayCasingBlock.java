@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,13 +22,18 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.zagdrath.arcforge.blockentity.multiblock.GasTurbineArrayBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.ShellMultiblockBlockEntity;
 import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.registry.ModBlockEntityTypes;
 
-// A casing of the Gas Turbine Array: a 3x3 tube 5 to 9 blocks long along either horizontal axis, with
-// Pressure Glass windows. The casings in the middle of the two end faces must be casings: END marks the
+// A casing of the Gas Turbine Array: a tube 3 to 7 blocks across (width and height each) and 7 to 21 long along
+// either horizontal axis, with Pressure Glass windows (on its faces, not its edges, once it's wider than 3x3). Formed, its
+// casings and windows draw nothing but their port plates: GasTurbineArrayRenderer draws one gas turbine-generator set
+// (see GasTurbineLayout), and each collides as the model's pieces in it. The casings in the middle of the two end faces must be casings: END marks the
 // intake (which needs air in front of it, and can't hold a port) and the exhaust. The master picks which is
 // which when the structure forms (see GasTurbineArrayBlockEntity.onFormed).
 public class GasTurbineArrayCasingBlock extends ShellCasingBlock {
@@ -47,8 +53,10 @@ public class GasTurbineArrayCasingBlock extends ShellCasingBlock {
     }
 
     public static final EnumProperty<End> END = EnumProperty.create("end", End.class);
+    // Its sizes: the Heat Recovery Steam Generator's, 3 to 7 across (width and height each) and 7 to 21 long.
+    public static final int MIN_SIDE = 3, MAX_SIDE = 7, MIN_LENGTH = 7, MAX_LENGTH = 21;
     public static final ShellStructure STRUCTURE = new ShellStructure(block -> block instanceof GasTurbineArrayCasingBlock,
-            EnumSet.of(Direction.Axis.X, Direction.Axis.Z), ShellStructure.narrow(5, 9), true);
+            EnumSet.of(Direction.Axis.X, Direction.Axis.Z), ShellStructure.tube(MIN_SIDE, MAX_SIDE, MIN_LENGTH, MAX_LENGTH), true);
 
     public GasTurbineArrayCasingBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -70,6 +78,20 @@ public class GasTurbineArrayCasingBlock extends ShellCasingBlock {
     @Override
     public boolean holdsPorts(BlockState state) {
         return state.getValue(END) != End.INTAKE;
+    }
+
+    // Formed, it collides as the pieces of the model in it (see GasTurbineHitbox), so players walk the skid's walkway; it's
+    // picked as a full block, so the whole array is one target with one outline (see TurbineOutline).
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        VoxelShape shape = state.getValue(FORMED) ? GasTurbineHitbox.casing(level, pos, state) : null;
+        return shape != null ? shape : super.getCollisionShape(state, level, pos, context);
+    }
+
+    // Still a whole block to whatever hangs on it (levers, buttons, torches, redstone), so the array keeps its controls.
+    @Override
+    protected VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.getValue(FORMED) ? Shapes.block() : super.getBlockSupportShape(state, level, pos);
     }
 
     @Override

@@ -35,7 +35,8 @@ import net.zagdrath.arcforge.blockentity.multiblock.ShellMultiblockBlockEntity;
 // eight corners must be casings. In a 3x3 cross-section the rest of the skin may be casing or glass, as it
 // always could, so a window can take a whole wall; in a larger one the twelve edges must be casings too,
 // and the faces between them may be casing or glass (unless the structure is casingsOnly: the Nuclear Steam Turbine and
-// Helium Gas Turbine have no windows). Everything inside (the core) must be air.
+// Helium Gas Turbine have no windows). Everything inside (the core) must be air, unless the structure says what else may
+// fill it (the Heat Recovery Steam Generator's tube banks and duct burners).
 //
 // Every casing's block entity remembers the shell it belongs to; the one at the minimum corner (always a
 // casing) is the master that runs the machine and holds its contents.
@@ -192,6 +193,8 @@ public final class ShellStructure {
     // windows: their models are drawn over the whole shell and hide only casings, so a pane in one would draw itself
     // across the model, and glass isn't a part they listen to, so breaking it would leave them formed.
     private final boolean glass;
+    // What may fill the core: air, or what the structure allows (see withCore).
+    private final Predicate<BlockState> core;
     // Per level, the structures formed or broken in the last tick, and when (see justSettled).
     private final Map<Level, List<Settled>> settled = new WeakHashMap<>();
     // Per level, the formed structures whose core was found empty this tick, and the tick (see coreCheckedNow).
@@ -208,11 +211,28 @@ public final class ShellStructure {
     }
 
     private ShellStructure(Predicate<Block> casing, Set<Direction.Axis> axes, SizeRule sizes, boolean casingEndCenters, boolean glass) {
+        this(casing, axes, sizes, casingEndCenters, glass, BlockState::isAir);
+    }
+
+    private ShellStructure(Predicate<Block> casing, Set<Direction.Axis> axes, SizeRule sizes, boolean casingEndCenters, boolean glass,
+            Predicate<BlockState> core) {
         this.casing = casing;
         this.axes = axes;
         this.sizes = sizes;
         this.casingEndCenters = casingEndCenters;
         this.glass = glass;
+        this.core = core;
+    }
+
+    // A structure all of casings whose core may also hold what core allows besides air (the Heat Recovery Steam
+    // Generator's tube banks and duct burners).
+    public static ShellStructure casingsOnlyWithCore(Predicate<Block> casing, Set<Direction.Axis> axes, SizeRule sizes, Predicate<BlockState> core) {
+        return new ShellStructure(casing, axes, sizes, false, false, state -> state.isAir() || core.test(state));
+    }
+
+    // Whether this may stand in the core.
+    public boolean coreAllows(BlockState state) {
+        return core.test(state);
     }
 
     // A structure all of casings: Pressure Glass never forms part of it (the Nuclear Steam Turbine, the Helium Gas Turbine).
@@ -220,7 +240,22 @@ public final class ShellStructure {
         return new ShellStructure(casing, axes, sizes, false, false);
     }
 
-    // A rule for a 3x3 tube minLength to maxLength long (the Gas Turbine Array).
+    // A rule for a horizontal tube minSide to maxSide across (each side on its own) and minLength to maxLength long (the
+    // Gas Turbine Array and the Heat Recovery Steam Generator).
+    public static SizeRule tube(int minSide, int maxSide, int minLength, int maxLength) {
+        return (axis, x, y, z) -> {
+            int[] size = { x, y, z };
+            for (Direction.Axis other : Direction.Axis.values()) {
+                int value = size[other.ordinal()];
+                if (other == axis ? value < minLength || value > maxLength : value < minSide || value > maxSide) {
+                    return false;
+                }
+            }
+            return true;
+        };
+    }
+
+    // A rule for a 3x3 tube minLength to maxLength long.
     public static SizeRule narrow(int minLength, int maxLength) {
         return (axis, x, y, z) -> {
             int[] size = { x, y, z };
@@ -354,7 +389,7 @@ public final class ShellStructure {
             }
             BlockState state = level.getBlockState(pos);
             if (shell.isCore(pos)) {
-                if (!state.isAir()) {
+                if (!core.test(state)) {
                     return false;
                 }
             } else if (isCasing(state)) {

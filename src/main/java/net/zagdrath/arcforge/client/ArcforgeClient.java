@@ -177,6 +177,7 @@ public class ArcforgeClient {
         SteamTurbineArrayBlockEntity.clientSoundHook = TurbineArraySound::keepPlaying;
         net.zagdrath.arcforge.blockentity.multiblock.NuclearSteamTurbineBlockEntity.clientSoundHook = TurbineArraySound::keepPlaying;
         net.zagdrath.arcforge.blockentity.multiblock.HeliumGasTurbineBlockEntity.clientSoundHook = TurbineArraySound::keepPlaying;
+        net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity.clientHook = HrsgShimmer::clientTick;
         GasTurbineArrayBlockEntity.clientHook = GasTurbineArraySound::clientTick;
         net.zagdrath.arcforge.blockentity.multiblock.DieselGeneratorBlockEntity.clientHook = net.zagdrath.arcforge.client.sound.DieselGeneratorSound::clientTick;
         net.zagdrath.arcforge.blockentity.multiblock.CentrifugeCascadeBlockEntity.clientHook = net.zagdrath.arcforge.client.sound.CentrifugeCascadeSound::clientTick;
@@ -299,6 +300,7 @@ public class ArcforgeClient {
         event.register(ModMenuTypes.STEAM_TURBINE_ARRAY.get(), SteamTurbineArrayScreen::new);
         event.register(ModMenuTypes.NUCLEAR_STEAM_TURBINE.get(), net.zagdrath.arcforge.client.screen.multiblock.NuclearSteamTurbineScreen::new);
         event.register(ModMenuTypes.HELIUM_GAS_TURBINE.get(), net.zagdrath.arcforge.client.screen.multiblock.HeliumGasTurbineScreen::new);
+        event.register(ModMenuTypes.HEAT_RECOVERY_STEAM_GENERATOR.get(), net.zagdrath.arcforge.client.screen.multiblock.HrsgScreen::new);
         event.register(ModMenuTypes.GAS_TURBINE_ARRAY.get(), GasTurbineArrayScreen::new);
         event.register(ModMenuTypes.SUPERHEATER_ARRAY.get(), SuperheaterArrayScreen::new);
         event.register(ModMenuTypes.CONDENSER_ARRAY.get(), CondenserArrayScreen::new);
@@ -441,6 +443,7 @@ public class ArcforgeClient {
         event.register(gasModel(GasTints.SULFUR_DIOXIDE), ModFluids.SULFUR_DIOXIDE, ModFluids.FLOWING_SULFUR_DIOXIDE);
         event.register(gasModel(GasTints.ACETYLENE), ModFluids.ACETYLENE, ModFluids.FLOWING_ACETYLENE);
         event.register(gasModel(GasTints.OXY_ACETYLENE), ModFluids.OXY_ACETYLENE, ModFluids.FLOWING_OXY_ACETYLENE);
+        event.register(gasModel(GasTints.HOT_EXHAUST_GAS), ModFluids.HOT_EXHAUST_GAS, ModFluids.FLOWING_HOT_EXHAUST_GAS);
         event.register(gasModel(GasTints.DEUTERIUM), ModFluids.DEUTERIUM, ModFluids.FLOWING_DEUTERIUM);
         event.register(gasModel(GasTints.TRITIUM), ModFluids.TRITIUM, ModFluids.FLOWING_TRITIUM);
         event.register(gasModel(GasTints.HELIUM), ModFluids.HELIUM, ModFluids.FLOWING_HELIUM);
@@ -529,6 +532,7 @@ public class ArcforgeClient {
         event.registerFluidType(liquidFog(GasTints.SULFUR_DIOXIDE & 0xFFFFFF, 6.0F), ModFluids.SULFUR_DIOXIDE_TYPE.get());
         event.registerFluidType(liquidFog(GasTints.ACETYLENE & 0xFFFFFF, 6.0F), ModFluids.ACETYLENE_TYPE.get());
         event.registerFluidType(liquidFog(GasTints.OXY_ACETYLENE & 0xFFFFFF, 6.0F), ModFluids.OXY_ACETYLENE_TYPE.get());
+        event.registerFluidType(liquidFog(GasTints.HOT_EXHAUST_GAS & 0xFFFFFF, 6.0F), ModFluids.HOT_EXHAUST_GAS_TYPE.get());
         event.registerFluidType(liquidFog(EXHAUST_STEAM_TINT & 0xFFFFFF, 6.0F), ModFluids.EXHAUST_STEAM_TYPE.get());
         event.registerFluidType(liquidFog(HYDROGEN_TINT & 0xFFFFFF, 6.0F), ModFluids.HYDROGEN_TYPE.get());
         event.registerFluidType(liquidFog(OXYGEN_TINT & 0xFFFFFF, 6.0F), ModFluids.OXYGEN_TYPE.get());
@@ -696,10 +700,6 @@ public class ArcforgeClient {
         event.register(SolarThermalArrayRenderer.RECEIVER, SimpleUnbakedStandaloneModel.quadCollection(SolarThermalArrayRenderer.RECEIVER_MODEL));
         event.register(SolarThermalArrayRenderer.PANEL, SimpleUnbakedStandaloneModel.quadCollection(SolarThermalArrayRenderer.PANEL_MODEL));
         event.register(SolarThermalArrayRenderer.PANEL_ON, SimpleUnbakedStandaloneModel.quadCollection(SolarThermalArrayRenderer.PANEL_ON_MODEL));
-        for (int i = 0; i < GasTurbineArrayRenderer.KEYS.size(); i++) {
-            event.register(GasTurbineArrayRenderer.KEYS.get(i),
-                    SimpleUnbakedStandaloneModel.quadCollection(GasTurbineArrayRenderer.model(GasTurbineArrayRenderer.MODELS.get(i))));
-        }
         ConduitFilterModel.registerStandalone(event);
         ConduitFacadeModel.registerStandalone(event);
     }
@@ -744,6 +744,8 @@ public class ArcforgeClient {
         event.registerBlockEntityRenderer(ModBlockEntityTypes.STEAM_TURBINE_ARRAY.get(), SteamTurbineArrayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.NUCLEAR_STEAM_TURBINE.get(),
                 net.zagdrath.arcforge.client.renderer.blockentity.NuclearSteamTurbineRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.HEAT_RECOVERY_STEAM_GENERATOR.get(),
+                net.zagdrath.arcforge.client.renderer.blockentity.HrsgRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.HELIUM_GAS_TURBINE.get(),
                 net.zagdrath.arcforge.client.renderer.blockentity.HeliumGasTurbineRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.GAS_TURBINE_ARRAY.get(), GasTurbineArrayRenderer::new);

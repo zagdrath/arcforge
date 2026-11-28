@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "RCR",
+    "PRP"
+  ],
+  "key": {
+    "P": "#c:plates/steel",
+    "R": "#c:rods/steel",
+    "C": "arcforge:combustor"
+  },
+  "result": {
+    "id": "arcforge:duct_burner",
+    "count": 1
+  }
+}

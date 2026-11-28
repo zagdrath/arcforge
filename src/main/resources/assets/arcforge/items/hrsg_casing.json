@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "arcforge:block/heat_recovery_steam_generator/casing"
+  }
+}

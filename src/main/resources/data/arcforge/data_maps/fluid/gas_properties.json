@@ -98,6 +98,9 @@
     },
     "arcforge:oxy_acetylene": {
       "color": "#BCCBF4"
+    },
+    "arcforge:hot_exhaust_gas": {
+      "color": "#C2B2A4"
     }
   }
 }

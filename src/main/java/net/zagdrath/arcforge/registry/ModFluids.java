@@ -482,6 +482,13 @@ public final class ModFluids {
     // (refineryFuels acetyleneHeatPerMb and acetyleneBurnTemperature).
     // Oxy-Acetylene: Acetylene premixed with Oxygen in the Chemical Reactor. It goes where Oxygen goes for oxy-fuel (see
     // OxyFuel and the Arcforge Furnace) and burns hotter: config power.burners.oxyFuel oxyAcetylene*.
+    // Hot Exhaust Gas: a Gas Turbine Array's exhaust, its temperature and Carbon Dioxide carried on each stack (see
+    // steam.ExhaustGas), for a Heat Recovery Steam Generator.
+    public static final DeferredHolder<FluidType, FluidType> HOT_EXHAUST_GAS_TYPE = gasType("hot_exhaust_gas", 873);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> HOT_EXHAUST_GAS = FLUIDS.register("hot_exhaust_gas",
+            () -> new BaseFlowingFluid.Source(gasProperties(ModFluids.HOT_EXHAUST_GAS_TYPE, ModFluids.HOT_EXHAUST_GAS, ModFluids.FLOWING_HOT_EXHAUST_GAS)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_HOT_EXHAUST_GAS = FLUIDS.register("flowing_hot_exhaust_gas",
+            () -> new BaseFlowingFluid.Flowing(gasProperties(ModFluids.HOT_EXHAUST_GAS_TYPE, ModFluids.HOT_EXHAUST_GAS, ModFluids.FLOWING_HOT_EXHAUST_GAS)));
     public static final DeferredHolder<FluidType, FluidType> OXY_ACETYLENE_TYPE = gasType("oxy_acetylene", 293);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> OXY_ACETYLENE = FLUIDS.register("oxy_acetylene",
             () -> new BaseFlowingFluid.Source(gasProperties(ModFluids.OXY_ACETYLENE_TYPE, ModFluids.OXY_ACETYLENE, ModFluids.FLOWING_OXY_ACETYLENE)));

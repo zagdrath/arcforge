@@ -289,10 +289,12 @@ public final class ArcforgeGameTests {
         TESTS.put("gas_turbine_fuel_acceptance", GasTurbineGameTests::fuelAcceptance);
         TESTS.put("gas_turbine_throttle", GasTurbineGameTests::throttle);
         TESTS.put("gas_turbine_flameout_restart", GasTurbineGameTests::flameoutRestart);
-        TESTS.put("gas_turbine_exhaust_to_boiler", GasTurbineGameTests::exhaustToBoiler);
-        TESTS.put("gas_turbine_exhaust_through_thermal_conduit", GasTurbineGameTests::exhaustThroughThermalConduit);
-        TESTS.put("gas_turbine_exhaust_arcforged_run", GasTurbineGameTests::exhaustArcforgedRun);
-        TESTS.put("gas_turbine_exhaust_through_heat_meter", GasTurbineGameTests::exhaustThroughHeatMeter);
+        TESTS.put("gas_turbine_exhaust_gas", GasTurbineGameTests::exhaustGas);
+        LARGE_TESTS.put("hrsg_forms", CombinedCycleGameTests::forms);
+        LARGE_TESTS.put("hrsg_turbine_feeds_hrsg", CombinedCycleGameTests::turbineFeedsHrsg);
+        LARGE_TESTS.put("hrsg_single_pressure", CombinedCycleGameTests::singlePressure);
+        LARGE_TESTS.put("hrsg_duct_firing", CombinedCycleGameTests::ductFiring);
+        TESTS.put("gas_turbine_exhaust_through_pressurized_conduit", GasTurbineGameTests::exhaustThroughPressurizedConduit);
         TESTS.put("throttle_lever_drives_gas_turbine", GasTurbineGameTests::throttleLeverDrivesTurbine);
         TESTS.put("throttle_lever_steps", AutomationGameTests::throttleLeverSteps);
         TESTS.put("throttle_lever_payload_range", AutomationGameTests::throttleLeverPayloadRange);
@@ -475,6 +477,8 @@ public final class ArcforgeGameTests {
         TESTS.put("chargepad_idle_state", LogisticsGameTests::chargepadIdleState);
         TESTS.put("gas_turbine_blocked_intake", GasTurbineGameTests::blockedIntake);
         TESTS.put("gas_turbine_spool", GasTurbineGameTests::spool);
+        TESTS.put("gas_turbine_model_layout", GasTurbineGameTests::modelLayout);
+        TESTS.put("gas_turbine_walkway_collision", GasTurbineGameTests::walkwayCollision);
         TESTS.put("quarry_needs_room", ArcQuarryGameTests::needsRoom);
         TESTS.put("quarry_shape_follows_model", ArcQuarryGameTests::shapeFollowsModel);
         TESTS.put("quarry_tag_allowlist", ArcQuarryGameTests::tagAllowlist);

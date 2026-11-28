@@ -380,9 +380,10 @@ public final class ModBlocks {
     public static final DeferredBlock<SteamTurbineArrayCasingBlock> STEAM_TURBINE_ARRAY_CASING = BLOCKS.registerBlock("steam_turbine_array_casing",
             SteamTurbineArrayCasingBlock::new, p -> steamCasingProperties(p).dynamicShape().forceSolidOn());
 
-    // Burns fuel straight to FE (Hardened tier).
+    // Burns fuel straight to FE (Hardened tier). Formed, shaped by its model (see GasTurbineHitbox): dynamicShape, or the
+    // collision shape is cached as a full block.
     public static final DeferredBlock<GasTurbineArrayCasingBlock> GAS_TURBINE_ARRAY_CASING = BLOCKS.registerBlock("gas_turbine_array_casing",
-            GasTurbineArrayCasingBlock::new, ModBlocks::steamCasingProperties);
+            GasTurbineArrayCasingBlock::new, p -> steamCasingProperties(p).dynamicShape().forceSolidOn());
 
     // Upgrades steam with heat; its coils glow while they work.
     public static final DeferredBlock<SuperheaterArrayCasingBlock> SUPERHEATER_ARRAY_CASING = BLOCKS.registerBlock("superheater_array_casing",
@@ -880,6 +881,12 @@ public final class ModBlocks {
     public static final DeferredBlock<net.zagdrath.arcforge.block.multiblock.NuclearTurbineCasingBlock> NUCLEAR_TURBINE_CASING = BLOCKS.registerBlock(
             "nuclear_turbine_casing", net.zagdrath.arcforge.block.multiblock.NuclearTurbineCasingBlock::new,
             p -> steamCasingProperties(p).strength(5.0F, 9.0F).dynamicShape().forceSolidOn());
+    // The Heat Recovery Steam Generator (Hardened tier): its casings round HRSG Tube Banks and Duct Burners. Formed, the
+    // casings stay whole blocks.
+    public static final DeferredBlock<net.zagdrath.arcforge.block.multiblock.HrsgCasingBlock> HRSG_CASING = BLOCKS.registerBlock("hrsg_casing",
+            net.zagdrath.arcforge.block.multiblock.HrsgCasingBlock::new, p -> steamCasingProperties(p).forceSolidOn());
+    public static final DeferredBlock<Block> HRSG_TUBE_BANK = BLOCKS.registerSimpleBlock("hrsg_tube_bank", p -> columnProperties(p));
+    public static final DeferredBlock<Block> DUCT_BURNER = BLOCKS.registerSimpleBlock("duct_burner", p -> columnProperties(p));
     // The Helium Gas Turbine (Arcforged tier), shaped by its model as the Nuclear Steam Turbine is (see HeliumTurbineHitbox).
     public static final DeferredBlock<net.zagdrath.arcforge.block.multiblock.HeliumTurbineCasingBlock> HELIUM_TURBINE_CASING = BLOCKS.registerBlock(
             "helium_turbine_casing", net.zagdrath.arcforge.block.multiblock.HeliumTurbineCasingBlock::new,

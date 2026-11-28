@@ -97,6 +97,9 @@
     "arcforge:diagnostics_port",
     "arcforge:lithium_isotope_separator",
     "arcforge:tritium_extraction_unit",
-    "arcforge:remote_handling_arm"
+    "arcforge:remote_handling_arm",
+    "arcforge:hrsg_casing",
+    "arcforge:hrsg_tube_bank",
+    "arcforge:duct_burner"
   ]
 }

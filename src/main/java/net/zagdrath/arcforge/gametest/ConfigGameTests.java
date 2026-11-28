@@ -44,6 +44,9 @@ final class ConfigGameTests {
                         [steam]
                         \t[steam.steamBoilerArray]
                         \t\tmaxHeatPerTickPerSection = 601
+                        \t[steam.gasTurbineArray]
+                        \t\tsimpleCycleFactor = 1.5
+                        \t\texhaustFraction = 0.3
                         [machines]
                         \t[machines.treeCutter]
                         \t\tareaRadius = 3
@@ -59,6 +62,10 @@ final class ConfigGameTests {
                     helper.assertTrue(config.<Integer>getOrElse("power.steam.steamBoilerArray.maxHeatPerTickPerSection", -1) == 601,
                             "Steam didn't move under power");
                     helper.assertTrue(config.<Integer>getOrElse("power.burners.firebox.maxTemperature", -1) == 999, "The Firebox didn't move");
+                    helper.assertTrue(config.<Double>getOrElse("power.steam.gasTurbineArray.simpleCycleFactor", -1.0) == 7.0,
+                            "The old default simpleCycleFactor wasn't updated");
+                    helper.assertTrue(config.<Double>getOrElse("power.steam.gasTurbineArray.exhaustFraction", -1.0) == 0.3,
+                            "A changed exhaustFraction was overwritten");
                     helper.assertTrue(config.<Integer>getOrElse("power.heat.contactRate", -1) == 77, "Heat (not moved) was changed");
                     helper.assertTrue(config.<Integer>getOrElse("machines.automation.treeCutter.areaRadius", -1) == 3,
                             "The Tree Cutter didn't move");

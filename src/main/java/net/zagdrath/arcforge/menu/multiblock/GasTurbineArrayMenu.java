@@ -45,7 +45,9 @@ public class GasTurbineArrayMenu extends MachineMenu {
     public static final int DATA_FE_PER_MB_X10 = 19;
     // The lubricant in the tank (a fluid id), for the gauge and its tooltip.
     public static final int DATA_LUBRICANT_FLUID = 20;
-    public static final int DATA_VALUES = 21;
+    // mB/t of Hot Exhaust Gas it blows out.
+    public static final int DATA_EXHAUST_MB = 21;
+    public static final int DATA_VALUES = 22;
 
 
     // Client constructor, called with the master's position written by the server.
@@ -154,5 +156,9 @@ public class GasTurbineArrayMenu extends MachineMenu {
 
     public double getFePerMb() {
         return value(DATA_FE_PER_MB_X10) / 10.0;
+    }
+
+    public int getExhaustMb() {
+        return value(DATA_EXHAUST_MB);
     }
 }

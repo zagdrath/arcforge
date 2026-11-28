@@ -1079,6 +1079,66 @@ final class MachineCategories {
         }
     }
 
+    // The Heat Recovery Steam Generator: 1,000 mB of Hot Exhaust Gas at a temperature cooled to the stack, the heat above
+    // the low-pressure split boiling High-Pressure (or, from superheatTemperature, Superheated) Steam and the heat below it
+    // Steam, a mB of feedwater for each mB of steam.
+    record HeatRecoveryRecipe(int celsius, String source) {
+        double heat(double from, double to) {
+            return 1_000.0 * net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_GAS_HEAT_PER_DEGREE.getAsDouble() * Math.max(0.0, from - to);
+        }
+
+        boolean superheated() {
+            return celsius >= net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_SUPERHEAT_TEMPERATURE.getAsInt();
+        }
+
+        int split() {
+            return Math.max(net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_STACK_TEMPERATURE.getAsInt(),
+                    net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_LOW_PRESSURE_TEMPERATURE.getAsInt());
+        }
+
+        int high() {
+            double cost = superheated() ? net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_SUPERHEATED_HEAT.getAsDouble()
+                    : net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_HIGH_PRESSURE_HEAT.getAsDouble();
+            return (int) Math.floor(heat(celsius, split()) / cost);
+        }
+
+        int low() {
+            return (int) Math.floor(heat(Math.min(celsius, split()), net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_STACK_TEMPERATURE.getAsInt())
+                    / net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_LOW_PRESSURE_HEAT.getAsDouble());
+        }
+    }
+
+    static final class HeatRecovery extends ArcforgeCategory<HeatRecoveryRecipe> {
+        static final IRecipeType<HeatRecoveryRecipe> TYPE = IRecipeType.create(Arcforge.MODID, "heat_recovery", HeatRecoveryRecipe.class);
+
+        HeatRecovery(IGuiHelper gui) {
+            super(TYPE, "heat_recovery", ModBlocks.HRSG_CASING.get(), gui, 150, 60);
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, HeatRecoveryRecipe recipe, IFocusGroup focuses) {
+            fluid(builder, true, 1, 5, ModFluids.HOT_EXHAUST_GAS.get(), 1_000);
+            fluid(builder, true, 21, 5, net.minecraft.world.level.material.Fluids.WATER, recipe.high() + recipe.low());
+            fluid(builder, false, 81, 5, recipe.superheated() ? ModFluids.SUPERHEATED_STEAM.get() : ModFluids.HIGH_PRESSURE_STEAM.get(), recipe.high());
+            fluid(builder, false, 101, 5, ModFluids.STEAM.get(), recipe.low());
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, HeatRecoveryRecipe recipe, IFocusGroup focuses) {
+            builder.addRecipeArrowWidget().setPosition(46, 5);
+        }
+
+        @Override
+        public void draw(HeatRecoveryRecipe recipe, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
+            text(graphics, Component.translatable("jei.arcforge.heat_recovery.gas", recipe.celsius(), Component.translatable(recipe.source())), 0, 28);
+            text(graphics, Component.translatable("jei.arcforge.heat_recovery.heat", String.format(Locale.ROOT, "%,.1f",
+                    net.zagdrath.arcforge.steam.ExhaustGas.heatPerMb(recipe.celsius())),
+                    net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_STACK_TEMPERATURE.getAsInt()), 0, 38);
+            text(graphics, Component.translatable("jei.arcforge.heat_recovery.tubes", String.format(Locale.ROOT, "%,d",
+                    net.zagdrath.arcforge.config.ArcforgeConfig.HRSG_HEAT_PER_TUBE_BANK.getAsInt())), 0, 48);
+        }
+    }
+
     // --- Spent fuel, reprocessing and waste ---
 
     // The Waste Compactor: low-level waste and an empty Waste Drum into a Low-Level Waste Drum.

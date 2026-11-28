@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "arcforge:block/heat_recovery_steam_generator/casing"
+  }
+}

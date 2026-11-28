@@ -779,6 +779,9 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> DIAGNOSTICS_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.DIAGNOSTICS_PORT);
     public static final DeferredItem<BlockItem> DIRECT_ENERGY_CONVERTER = ITEMS.registerSimpleBlockItem(ModBlocks.DIRECT_ENERGY_CONVERTER);
     public static final DeferredItem<BlockItem> HELIUM_TURBINE_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.HELIUM_TURBINE_CASING);
+    public static final DeferredItem<BlockItem> HRSG_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.HRSG_CASING);
+    public static final DeferredItem<BlockItem> HRSG_TUBE_BANK = ITEMS.registerSimpleBlockItem(ModBlocks.HRSG_TUBE_BANK);
+    public static final DeferredItem<BlockItem> DUCT_BURNER = ITEMS.registerSimpleBlockItem(ModBlocks.DUCT_BURNER);
     public static final DeferredItem<BlockItem> QUENCH_PROTECTION_UNIT = ITEMS.registerSimpleBlockItem(ModBlocks.QUENCH_PROTECTION_UNIT);
     // The fusion tier's materials: lithium-6 (enriched by the Lithium Isotope Separator; see Lithium6), Lead-Lithium,
     // the Arcite superconductor (Arcite-Tungsten Composite drawn to wire in the Metal Press, then baked to tape), the

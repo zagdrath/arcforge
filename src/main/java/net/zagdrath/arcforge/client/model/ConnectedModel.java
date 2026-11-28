@@ -398,8 +398,8 @@ public final class ConnectedModel {
             return null;
         }
 
-        // Whether the formed pane at pos is a window of a Steam Turbine Array, which hides its blocks (its renderer draws
-        // the whole turbine-generator set, windows and all): the first casing found walking out across the panes beside it.
+        // Whether the formed pane at pos is a window of a Steam Turbine Array or a Gas Turbine Array, which hide their
+        // blocks (their renderers draw the whole turbine-generator set, windows and all): the first casing found walking out across the panes beside it.
         private static boolean inSteamTurbine(BlockAndTintGetter level, BlockPos pos) {
             for (Direction direction : Direction.values()) {
                 BlockPos.MutableBlockPos at = pos.mutable();
@@ -408,7 +408,8 @@ public final class ConnectedModel {
                     if (level.getBlockEntity(at) instanceof ShellMultiblockBlockEntity part) {
                         ShellStructure.Shell shell = part.getShell();
                         if (shell != null && shell.contains(pos)) {
-                            return part instanceof SteamTurbineArrayBlockEntity;
+                            return part instanceof SteamTurbineArrayBlockEntity
+                                    || part instanceof net.zagdrath.arcforge.blockentity.multiblock.GasTurbineArrayBlockEntity;
                         }
                         break;
                     }

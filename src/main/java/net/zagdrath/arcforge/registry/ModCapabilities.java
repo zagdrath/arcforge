@@ -216,6 +216,9 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntityTypes.NUCLEAR_STEAM_TURBINE.get(), (casing, side) ->
                 casing.getMaster() instanceof net.zagdrath.arcforge.blockentity.multiblock.NuclearSteamTurbineBlockEntity turbine
                         ? turbine.energyHandlerAt(casing.getBlockPos(), side) : null);
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntityTypes.HEAT_RECOVERY_STEAM_GENERATOR.get(), (casing, side) ->
+                casing.getMaster() instanceof net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity hrsg
+                        ? hrsg.fluidHandlerAt(casing.getBlockPos(), side) : null);
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntityTypes.HELIUM_GAS_TURBINE.get(), (casing, side) ->
                 casing.getMaster() instanceof net.zagdrath.arcforge.blockentity.multiblock.HeliumGasTurbineBlockEntity turbine
                         ? turbine.fluidHandlerAt(casing.getBlockPos(), side) : null);
@@ -226,8 +229,6 @@ public final class ModCapabilities {
                 casing.getMaster() instanceof GasTurbineArrayBlockEntity turbine ? turbine.fluidHandlerAt(casing.getBlockPos(), side) : null);
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntityTypes.GAS_TURBINE_ARRAY.get(), (casing, side) ->
                 casing.getMaster() instanceof GasTurbineArrayBlockEntity turbine ? turbine.energyHandlerAt(casing.getBlockPos(), side) : null);
-        event.registerBlockEntity(HEAT, ModBlockEntityTypes.GAS_TURBINE_ARRAY.get(), (casing, side) ->
-                casing.getMaster() instanceof GasTurbineArrayBlockEntity turbine ? turbine.heatHandlerAt(casing.getBlockPos(), side) : null);
         // Every casing of a formed Superheater or Condenser Array exposes the cube face it lies on (served by the
         // centre).
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntityTypes.SUPERHEATER_ARRAY.get(), (casing, side) -> {

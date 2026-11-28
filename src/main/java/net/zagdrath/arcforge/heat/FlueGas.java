@@ -92,6 +92,27 @@ public final class FlueGas {
         }
     }
 
+    // Carbon Dioxide that came in with something else (a Heat Recovery Steam Generator's exhaust, or a Gas Turbine Array's
+    // vented exhaust): mB, fractional, carried as emit's is. Returns the mB that went into the tank.
+    public int add(double carbonDioxide) {
+        if (carbonDioxide <= 0) {
+            return 0;
+        }
+        owed += carbonDioxide;
+        int whole = (int) owed;
+        owed -= whole;
+        madeLastTick += whole;
+        int fit = Math.min(whole, tank.getSpace());
+        if (fit <= 0) {
+            return 0;
+        }
+        try (Transaction tx = Transaction.openRoot()) {
+            int inserted = tank.insert(0, FluidResource.of(ModFluids.CARBON_DIOXIDE.get()), fit, tx);
+            tx.commit();
+            return inserted;
+        }
+    }
+
     // Single-block burners: whether any face is set to Flue Gas (the Gas Output side mode).
     public static boolean hasFlueFace(SideConfig sides, Direction facing) {
         for (Direction direction : Direction.values()) {

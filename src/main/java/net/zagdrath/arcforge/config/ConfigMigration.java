@@ -81,6 +81,14 @@ public final class ConfigMigration {
             Map.entry("tools", "equipment.tools"),
             Map.entry("foundrySuit", "equipment.foundrySuit"));
 
+    // A default that changed: a file still holding the old default gets the new one (a value anyone set stays).
+    record DefaultChange(String path, double oldDefault, double newDefault) {}
+
+    private static final List<DefaultChange> DEFAULT_CHANGES = List.of(
+            // Combined cycle (2.11.0): the Gas Turbine Array made realistic.
+            new DefaultChange("power.steam.gasTurbineArray.simpleCycleFactor", 1.5, 7.0),
+            new DefaultChange("power.steam.gasTurbineArray.exhaustFraction", 0.25, 0.6));
+
     private ConfigMigration() {}
 
     public static void migrate(Path file) {
@@ -98,9 +106,21 @@ public final class ConfigMigration {
                     moved++;
                 }
             }
-            if (moved > 0) {
+            int updated = 0;
+            for (DefaultChange change : DEFAULT_CHANGES) {
+                if (config.get(change.path()) instanceof Number value && value.doubleValue() == change.oldDefault()) {
+                    config.set(change.path(), change.newDefault());
+                    updated++;
+                }
+            }
+            if (moved > 0 || updated > 0) {
                 config.save();
+            }
+            if (moved > 0) {
                 Arcforge.LOGGER.info("Moved {} config sections in {} to their new places", moved, file.getFileName());
+            }
+            if (updated > 0) {
+                Arcforge.LOGGER.info("Updated {} config values in {} from an old default to the new one", updated, file.getFileName());
             }
         } catch (RuntimeException e) {
             // A file that can't be read is left for NeoForge, which reports it (and falls back to the defaults) itself.

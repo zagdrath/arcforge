@@ -33,10 +33,14 @@ final class JadeParityGameTests {
     private static final BlockPos ORIGIN = new BlockPos(2, 1, 2);
     private static final int SETTLE_TICKS = 5;
     // "blueprint - block: what": differences that are meant (a part that shows something of its own on top of the
-    // structure's): a planting bed its crop, a control rod channel its bank.
+    // structure's): a planting bed its crop, a control rod channel its bank, a gas turbine or HRSG block the part of the
+    // model it's in and its fitted port spot.
     private static final List<String> ALLOWED = List.of(
             "greenhouse - planting_bed: different arcforge:greenhouse",
-            "fission_reactor - control_rod_channel: different arcforge:vessel");
+            "fission_reactor - control_rod_channel: different arcforge:vessel",
+            "heat_recovery_steam_generator - hrsg_casing: different arcforge:steam_cycle",
+            "gas_turbine_array - gas_turbine_array_casing: different arcforge:gas_turbine",
+            "gas_turbine_array - pressure_glass: different arcforge:gas_turbine");
     // Tried in turn in the controller's item handler; whatever it takes is enough.
     private static final List<net.minecraft.world.item.Item> STOCK = List.of(net.minecraft.world.item.Items.COAL,
             net.minecraft.world.item.Items.CHARCOAL, net.minecraft.world.item.Items.IRON_ORE, net.minecraft.world.item.Items.RAW_IRON,

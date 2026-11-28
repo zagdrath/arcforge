@@ -72,13 +72,18 @@ public class GasTurbineArraySound extends AbstractTickableSoundInstance {
         RandomSource random = level.getRandom();
         Direction out = turbine.intakeFacing().getOpposite();
         Vec3 face = Vec3.atCenterOf(shell.endCenter(turbine.getIntakeEnd().opposite())).add(Vec3.atLowerCornerOf(out.getUnitVec3i()).scale(0.55));
+        // Centred on the face, which on an even side falls between two blocks.
+        Vec3 mid = Vec3.atLowerCornerOf(shell.min()).add(Vec3.atLowerCornerOf(shell.max()).add(1.0, 1.0, 1.0)).scale(0.5);
+        face = new Vec3(out.getAxis() == Direction.Axis.X ? face.x : mid.x, mid.y, out.getAxis() == Direction.Axis.Z ? face.z : mid.z);
+        // Over the exhaust cap, which grows with the cross-section (see GasTurbineArrayRenderer).
+        double spread = 0.9 * shell.narrowSide() / 3.0;
         while (count > 0) {
             if (count < 1 && random.nextFloat() >= count) {
                 break;
             }
             count--;
-            double spreadA = (random.nextDouble() - 0.5) * 0.9;
-            double spreadB = (random.nextDouble() - 0.5) * 0.9;
+            double spreadA = (random.nextDouble() - 0.5) * spread;
+            double spreadB = (random.nextDouble() - 0.5) * spread;
             double x = face.x + (out.getAxis() == Direction.Axis.X ? 0 : spreadA);
             double z = face.z + (out.getAxis() == Direction.Axis.Z ? 0 : spreadA);
             level.addParticle(ModParticleTypes.HEAT_HAZE.get(), x, face.y + spreadB, z,

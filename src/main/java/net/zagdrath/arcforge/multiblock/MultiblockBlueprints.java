@@ -82,6 +82,7 @@ public final class MultiblockBlueprints {
                 steamTurbineArray(),
                 nuclearSteamTurbine(),
                 heliumGasTurbine(),
+                heatRecoverySteamGenerator(),
                 gasTurbineArray(),
                 distillationArray(),
                 refinery(),
@@ -503,6 +504,24 @@ public final class MultiblockBlueprints {
         return new Blueprint("nuclear_steam_turbine", placements, size);
     }
 
+    // A Heat Recovery Steam Generator 5x5 across and 9 long along X (enough for a 3x3x9 Gas Turbine Array): casings round
+    // a core of HRSG Tube Banks, a Duct Burner in the middle of the core's first slice (at the hot end, low x).
+    private static Blueprint heatRecoverySteamGenerator() {
+        BlockPos size = new BlockPos(9, 5, 5);
+        List<Placement> placements = new ArrayList<>();
+        for (int y = 0; y < size.getY(); y++) {
+            for (int z = 0; z < size.getZ(); z++) {
+                for (int x = 0; x < size.getX(); x++) {
+                    boolean skin = x == 0 || x == size.getX() - 1 || y == 0 || y == size.getY() - 1 || z == 0 || z == size.getZ() - 1;
+                    net.minecraft.world.level.block.state.BlockState state = skin ? ModBlocks.HRSG_CASING.get().defaultBlockState()
+                            : x == 1 && y == 2 && z == 2 ? ModBlocks.DUCT_BURNER.get().defaultBlockState() : ModBlocks.HRSG_TUBE_BANK.get().defaultBlockState();
+                    placements.add(new Placement(new BlockPos(x, y, z), state));
+                }
+            }
+        }
+        return new Blueprint("heat_recovery_steam_generator", placements, size);
+    }
+
     // The shortest Helium Gas Turbine: 5x5, 15 long along X (up to 31 works), every block of its outside a casing.
     private static Blueprint heliumGasTurbine() {
         BlockPos size = new BlockPos(net.zagdrath.arcforge.steam.HeliumTurbineLayout.MIN_LENGTH, 5, 5);
@@ -522,13 +541,17 @@ public final class MultiblockBlueprints {
     // 3x3, 5 long along X (5 to 9 work), with windows along the front and top, the intake at the west end and
     // the exhaust at the east.
     private static Blueprint gasTurbineArray() {
-        BlockPos size = new BlockPos(5, 3, 3);
-        List<BlockPos> glass = List.of(new BlockPos(1, 1, 2), new BlockPos(2, 1, 2), new BlockPos(3, 1, 2),
-                new BlockPos(1, 2, 1), new BlockPos(2, 2, 1), new BlockPos(3, 2, 1));
+        // The smallest: 3x3x7, windows along one side and the top.
+        BlockPos size = new BlockPos(7, 3, 3);
+        List<BlockPos> glass = new ArrayList<>();
+        for (int x = 1; x < 6; x++) {
+            glass.add(new BlockPos(x, 1, 2));
+            glass.add(new BlockPos(x, 2, 1));
+        }
         List<Placement> placements = new ArrayList<>();
         for (Placement placement : shell(size, Direction.Axis.X, ModBlocks.GAS_TURBINE_ARRAY_CASING.get(), glass)) {
             GasTurbineArrayCasingBlock.End end = placement.pos().equals(new BlockPos(0, 1, 1)) ? GasTurbineArrayCasingBlock.End.INTAKE
-                    : placement.pos().equals(new BlockPos(4, 1, 1)) ? GasTurbineArrayCasingBlock.End.EXHAUST : null;
+                    : placement.pos().equals(new BlockPos(6, 1, 1)) ? GasTurbineArrayCasingBlock.End.EXHAUST : null;
             placements.add(end == null ? placement : new Placement(placement.pos(), placement.state().setValue(GasTurbineArrayCasingBlock.END, end)));
         }
         return new Blueprint("gas_turbine_array", placements, size);

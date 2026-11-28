@@ -1,0 +1,32 @@
+{
+  "title": "Combined Cycle",
+  "icon": "arcforge:hrsg_casing",
+  "items": [
+    "arcforge:hrsg_casing",
+    "arcforge:hrsg_tube_bank",
+    "arcforge:duct_burner",
+    "arcforge:gas_turbine_array_casing"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "text": "A gas turbine throws away six tenths of its fuel's heat in its exhaust. A **Heat Recovery Steam Generator** (HRSG) catches it: it cools the Gas Turbine Array's Hot Exhaust Gas down to the stack and boils steam with the heat for your Steam Turbine Arrays. That's a combined-cycle plant.\n# Building it\n- A box of HRSG Casings 3–7 wide, 3–7 tall and 7–21 long, lying along either axis, filled with **HRSG Tube Banks**. Each tube bank takes up to 400 HU/t from the gas, so build it big enough for its turbine: a 5×5×9 full of tube banks takes 25,200 HU/t, enough for a 3×3×9 Gas Turbine Array's 13,500 with room for duct firing, and the biggest, a 7×7×21, takes 190,000 HU/t, enough for the biggest turbine's 171,500.\n- Its **hot end** goes against the turbine's exhaust end: the turbine's Exhaust port pushes the gas straight into the HRSG's Exhaust port there. The gas can also come through Pressurized Conduits.\n- Formed, it's one packaged boiler: the inlet duct with its expansion joint and the feed pump under it, the casing clad in corrugated aluminium on its skids, two steam drums end to end along the roof, a walkway with a caged ladder, and the stack over a tapering hood at the cold end."
+    },
+    {
+      "type": "text",
+      "text": "# Ports\nA new HRSG gets its ports where the model fits them:\n| Port | Where | What |\n| Exhaust | hot end | Hot Exhaust Gas in |\n| Input | front, bottom | Feedwater (Water) and duct burner fuel in |\n| Steam | back, top row, where the high-pressure drum's steam line comes down | High-Pressure (or Superheated) Steam out |\n| Output | back, top row, under the low-pressure drum's steam line | Steam out |\n| Gas Output | cold end, top row, under the stack | Flue gas (Carbon Dioxide) out |\nEach mB of steam takes a mB of feedwater. Steam and flue gas are pushed into what touches their ports.\n# Two pressures\nThe gas gives its heat above 260°C to the high-pressure drum and the rest to the low-pressure drum. With no Output port it runs single-pressure: the low-pressure section only preheats feedwater, and everything comes out as High-Pressure Steam, for one turbine."
+    },
+    {
+      "type": "text",
+      "text": "# Duct firing\nA **Duct Burner** inside fires extra fuel (any Fuel Burner fuel, through an Input port) into the exhaust, up to 5,000 HU/t each, for more steam. It only fires while exhaust flows, only into tube capacity the exhaust leaves spare, and never past the fuel's burn temperature or 1,000°C. Gas entering at 900°C or hotter makes **Superheated Steam**. Duct firing is cheap steam, not efficient steam: it makes only about 6 FE per HU.\n# Flue gas\nThe Carbon Dioxide from carbon fuels rides with the exhaust gas. The HRSG gives it out of its Gas Output port at the stack (for a Carbon Reclaimer or a Greenhouse), or up the stack with the rest."
+    },
+    {
+      "type": "text",
+      "text": "# How much better\nPer HU of fuel heat, into FE:\n| Plant | FE per HU |\n| Firebox Array → large Steam Boiler Array → Steam Turbine Array | about 8.6 |\n| Gas Turbine Array alone | about 7 |\n| Combined cycle: Gas Turbine Array + HRSG + Steam Turbine Array | about 10.6 |\nThe HRSG recovers the exhaust's heat at about 6 FE per HU through the Steam Turbine Arrays, so 7 + 0.6 × 6 ≈ 10.6.\n# Example\nA 3×3×9 Gas Turbine Array burning 22,500 HU/t of fuel makes about {fe:157500} FE/t. Its 13,500 HU/t of exhaust through a 5×5×9 HRSG boils about 2,250 mB/t of High-Pressure Steam (single-pressure), and a Steam Turbine Array on that makes about {fe:81000} FE/t: about {fe:238500} FE/t in all from the same fuel."
+    },
+    {
+      "type": "multiblock",
+      "structure": "heat_recovery_steam_generator"
+    }
+  ]
+}

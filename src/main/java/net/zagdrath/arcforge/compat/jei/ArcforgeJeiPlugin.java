@@ -178,6 +178,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
                 new MachineCategories.IsotopeExchanging(gui),
                 new MachineCategories.Fission(gui),
                 new MachineCategories.SteamGenerating(gui),
+                new MachineCategories.HeatRecovery(gui),
                 new MachineCategories.Compacting(gui),
                 new MachineCategories.Vitrifying(gui),
                 new MachineCategories.Reprocessing(gui),
@@ -281,6 +282,10 @@ public class ArcforgeJeiPlugin implements IModPlugin {
                 new MachineCategories.FissionRecipe(ModItems.THORIUM_BLANKET_ROD.get(),
                         net.zagdrath.arcforge.nuclear.FuelRod.of(new net.minecraft.world.item.ItemStack(ModItems.THORIUM_BLANKET_ROD.get()))),
                 new MachineCategories.FissionRecipe(ModItems.U233_FUEL_ROD.get(), net.zagdrath.arcforge.nuclear.FuelRod.of(new net.minecraft.world.item.ItemStack(ModItems.U233_FUEL_ROD.get())))));
+        registration.addRecipes(MachineCategories.HeatRecovery.TYPE, List.of(
+                new MachineCategories.HeatRecoveryRecipe(625, "jei.arcforge.heat_recovery.natural_gas"),
+                new MachineCategories.HeatRecoveryRecipe(700, "jei.arcforge.heat_recovery.hydrogen"),
+                new MachineCategories.HeatRecoveryRecipe(950, "jei.arcforge.heat_recovery.duct_fired")));
         registration.addRecipes(MachineCategories.SteamGenerating.TYPE, List.of(
                 new MachineCategories.SteamGeneratingRecipe(ModFluids.HOT_COOLANT.get(), net.minecraft.world.level.material.Fluids.WATER),
                 new MachineCategories.SteamGeneratingRecipe(ModFluids.HOT_HEAVY_WATER.get(), ModFluids.HEAVY_WATER.get()),
@@ -483,6 +488,8 @@ public class ArcforgeJeiPlugin implements IModPlugin {
                 ModBlocks.HEAVY_WATER_TOWER_CASING.get(), ModBlocks.EXCHANGE_TRAY.get());
         registration.addCraftingStation(MachineCategories.Fission.TYPE, ModBlocks.REACTOR_CONTROLLER.get(), ModBlocks.REACTOR_CASING.get(),
                 ModBlocks.FUEL_CHANNEL.get());
+        registration.addCraftingStation(MachineCategories.HeatRecovery.TYPE, ModBlocks.HRSG_CASING.get(), ModBlocks.HRSG_TUBE_BANK.get(),
+                ModBlocks.DUCT_BURNER.get());
         registration.addCraftingStation(MachineCategories.SteamGenerating.TYPE, ModBlocks.STEAM_GENERATOR_CONTROLLER.get(), ModBlocks.STEAM_GENERATOR_CASING.get(),
                 ModBlocks.STEAM_GENERATOR_TUBES.get());
         registration.addCraftingStation(MachineCategories.Compacting.TYPE, ModBlocks.WASTE_COMPACTOR.get());

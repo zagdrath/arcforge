@@ -4,22 +4,22 @@
       "model": "arcforge:block/gas_turbine_array/casing"
     },
     "end=none,formed=true": {
-      "type": "arcforge:connected",
-      "model": "arcforge:block/gas_turbine_array/casing_formed"
+      "type": "arcforge:ported",
+      "model": "arcforge:block/gas_turbine_array/hidden"
     },
     "end=intake,formed=false": {
       "model": "arcforge:block/gas_turbine_array/casing"
     },
     "end=intake,formed=true": {
-      "type": "arcforge:connected",
-      "model": "arcforge:block/gas_turbine_array/casing_formed"
+      "type": "arcforge:ported",
+      "model": "arcforge:block/gas_turbine_array/hidden"
     },
     "end=exhaust,formed=false": {
       "model": "arcforge:block/gas_turbine_array/casing"
     },
     "end=exhaust,formed=true": {
-      "type": "arcforge:connected",
-      "model": "arcforge:block/gas_turbine_array/casing_formed"
+      "type": "arcforge:ported",
+      "model": "arcforge:block/gas_turbine_array/hidden"
     }
   }
 }

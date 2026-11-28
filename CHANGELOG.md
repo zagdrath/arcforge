@@ -22,7 +22,7 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, and the Battery Curios slot).
+Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, and the Battery Curios slot).
 
 ### Added
 
@@ -43,6 +43,20 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
   Serpentine, Pumice and Scoria crush with a chance of Silica, Nickel or Iron Dust. The cobbles make stone tools and
   furnaces.
 - An Engineer's Handbook entry, Natural Stones, in the Materials chapter.
+- **Combined cycle**: the **Heat Recovery Steam Generator** (HRSG), a horizontal boiler of HRSG Casings 3–7 wide, 3–7
+  tall and 7–21 long round **HRSG Tube Banks** (400 HU/t each). Stood against a Gas Turbine Array's exhaust end it takes
+  the turbine's Hot Exhaust Gas, cools it to the stack (120 °C) and boils High-Pressure Steam and Steam with the heat, at
+  about 6 FE per HU through the Steam Turbine Arrays: about 10.6 FE per HU of fuel for the whole plant, against 7 for
+  the turbine alone and about 8.6 for a Firebox Array and boiler. With no Low-Pressure Steam port it runs single-pressure.
+  **Duct Burners** inside fire extra fuel into the exhaust for more steam (Superheated from 900 °C). Its stack gives out
+  the exhaust's Carbon Dioxide through a Flue Gas port. Formed, it's one model after a packaged HRSG: the inlet duct
+  with its expansion joint and feed pump skid, the casing clad in corrugated aluminium on teal skids, two steam drums
+  end to end along the roof with their steam lines, safety valves and downcomers, a walkway with safety-yellow rails and
+  a caged ladder, a control cabinet, and a tall stack over a tapering hood with a sampling platform and a heat shimmer
+  over it while it runs. Handbook (Steam → Combined Cycle), JEI, Jade, a quest
+  (Turbines & Engines → Combined Cycle) and the `heatRecoverySteamGenerator` config section.
+- **Hot Exhaust Gas**: a gas carrying its temperature and Carbon Dioxide on each stack; it holds 0.1 HU a mB for each °C
+  above the HRSG's stack.
 - **Stone chemistry**, all in the machines you have (Handbook: Stone Chemistry, after Natural Stones):
   - **Soda Ash** by the Solvay process: a calcium carbonate stone, 1,000 mB Brine and 100 mB Ammonia in a heated Chemical
     Reactor (200 °C) give 2 Soda Ash and 1 Calcium Chloride. Soda Ash makes 6 Glass from 4 sand in the Arcforge Furnace
@@ -85,6 +99,23 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Changed
 
+- **Gas Turbine Array** made realistic: each HU of fuel makes 7 FE instead of 1.5 (`simpleCycleFactor` 7.0; a 3x3x9
+  array now makes about 157,500 FE/t), and six tenths of the heat leaves in the exhaust instead of a quarter
+  (`exhaustFraction` 0.6).
+- The Gas Turbine Array's exhaust is a gas now, not heat: Hot Exhaust Gas out of a new **Exhaust** port (a new array gets
+  one in the middle of its exhaust end), through Pressurized Conduits or straight into a Heat Recovery Steam Generator.
+  A Steam Boiler Array or Heat Cell can't take it any more. A carbon fuel's Carbon Dioxide travels with the gas; what
+  vents still goes out of a Flue Gas port.
+- **Gas Turbine Array** sizes are the Heat Recovery Steam Generator's: 3 to 7 blocks wide and tall (each on its own) and 7
+  to 21 long, instead of 3x3 and 5 to 9 long. Its rating, fuel tank and FE buffer count sections: a block of length of a
+  3x3 is one, of a wider one width x height / 9 (a 7x7x21 burns about 285,800 HU/t for about 2.0 million FE/t). Pressure
+  Glass is allowed on the faces but not the edges of a wider one.
+- **Gas Turbine Array** has a new formed model in place of the rotor behind glass: one cold-end-drive gas
+  turbine-generator set on a skid, sized to the array, in a sand enamel (the exciter and generator, the inlet filter
+  house on the plenum, the compressor, a ring of combustor cans with their fuel manifold, the heat-blued turbine, the
+  exhaust diffuser and collector), with a walkway and handrail along its front. Its casings and windows collide as the
+  model, so the walkway can be walked, and the whole array outlines as one box. Jade names each part and the fitted port
+  spots (Exhaust, fuel, energy).
 - The Long Fall Boots Curios slot's outline is a pair of boots.
 - Dolomite no longer calcines into 2 Quicklime: it gives 2 Magnesia, 1 Quicklime and the same Carbon Dioxide.
 - Scoria crushes into 2 Volcanic Ash (still with a 12% chance of Iron Dust) instead of gravel.
@@ -121,6 +152,12 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Upgrading
 
+- Gas Turbine Arrays' Heat ports become Exhaust ports the first time they load. A Steam Boiler Array or Thermodynamic
+  Conduit that took its exhaust heat gets nothing now: put a Heat Recovery Steam Generator (or a Pressurized Conduit) on
+  the Exhaust port instead.
+- Gas Turbine Arrays 5 or 6 blocks long are too short now and come apart: add casings to make them at least 7 long.
+- A config file still holding the old Gas Turbine Array defaults (`simpleCycleFactor` 1.5, `exhaustFraction` 0.25) gets
+  the new ones (7.0 and 0.6) when it loads; a value you changed yourself is kept.
 - The natural stones only generate in chunks generated after the update.
 
 ## [2.10.0] - 2026-11-27

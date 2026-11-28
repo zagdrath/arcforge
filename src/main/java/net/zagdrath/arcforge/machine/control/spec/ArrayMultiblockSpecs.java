@@ -181,15 +181,26 @@ public final class ArrayMultiblockSpecs {
                 .fluidAutomation(be -> be.getFluidHandler(null))
                 .build());
 
+        MachineControls.register(ModBlockEntityTypes.HEAT_RECOVERY_STEAM_GENERATOR.get(),
+                MachineControlSpec.builder(net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity.class)
+                .primary(net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity::isMaster)
+                .tank(SlotRole.INPUT, net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity::getExhaust)
+                .tank(SlotRole.INPUT, net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity::getFeed)
+                .tank(SlotRole.INPUT, net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity::getFuel)
+                .tank(SlotRole.OUTPUT, net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity::getHighSteam)
+                .tank(SlotRole.OUTPUT, net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity::getLowSteam)
+                .tank(SlotRole.OUTPUT, be -> be.getFlue().getTank())
+                .fluidAutomation(be -> be.getFluidHandler(null))
+                .build());
+
         MachineControls.register(ModBlockEntityTypes.GAS_TURBINE_ARRAY.get(), MachineControlSpec.builder(GasTurbineArrayBlockEntity.class)
                 .primary(GasTurbineArrayBlockEntity::isMaster)
                 .energy(EnergyRole.GENERATOR, GasTurbineArrayBlockEntity::getEnergy, GasTurbineArrayBlockEntity::getFePerTick)
                 .tank(SlotRole.INPUT, GasTurbineArrayBlockEntity::getFuel)
                 .tank(SlotRole.INPUT, GasTurbineArrayBlockEntity::getLubricant)
                 .tank(SlotRole.OUTPUT, be -> be.getFlue().getTank())
+                .tank(SlotRole.OUTPUT, GasTurbineArrayBlockEntity::getExhaust)
                 .fluidAutomation(be -> be.getFluidHandler(null))
-                .heat(HeatRole.PRODUCER, GasTurbineArrayBlockEntity::getExhaust, GasTurbineArrayBlockEntity::getExhaustHu,
-                        be -> be.heatHandlerAt(be.getBlockPos(), null))
                 .build());
     }
 

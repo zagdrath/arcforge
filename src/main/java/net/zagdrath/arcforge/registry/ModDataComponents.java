@@ -118,6 +118,11 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType("u235_assay", b -> b.persistent(Codec.intRange(1, net.zagdrath.arcforge.nuclear.Enrichment.MAX_PCM))
                     .networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    // A stack of Hot Exhaust Gas's temperature and the Carbon Dioxide travelling with it (see steam.ExhaustGas).
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.zagdrath.arcforge.steam.ExhaustGas.State>> EXHAUST_GAS =
+            DATA_COMPONENTS.registerComponentType("exhaust_gas", b -> b.persistent(net.zagdrath.arcforge.steam.ExhaustGas.State.CODEC)
+                    .networkSynchronized(net.zagdrath.arcforge.steam.ExhaustGas.State.STREAM_CODEC));
+
     // The lithium-6 share of a stack of Enriched Lithium Fluoride or Lithium-6 Fluoride, in tenths of a percent (75 =
     // 7.5%, natural lithium's; see Lithium6).
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> LI6_ASSAY =

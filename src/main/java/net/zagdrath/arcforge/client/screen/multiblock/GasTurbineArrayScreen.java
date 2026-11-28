@@ -58,7 +58,7 @@ public class GasTurbineArrayScreen extends MachineScreen<GasTurbineArrayMenu> {
             case INPUT -> sideModeName("fuel_input");
             case ENERGY -> sideModeName("energy_output");
             case LUBRICANT -> sideModeName("lubricant_input");
-            case HEAT -> sideModeName("heat_output");
+            case EXHAUST -> sideModeName("exhaust_gas_output");
             case GAS_OUTPUT -> sideModeName("flue_gas");
             default -> super.sideModeName(mode);
         };
@@ -122,6 +122,7 @@ public class GasTurbineArrayScreen extends MachineScreen<GasTurbineArrayMenu> {
     protected void addTooltip(List<Component> lines, int mouseX, int mouseY) {
         if (menu.getExhaustHu() > 0 && isHovering(RPM_CENTER_X - EXHAUST_MAX_W / 2, EXHAUST_Y - 1, EXHAUST_MAX_W, font.lineHeight + 1, mouseX, mouseY)) {
             lines.add(Component.translatable("gui.arcforge.gas_turbine.exhaust_tooltip", ArcforgeGui.grouped(menu.getExhaustHu()), menu.getExhaustCelsius()));
+            lines.add(Component.translatable("gui.arcforge.gas_turbine.exhaust_gas", ArcforgeGui.grouped(menu.getExhaustMb())).withStyle(ChatFormatting.GRAY));
             if (menu.isVenting()) {
                 lines.add(Component.translatable("gui.arcforge.gas_turbine.exhaust_venting", ArcforgeGui.grouped(menu.getVentedHu())).withStyle(ChatFormatting.GOLD));
             }

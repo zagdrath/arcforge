@@ -839,26 +839,30 @@ public class ArcforgeConfig {
     }
 
     static {
-        BUILDER.comment("Gas Turbine Array: a 3x3 turbine 5 to 9 blocks long that burns Fuel Burner fuels (those not marked",
-                "\"gas_turbine\": false) straight to FE, and passes part of the heat out of its exhaust.").push("gasTurbineArray");
+        BUILDER.comment("Gas Turbine Array: a turbine 3x3 to 7x7 across and 7 to 21 blocks long that burns Fuel Burner fuels (those not marked",
+                "\"gas_turbine\": false) straight to FE, and blows the rest out of its exhaust as Hot Exhaust Gas (see",
+                "heatRecoverySteamGenerator).").push("gasTurbineArray");
     }
 
     public static final ModConfigSpec.IntValue GAS_TURBINE_MAX_HU_PER_LENGTH = BUILDER
-            .comment("Most fuel heat it burns in HU/t, per block of length (the limit is heat, not mB, so thin fuels aren't punished).",
-                    "2,500: a 9-long array burns 22,500 HU/t, about 34,000 FE/t.")
+            .comment("Most fuel heat it burns in HU/t, per section: a block of length of a 3x3, or width x height / 9 of a wider one",
+                    "(the limit is heat, not mB, so thin fuels aren't punished). 2,500: a 3x3x9 burns 22,500 HU/t, about 157,500 FE/t; a",
+                    "7x7x21 (114.3 sections) about 285,800 HU/t, about 2.0 million FE/t.")
             .defineInRange("maxFuelHeatPerLength", 2_500, 1, 1_000_000);
 
     public static final ModConfigSpec.DoubleValue GAS_TURBINE_SIMPLE_CYCLE_FACTOR = BUILDER
-            .comment("FE per HU of fuel burned, at or above the reference temperature.")
-            .defineInRange("simpleCycleFactor", 1.5, 0.0, 100.0);
+            .comment("FE per HU of fuel burned, at or above the reference temperature (7.0: a real gas turbine turns 35-40% of its fuel",
+                    "into power).")
+            .defineInRange("simpleCycleFactor", 7.0, 0.0, 100.0);
 
     public static final ModConfigSpec.IntValue GAS_TURBINE_REFERENCE_TEMPERATURE = BUILDER
             .comment("Burn temperature (°C) for full efficiency; a cooler fuel gets burnTemperature / this.")
             .defineInRange("referenceTemperature", 1_200, 1, 100_000);
 
     public static final ModConfigSpec.DoubleValue GAS_TURBINE_EXHAUST_FRACTION = BUILDER
-            .comment("Share of the fuel heat that leaves as exhaust heat (HU) through its Heat ports.")
-            .defineInRange("exhaustFraction", 0.25, 0.0, 1.0);
+            .comment("Share of the fuel heat that leaves in its exhaust (0.6, as a real gas turbine's), as Hot Exhaust Gas out of its",
+                    "Exhaust ports (for a Heat Recovery Steam Generator), or vented.")
+            .defineInRange("exhaustFraction", 0.6, 0.0, 1.0);
 
     public static final ModConfigSpec.DoubleValue GAS_TURBINE_EXHAUST_TEMPERATURE_FACTOR = BUILDER
             .comment("Exhaust temperature as a share of the fuel's burn temperature.")
@@ -894,17 +898,90 @@ public class ArcforgeConfig {
             .defineInRange("reignitionDelay", 20, 0, 1_200);
 
     public static final ModConfigSpec.IntValue GAS_TURBINE_TANK_PER_LENGTH = BUILDER
-            .comment("Fuel tank size in mB, per block of length.")
+            .comment("Fuel tank size in mB, per section (see maxFuelHeatPerLength).")
             .defineInRange("fuelTankCapacityPerLength", 32_000, 1_000, 100_000_000);
 
     public static final ModConfigSpec.IntValue GAS_TURBINE_ENERGY_BUFFER_TICKS = BUILDER
-            .comment("Internal FE buffer size, in ticks of its output cap (its full-throttle, lubricated output; 400: about 14.6",
-                    "million FE for a 9-long array).")
+            .comment("Internal FE buffer size, in ticks of its output cap (its full-throttle, lubricated output; 400: about 71",
+                    "million FE for a 3x3x9 array).")
             .defineInRange("energyBufferTicks", 400, 1, 72_000);
 
     public static final ModConfigSpec.IntValue GAS_TURBINE_INTAKE_CHECK_INTERVAL = BUILDER
             .comment("Ticks between checks that the intake has air in front of it.")
             .defineInRange("intakeCheckInterval", 20, 1, 1_200);
+
+    public static final ModConfigSpec.IntValue GAS_TURBINE_EXHAUST_TANK = BUILDER
+            .comment("Hot Exhaust Gas tank size in mB: what waits a tick for its Exhaust ports before it vents.")
+            .defineInRange("exhaustTankCapacity", 32_000, 1_000, 100_000_000);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
+        BUILDER.comment("Heat Recovery Steam Generator (HRSG): a horizontal boiler 3 to 7 wide, 3 to 7 tall and 7 to 21 long, of HRSG",
+                "Casings round HRSG Tube Banks (and Duct Burners), that boils feedwater with a Gas Turbine Array's Hot Exhaust Gas.",
+                "Hot Exhaust Gas carries heatPerMbPerDegree HU a mB for every °C it is above stackTemperature, so the HRSG recovers",
+                "all of it by cooling it to the stack: the heat above lowPressureTemperature into High-Pressure Steam (Superheated",
+                "at superheatTemperature and up), the heat below it into Steam (or into the High-Pressure drum too, with no",
+                "Low-Pressure Steam port). The steam costs match about 6 FE per HU through the Steam Turbine Arrays.").push("heatRecoverySteamGenerator");
+    }
+
+    public static final ModConfigSpec.DoubleValue HRSG_GAS_HEAT_PER_DEGREE = BUILDER
+            .comment("HU in a mB of Hot Exhaust Gas for every °C it is above stackTemperature (0.1: exhaust at 625 °C carries 50.5",
+                    "HU a mB, so a 3x3x9 Gas Turbine Array's 13,500 HU/t of exhaust is about 267 mB/t).")
+            .defineInRange("heatPerMbPerDegree", 0.1, 0.001, 100.0);
+
+    public static final ModConfigSpec.IntValue HRSG_STACK_TEMPERATURE = BUILDER
+            .comment("Temperature (°C) the exhaust leaves the stack at: what it can't give up.")
+            .defineInRange("stackTemperature", 120, 20, 1_000);
+
+    public static final ModConfigSpec.IntValue HRSG_LOW_PRESSURE_TEMPERATURE = BUILDER
+            .comment("Where the gas passes from the high-pressure section to the low-pressure section (°C): the heat above it",
+                    "boils High-Pressure Steam, the heat below it Steam.")
+            .defineInRange("lowPressureTemperature", 260, 20, 2_000);
+
+    public static final ModConfigSpec.IntValue HRSG_SUPERHEAT_TEMPERATURE = BUILDER
+            .comment("Gas entering at this temperature (°C) or hotter makes Superheated Steam instead of High-Pressure Steam: a",
+                    "Duct Burner firing hard gets it there.")
+            .defineInRange("superheatTemperature", 900, 100, 5_000);
+
+    public static final ModConfigSpec.IntValue HRSG_HEAT_PER_TUBE_BANK = BUILDER
+            .comment("Most heat (HU/t) each HRSG Tube Bank inside takes from the gas (400: a 5x5x9 full of tube banks, 63 of them, takes",
+                    "25,200 HU/t, enough for a 3x3x9 Gas Turbine Array's 13,500 HU/t of exhaust and duct firing on top; the biggest, a",
+                    "7x7x21, takes 190,000 HU/t, enough for a 7x7x21 Gas Turbine Array's 171,500).")
+            .defineInRange("heatPerTubeBank", 400, 1, 1_000_000);
+
+    public static final ModConfigSpec.DoubleValue HRSG_HIGH_PRESSURE_HEAT = BUILDER
+            .comment("HU for a mB of High-Pressure Steam (6.0: 36 FE a mB in a Steam Turbine Array, 6 FE per HU).")
+            .defineInRange("highPressureHeatPerMb", 6.0, 0.1, 1_000.0);
+
+    public static final ModConfigSpec.DoubleValue HRSG_SUPERHEATED_HEAT = BUILDER
+            .comment("HU for a mB of Superheated Steam (9.33: 56 FE a mB, 6 FE per HU).")
+            .defineInRange("superheatedHeatPerMb", 9.33, 0.1, 1_000.0);
+
+    public static final ModConfigSpec.DoubleValue HRSG_LOW_PRESSURE_HEAT = BUILDER
+            .comment("HU for a mB of Steam from the low-pressure section (3.33: 20 FE a mB, 6 FE per HU).")
+            .defineInRange("lowPressureHeatPerMb", 3.33, 0.1, 1_000.0);
+
+    public static final ModConfigSpec.IntValue HRSG_DUCT_BURNER_HEAT = BUILDER
+            .comment("Most supplementary firing (HU/t) each Duct Burner adds to the exhaust, burning a Fuel Burner fuel from its",
+                    "fuel tank. It only fires with exhaust flowing, never past what the tube banks can take, and never hotter",
+                    "than the fuel's burn temperature or maxFiringTemperature.")
+            .defineInRange("ductBurnerHeat", 5_000, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue HRSG_MAX_FIRING_TEMPERATURE = BUILDER
+            .comment("Hottest (°C) Duct Burners fire the exhaust to.")
+            .defineInRange("maxFiringTemperature", 1_000, 100, 5_000);
+
+    public static final ModConfigSpec.IntValue HRSG_TANK_PER_TUBE_BANK = BUILDER
+            .comment("Each tank's size in mB (exhaust gas, feedwater, each steam, duct burner fuel), per tube bank, at least",
+                    "minimumTankCapacity.")
+            .defineInRange("tankCapacityPerTubeBank", 500, 1, 1_000_000);
+
+    public static final ModConfigSpec.IntValue HRSG_MIN_TANK = BUILDER
+            .comment("Least size of each tank in mB.")
+            .defineInRange("minimumTankCapacity", 8_000, 1_000, 100_000_000);
 
     static {
         BUILDER.pop();

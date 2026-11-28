@@ -68,6 +68,14 @@ public abstract class ModelMesh {
         // and EN_WORN for flat ones (plated in the enamel, or the enamel with scuffs at handrail height).
         EN_RAMPS(0, 352, 104, 8, Kind.TILED), EN_FACE(0, 360), M_BLUR(16, 360, 8, 8, Kind.MODULE),
         EN_PLAIN(0, 360), EN_WORN(0, 360), ENAMEL(0, 0, 0, 0, Kind.BANDED),
+        // The Heat Recovery Steam Generator's sheet only (tools/hrsg_texture_gen.py): the corrugated aluminium cladding
+        // (rows 320-351, plated with the aluminium's edges), safety yellow (rails, ladders, cages, gas lines) and the
+        // structural teal (skids, supports, cabinets) as flat tones (row 24), and the teal plated (TEAL_PLAIN: its grain
+        // rows 40-63, edge columns 125-127, edge rows 237-239).
+        // The Gas Turbine Array's sheet only (tools/gas_turbine_sheet_gen.py, rows 368-375): the heat-blued Hardened ramps
+        // for HARDENED round parts on a large model, laid out as RAMPS.
+        HARD_RAMPS(0, 368, 104, 8, Kind.TILED),
+        SIDING(0, 360), Y_LIT(48, 24), Y(52, 24), Y_DARK(56, 24), TEAL_LIT(60, 24), TEAL(64, 24), TEAL_DARK(68, 24), TEAL_PLAIN(64, 24),
         PLATE(0, 8, 16, 16, true, Cuts.SPLIT, Cuts.CORNERS),
         PLAIN(16, 8, 16, 16, false, Cuts.SPLIT_PLAIN, Cuts.EDGES),
         DECK(32, 8, 16, 16, true, Cuts.RECESS, Cuts.RECESS),
@@ -540,7 +548,11 @@ public abstract class ModelMesh {
         // The Nuclear Steam Turbine's sheet only: the pale sage turbine enamel (rows 256-319, its edge columns at x
         // 122-124 and edge rows 234-236), and the same with a few worn scuffs (rows 320-351).
         ENAMEL(0, 256, 116, 64, 122, 234, 4),
-        ENAMEL_WORN(0, 320, 116, 32, 122, 234, 4);
+        ENAMEL_WORN(0, 320, 116, 32, 122, 234, 4),
+        // The Heat Recovery Steam Generator's sheet only: its corrugated aluminium cladding (with the aluminium's edges),
+        // and the structural teal.
+        SIDING(0, 320, 116, 32, 122, 234, 4),
+        TEAL(0, 40, 116, 24, 125, 237, 6);
 
         final int fieldX, fieldY, fieldW, fieldH, edgeColumn, edgeRow, rivetX;
 
@@ -580,6 +592,9 @@ public abstract class ModelMesh {
             case GEN_DARK, GEN_FACE, GEN_MID, GEN_LIT -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.GENERATOR, false, false) : null;
             case EN_PLAIN -> new Plating(Steel.ENAMEL, false, false);
             case EN_WORN -> new Plating(Steel.ENAMEL_WORN, false, false);
+            case SIDING -> new Plating(Steel.SIDING, false, false);
+            case TEAL_PLAIN -> new Plating(Steel.TEAL, false, false);
+            case TEAL, TEAL_LIT, TEAL_DARK -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.TEAL, false, false) : null;
             case ENAMEL, EN_FACE -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.ENAMEL, false, false) : null;
             default -> null;
         };
@@ -996,8 +1011,9 @@ public abstract class ModelMesh {
         period = side == Paint.POLISHED ? 4 : Math.max(2, Math.min(14, period));
         // The polished rod has its own bright ramp; everything else the steel ramp its period wide.
         int rx = side == Paint.POLISHED ? Paint.POLISHED.x : rampX(period);
-        // The turbine enamel has its own ramps (the Nuclear Steam Turbine's sheet), in the same places on their row.
-        Paint ramps = side == Paint.ENAMEL ? Paint.EN_RAMPS : Paint.RAMPS;
+        // The turbine enamel has its own ramps (the Nuclear Steam Turbine's sheet), in the same places on their row, and
+        // the Hardened heat-blue its own (the Gas Turbine Array's sheet).
+        Paint ramps = side == Paint.ENAMEL ? Paint.EN_RAMPS : side == Paint.HARDENED ? Paint.HARD_RAMPS : Paint.RAMPS;
         boolean flipped = dot(cross(sub(p2, p0), sub(p3, p1)), out) < 0;
         if (fw >= 3.0F && length < fw) {
             // A band wider round than it is long (a flange, a ring): its width is its length, so the ramp runs across

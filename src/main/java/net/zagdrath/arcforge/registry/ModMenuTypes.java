@@ -177,6 +177,8 @@ public final class ModMenuTypes {
             MENU_TYPES.register("steam_generator", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.multiblock.SteamGeneratorMenu::new));
     public static final Supplier<MenuType<net.zagdrath.arcforge.menu.multiblock.NuclearSteamTurbineMenu>> NUCLEAR_STEAM_TURBINE =
             MENU_TYPES.register("nuclear_steam_turbine", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.multiblock.NuclearSteamTurbineMenu::new));
+    public static final Supplier<MenuType<net.zagdrath.arcforge.menu.multiblock.HrsgMenu>> HEAT_RECOVERY_STEAM_GENERATOR =
+            MENU_TYPES.register("heat_recovery_steam_generator", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.multiblock.HrsgMenu::new));
     public static final Supplier<MenuType<net.zagdrath.arcforge.menu.multiblock.HeliumGasTurbineMenu>> HELIUM_GAS_TURBINE =
             MENU_TYPES.register("helium_gas_turbine", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.multiblock.HeliumGasTurbineMenu::new));
     public static final Supplier<MenuType<net.zagdrath.arcforge.menu.multiblock.HeavyWaterTowerMenu>> HEAVY_WATER_TOWER =

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "CCC",
+    "RRR"
+  ],
+  "key": {
+    "R": "#c:rods/steel",
+    "C": "#c:plates/copper"
+  },
+  "result": {
+    "id": "arcforge:hrsg_tube_bank",
+    "count": 4
+  }
+}

@@ -221,6 +221,9 @@ public final class ModBlockEntityTypes {
     public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.multiblock.NuclearSteamTurbineBlockEntity>> NUCLEAR_STEAM_TURBINE =
             BLOCK_ENTITY_TYPES.register("nuclear_steam_turbine", () -> new BlockEntityType<>(
                     net.zagdrath.arcforge.blockentity.multiblock.NuclearSteamTurbineBlockEntity::new, ModBlocks.NUCLEAR_TURBINE_CASING.get()));
+    public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity>> HEAT_RECOVERY_STEAM_GENERATOR =
+            BLOCK_ENTITY_TYPES.register("heat_recovery_steam_generator", () -> new BlockEntityType<>(
+                    net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity::new, ModBlocks.HRSG_CASING.get()));
     public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.multiblock.HeliumGasTurbineBlockEntity>> HELIUM_GAS_TURBINE =
             BLOCK_ENTITY_TYPES.register("helium_gas_turbine", () -> new BlockEntityType<>(
                     net.zagdrath.arcforge.blockentity.multiblock.HeliumGasTurbineBlockEntity::new, ModBlocks.HELIUM_TURBINE_CASING.get()));

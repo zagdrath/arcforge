@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "arcforge:block/duct_burner_top",
+    "side": "arcforge:block/duct_burner"
+  }
+}

@@ -134,6 +134,7 @@
         "firebox_array",
         "steam_boiler_array",
         "steam_turbine_array",
+        "combined_cycle",
         "superheater_array",
         "condenser_array",
         "water_intake",

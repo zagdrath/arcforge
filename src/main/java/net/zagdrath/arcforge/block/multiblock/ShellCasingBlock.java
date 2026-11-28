@@ -156,7 +156,7 @@ public abstract class ShellCasingBlock extends BaseEntityBlock implements Multib
             return;
         }
         for (BlockPos inside : shell.positions()) {
-            if (shell.isCore(inside) && !level.getBlockState(inside).isAir()) {
+            if (shell.isCore(inside) && !structure.coreAllows(level.getBlockState(inside))) {
                 structure.onRemoved(level, pos);
                 return;
             }
