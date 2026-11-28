@@ -16,6 +16,10 @@
     {
       "type": "text",
       "text": "# Why bother\n- A Firebox on oxy-fuel reaches 1,400°C: hot enough for Superheated Steam, which needs 900°C, with room to spare.\n- A Fuel Burner on hydrogen and oxygen hits the 1,600°C cap.\n- An Electrolyzer makes 1 mB of oxygen with every 2 mB of hydrogen, so a hydrogen burner can feed on its own oxygen."
+    },
+    {
+      "type": "text",
+      "text": "# Oxy-Acetylene\n100 mB Acetylene and 100 mB Oxygen in the Chemical Reactor make 200 mB of Oxy-Acetylene. Pipe it in wherever oxygen goes (an Oxygen face or port; a tank holds one or the other) and it burns hotter still:\n- 500°C hotter, up to 1,900°C;\n- 50% more heat from each fuel;\n- the same mB per tick as oxygen.\nIn the Arcforge Furnace it speeds smelts up twice over, against oxygen's 1.5. The status reads Oxy-acetylene."
     }
   ]
 }

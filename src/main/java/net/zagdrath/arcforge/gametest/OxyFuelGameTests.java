@@ -90,6 +90,31 @@ public final class OxyFuelGameTests {
                 .thenSucceed();
     }
 
+    // Oxy-Acetylene (Acetylene and Oxygen in the Chemical Reactor) in the oxygen tank burns hotter than Oxygen: hydrogen
+    // at 1,400°C + 500, capped at 1,900, with its own status.
+    static void oxyAcetylene(GameTestHelper helper) {
+        var mix = net.zagdrath.arcforge.recipe.MachineRecipes.chemicalReacting(helper.getLevel(), new net.zagdrath.arcforge.recipe.ChemicalReactorInput(
+                net.minecraft.world.item.ItemStack.EMPTY, FluidResource.of(ModFluids.ACETYLENE.get()), 1_000, FluidResource.of(ModFluids.OXYGEN.get()), 1_000));
+        helper.assertTrue(mix.isPresent() && mix.get().value().fluidOutput().map(o -> o.fluid().value() == ModFluids.OXY_ACETYLENE.get() && o.amount() == 200)
+                .orElse(false), "Acetylene and Oxygen don't make 200 mB Oxy-Acetylene");
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.FUEL_BURNER.get());
+        FuelBurnerBlockEntity burner = helper.getBlockEntity(pos, FuelBurnerBlockEntity.class);
+        burner.getTank().set(0, FluidResource.of(ModFluids.HYDROGEN.get()), 8_000);
+        burner.getOxyFuel().getTank().set(0, FluidResource.of(ModFluids.OXY_ACETYLENE.get()), 2_000);
+        int expected = Math.min(1_400 + net.zagdrath.arcforge.config.ArcforgeConfig.OXY_ACETYLENE_TEMPERATURE_BONUS.getAsInt(),
+                net.zagdrath.arcforge.config.ArcforgeConfig.OXY_ACETYLENE_MAX_TEMPERATURE.getAsInt());
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(burner.getHeat().getTemperature() >= expected,
+                        "Burning hydrogen on Oxy-Acetylene at " + burner.getHeat().getTemperature() + "°C, not " + expected))
+                .thenExecute(() -> {
+                    helper.assertTrue(burner.getHeat().getTemperature() == expected && expected > 1_600, "Over its cap: " + burner.getHeat().getTemperature());
+                    helper.assertTrue(burner.getOxyFuel().heatMultiplier() > net.zagdrath.arcforge.config.ArcforgeConfig.OXY_FUEL_HEAT_MULTIPLIER.getAsDouble(),
+                            "Oxy-Acetylene makes no more heat than Oxygen");
+                })
+                .thenSucceed();
+    }
+
     // An Oxygen face takes oxygen from a Pressurized Conduit, and refuses hydrogen.
     static void sideMode(GameTestHelper helper) {
         BlockPos oxygenBox = new BlockPos(1, 1, 1);

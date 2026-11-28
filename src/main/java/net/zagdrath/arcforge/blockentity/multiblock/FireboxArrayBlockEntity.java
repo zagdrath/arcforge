@@ -432,7 +432,7 @@ public class FireboxArrayBlockEntity extends MachineBlockEntity implements Multi
         oxygenRate = maxHeatPerTick() / 1000.0 * ArcforgeConfig.FIREBOX_ARRAY_OXYGEN_PER_THOUSAND_HU.getAsDouble();
         boolean oxyReady = oxy.available();
         if (oxyReady) {
-            celsius = OxyFuel.temperature(celsius);
+            celsius = oxy.temperature(celsius);
         }
         heat.setCeiling(oxyReady ? celsius : heat.getMaxCelsius());
         burnCelsius = Math.min(celsius, Math.max(heat.getMaxCelsius(), heat.getCeiling()));
@@ -447,7 +447,7 @@ public class FireboxArrayBlockEntity extends MachineBlockEntity implements Multi
         }
         oxygenRate = want / 1000.0 * ArcforgeConfig.FIREBOX_ARRAY_OXYGEN_PER_THOUSAND_HU.getAsDouble();
         int oxygenBefore = oxy.getTank().getAmount();
-        double multiplier = oxyReady && oxy.burn() ? OxyFuel.heatMultiplier() : 1.0;
+        double multiplier = oxyReady && oxy.burn() ? oxy.heatMultiplier() : 1.0;
         controlState.consumedFluid(oxygenBefore - oxy.getTank().getAmount());
         int made;
         // Whether what burns this tick is a carbon fuel, for the flue (the item before it can burn out).
@@ -488,7 +488,7 @@ public class FireboxArrayBlockEntity extends MachineBlockEntity implements Multi
             flue.idle();
         }
         setChanged();
-        return heatPerTick <= 0 ? MachineStatus.NO_FUEL : oxy.isActive() ? MachineStatus.OXY_FUEL : MachineStatus.BURNING;
+        return heatPerTick <= 0 ? MachineStatus.NO_FUEL : oxy.isActive() ? oxy.activeStatus() : MachineStatus.BURNING;
     }
 
     // Takes one solid fuel item from the slot and starts burning it.

@@ -46,6 +46,8 @@ public final class GasTints {
     public static final int SULFUR_DIOXIDE = 0xFFF2ECB8;
     // Acetylene: colourless in fact, so a faint warm white.
     public static final int ACETYLENE = 0xFFF2EEE4;
+    // Oxy-Acetylene: the blue-white of its flame's inner cone, between Oxygen's blue and Acetylene's white.
+    public static final int OXY_ACETYLENE = 0xFFBCCBF4;
     // The fusion gases, all colourless in fact: Deuterium a pale blue, Tritium a pale green, Helium-3 a pale gold,
     // Helium near-white, Argon a faint lavender (paler and greyer than Nitrogen's lilac), Helium-Rich Natural Gas Natural
     // Gas's pale blue gone grey, Fusion Exhaust a dull grey-violet.

@@ -75,6 +75,11 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 - **`/arcforge config get` and `set`** for server admins: browse every setting by section (click through, changed
   ones in gold), see a setting's value, default, range and description, and set it (checked against its range).
 - The Hydroponic Cell grows **Kelp** (3 a harvest), so it can be farmed.
+- **Oxy-Acetylene**: 100 mB Acetylene and 100 mB Oxygen in the Chemical Reactor make 200 mB. It goes wherever Oxygen goes
+  (the Firebox, Fuel Burner, Firebox Array and Arcforge Furnace) and burns hotter: +500°C up to 1,900°C and 1.5x the heat
+  per fuel (Oxygen: +300°C up to 1,600°C, 1.25x), and 2x Arcforge Furnace smelt speed (Oxygen: 1.5x). Config
+  `power.burners.oxyFuel.oxyAcetylene*` and
+  `multiblocks.arcforgeFurnace.oxyAcetyleneSpeedMultiplier`.
 - A **Battery** Curios slot: a Battery worn there charges your other FE items like a carried one, and a Chargepad
   charges it.
 

@@ -95,6 +95,9 @@
     },
     "arcforge:acetylene": {
       "color": "#F2EEE4"
+    },
+    "arcforge:oxy_acetylene": {
+      "color": "#BCCBF4"
     }
   }
 }

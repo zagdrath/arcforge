@@ -148,7 +148,7 @@ public class FuelBurnerBlockEntity extends MachineBlockEntity implements FluidIn
         // With oxygen to hand it burns hotter, and the buffer may fill as far as that temperature.
         boolean oxyReady = fuel != null && oxy.available();
         if (oxyReady) {
-            burnCelsius = OxyFuel.temperature(burnCelsius);
+            burnCelsius = oxy.temperature(burnCelsius);
         }
         heat.setCeiling(oxyReady ? burnCelsius : heat.getMaxCelsius());
         boolean hotEnough = heat.getStored() >= heat.storedAt(burnCelsius);
@@ -157,7 +157,7 @@ public class FuelBurnerBlockEntity extends MachineBlockEntity implements FluidIn
             int oxygen = oxy.getTank().getAmount();
             boolean onOxy = oxyReady && oxy.burn();
             controlState.consumedFluid(oxygen - oxy.getTank().getAmount());
-            burn(fuel, heat.storedAt(burnCelsius) - heat.getStored(), onOxy ? OxyFuel.heatMultiplier() : 1.0);
+            burn(fuel, heat.storedAt(burnCelsius) - heat.getStored(), onOxy ? oxy.heatMultiplier() : 1.0);
         }
         if (heatPerTick > 0 && FlueGas.hasFlueFace(sideConfig, getFacing())) {
             controlState.producedFluid(flue.emit(heatPerTick, carbon));
@@ -178,7 +178,7 @@ public class FuelBurnerBlockEntity extends MachineBlockEntity implements FluidIn
         // What it would burn a tick with this fuel (and oxygen, if there is some), against the heat it holds at the fuel's
         // temperature.
         int rated = fuel == null ? 0 : (int) Math.round(fuel.mbPerTick() * speedMultiplier() * fuel.huPerMb()
-                * UpgradeType.outputMultiplier(upgrades(UpgradeType.HEAT)) * (oxyReady ? OxyFuel.heatMultiplier() : 1.0));
+                * UpgradeType.outputMultiplier(upgrades(UpgradeType.HEAT)) * (oxyReady ? oxy.heatMultiplier() : 1.0));
         outputLimit.tick(level, enabled && fuel != null && tank.getAmount() > 0,
                 () -> OutputLimit.anyFaceTakes(level, pos, getFacing(), sideConfig, SideMode.HEAT, OutputLimit.Unit.HU),
                 heat.getStored(), fuel != null ? heat.storedAt(burnCelsius) : heat.getLimit(), heat.drained(), rated);
@@ -188,7 +188,7 @@ public class FuelBurnerBlockEntity extends MachineBlockEntity implements FluidIn
         } else if (heat.isFull() || hotEnough && fuel != null) {
             status = MachineStatus.FULL;
         } else if (heatPerTick > 0) {
-            status = oxy.isActive() ? MachineStatus.OXY_FUEL : MachineStatus.BURNING;
+            status = oxy.isActive() ? oxy.activeStatus() : MachineStatus.BURNING;
         } else {
             status = MachineStatus.NO_FUEL;
         }

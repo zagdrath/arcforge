@@ -65,7 +65,7 @@ public class FireboxBlockEntity extends BurnerBlockEntity {
 
     // How hot it burns on oxy-fuel.
     private int oxyCelsius() {
-        return OxyFuel.temperature(heat.getMaxCelsius());
+        return oxy.temperature(heat.getMaxCelsius());
     }
 
     // With oxygen to hand the buffer may fill to the oxy-fuel temperature; without, to its usual maximum.
@@ -90,7 +90,7 @@ public class FireboxBlockEntity extends BurnerBlockEntity {
         double made = baseHeatPerTick();
         int oxygen = oxy.getTank().getAmount();
         if (oxy.burn()) {
-            made *= OxyFuel.heatMultiplier();
+            made *= oxy.heatMultiplier();
         }
         controlState.consumedFluid(oxygen - oxy.getTank().getAmount());
         return heat.add((int) Math.round(made));
@@ -112,7 +112,7 @@ public class FireboxBlockEntity extends BurnerBlockEntity {
 
     @Override
     protected int ratedOutput() {
-        return (int) Math.round(baseHeatPerTick() * (oxy.available() ? OxyFuel.heatMultiplier() : 1.0));
+        return (int) Math.round(baseHeatPerTick() * (oxy.available() ? oxy.heatMultiplier() : 1.0));
     }
 
     @Override
@@ -186,7 +186,7 @@ public class FireboxBlockEntity extends BurnerBlockEntity {
 
     @Override
     protected MachineStatus runningStatus() {
-        return oxy.isActive() ? MachineStatus.OXY_FUEL : MachineStatus.RUNNING;
+        return oxy.isActive() ? oxy.activeStatus() : MachineStatus.RUNNING;
     }
 
     // Oxygen faces (and unsided queries) take oxygen; Flue Gas faces give out the flue gas.

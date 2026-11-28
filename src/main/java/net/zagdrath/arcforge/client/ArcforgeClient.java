@@ -440,6 +440,7 @@ public class ArcforgeClient {
         event.register(gasModel(GasTints.NITROGEN_DIOXIDE), ModFluids.NITROGEN_DIOXIDE, ModFluids.FLOWING_NITROGEN_DIOXIDE);
         event.register(gasModel(GasTints.SULFUR_DIOXIDE), ModFluids.SULFUR_DIOXIDE, ModFluids.FLOWING_SULFUR_DIOXIDE);
         event.register(gasModel(GasTints.ACETYLENE), ModFluids.ACETYLENE, ModFluids.FLOWING_ACETYLENE);
+        event.register(gasModel(GasTints.OXY_ACETYLENE), ModFluids.OXY_ACETYLENE, ModFluids.FLOWING_OXY_ACETYLENE);
         event.register(gasModel(GasTints.DEUTERIUM), ModFluids.DEUTERIUM, ModFluids.FLOWING_DEUTERIUM);
         event.register(gasModel(GasTints.TRITIUM), ModFluids.TRITIUM, ModFluids.FLOWING_TRITIUM);
         event.register(gasModel(GasTints.HELIUM), ModFluids.HELIUM, ModFluids.FLOWING_HELIUM);
@@ -527,6 +528,7 @@ public class ArcforgeClient {
         event.registerFluidType(liquidFog(0x9CA4AC, 0.75F), ModFluids.MERCURY_TYPE.get());
         event.registerFluidType(liquidFog(GasTints.SULFUR_DIOXIDE & 0xFFFFFF, 6.0F), ModFluids.SULFUR_DIOXIDE_TYPE.get());
         event.registerFluidType(liquidFog(GasTints.ACETYLENE & 0xFFFFFF, 6.0F), ModFluids.ACETYLENE_TYPE.get());
+        event.registerFluidType(liquidFog(GasTints.OXY_ACETYLENE & 0xFFFFFF, 6.0F), ModFluids.OXY_ACETYLENE_TYPE.get());
         event.registerFluidType(liquidFog(EXHAUST_STEAM_TINT & 0xFFFFFF, 6.0F), ModFluids.EXHAUST_STEAM_TYPE.get());
         event.registerFluidType(liquidFog(HYDROGEN_TINT & 0xFFFFFF, 6.0F), ModFluids.HYDROGEN_TYPE.get());
         event.registerFluidType(liquidFog(OXYGEN_TINT & 0xFFFFFF, 6.0F), ModFluids.OXYGEN_TYPE.get());

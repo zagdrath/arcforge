@@ -359,6 +359,9 @@ public abstract class MachineScreen<M extends MachineMenu> extends AbstractConta
         lines.add(Component.translatable("gui.arcforge.oxy_fuel.tooltip", ArcforgeConfig.OXY_FUEL_TEMPERATURE_BONUS.getAsInt(),
                 ArcforgeGui.grouped(ArcforgeConfig.OXY_FUEL_MAX_TEMPERATURE.getAsInt()), trimmed(ArcforgeConfig.OXY_FUEL_HEAT_MULTIPLIER.getAsDouble()),
                 trimmed(oxygenPerTick)).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("gui.arcforge.oxy_acetylene.tooltip", ArcforgeConfig.OXY_ACETYLENE_TEMPERATURE_BONUS.getAsInt(),
+                ArcforgeGui.grouped(ArcforgeConfig.OXY_ACETYLENE_MAX_TEMPERATURE.getAsInt()),
+                trimmed(ArcforgeConfig.OXY_ACETYLENE_HEAT_MULTIPLIER.getAsDouble())).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("gui.arcforge.oxygen_tank", ArcforgeGui.grouped(oxygen), ArcforgeGui.grouped(capacity)).withStyle(ChatFormatting.AQUA));
     }
 

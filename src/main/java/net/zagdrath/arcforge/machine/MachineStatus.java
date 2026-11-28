@@ -90,6 +90,8 @@ public enum MachineStatus {
     NO_SIGNAL("no_signal", "led_off"),
     // A Firebox or Fuel Burner burning with oxygen.
     OXY_FUEL("oxy_fuel", "led_running"),
+    // The same, on Oxy-Acetylene.
+    OXY_ACETYLENE("oxy_acetylene", "led_running"),
     // Farm processing: the Mill, the Seed Extractor and the Grain Dryer (the Oil Press says PRESSING).
     MILLING("milling", "led_running"),
     EXTRACTING("extracting", "led_running"),

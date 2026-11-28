@@ -9,6 +9,7 @@
     "arcforge:ethylene",
     "arcforge:syngas",
     "arcforge:refinery_gas",
-    "arcforge:acetylene"
+    "arcforge:acetylene",
+    "arcforge:oxy_acetylene"
   ]
 }

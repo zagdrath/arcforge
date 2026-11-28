@@ -338,6 +338,19 @@ public class ArcforgeConfig {
             .comment("Heat made per fuel on oxy-fuel, as a multiple of the normal heat.")
             .defineInRange("heatMultiplier", 1.25, 1.0, 10.0);
 
+    public static final ModConfigSpec.IntValue OXY_ACETYLENE_TEMPERATURE_BONUS = BUILDER
+            .comment("Oxy-Acetylene (Acetylene and Oxygen premixed in the Chemical Reactor) fed in place of Oxygen: °C added to the",
+                    "burn temperature.")
+            .defineInRange("oxyAcetyleneTemperatureBonus", 500, 0, 4_000);
+
+    public static final ModConfigSpec.IntValue OXY_ACETYLENE_MAX_TEMPERATURE = BUILDER
+            .comment("The hottest Oxy-Acetylene burns, in °C.")
+            .defineInRange("oxyAcetyleneMaxTemperature", 1_900, 21, 10_000);
+
+    public static final ModConfigSpec.DoubleValue OXY_ACETYLENE_HEAT_MULTIPLIER = BUILDER
+            .comment("Heat made per fuel on Oxy-Acetylene, as a multiple of the normal heat.")
+            .defineInRange("oxyAcetyleneHeatMultiplier", 1.5, 1.0, 10.0);
+
     static {
         BUILDER.pop();
     }
@@ -2514,6 +2527,10 @@ public class ArcforgeConfig {
     public static final ModConfigSpec.DoubleValue FURNACE_OXYGEN_SPEED = BUILDER
             .comment("How much faster a smelt with oxygen runs (1.5: in 1/1.5 of the time).")
             .defineInRange("oxygenSpeedMultiplier", 1.5, 1.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue FURNACE_OXY_ACETYLENE_SPEED = BUILDER
+            .comment("How much faster a smelt boosted with Oxy-Acetylene (in place of Oxygen, the same oxygenPerSmelt) runs.")
+            .defineInRange("oxyAcetyleneSpeedMultiplier", 2.0, 1.0, 100.0);
 
     public static final ModConfigSpec.IntValue FURNACE_EXPERIENCE_TANK = BUILDER
             .comment("Size in mB of the tank the experience of its recipes (their \"experience\") is banked in as Liquid Experience (20 mB",

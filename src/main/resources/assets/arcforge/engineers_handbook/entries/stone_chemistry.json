@@ -38,7 +38,7 @@
     },
     {
       "type": "text",
-      "text": "# Carbide and Acetylene\n- Arcforge Furnace at 1,550 \u00b0C (its hottest): 2 Quicklime + 2 Coal Coke make 1 Calcium Carbide over 40 s. It eats power.\n- 1 Calcium Carbide + 500 mB Water: 500 mB Acetylene and 1 Slaked Lime.\n- Acetylene is a gas and the hottest fuel: 70 HU/mB at 1,450 \u00b0C, 1 mB/t, in the Fuel Burner and Firebox Array, and with Oxygen in oxy-fuel."
+      "text": "# Carbide and Acetylene\n- Arcforge Furnace at 1,550 \u00b0C (its hottest): 2 Quicklime + 2 Coal Coke make 1 Calcium Carbide over 40 s. It eats power.\n- 1 Calcium Carbide + 500 mB Water: 500 mB Acetylene and 1 Slaked Lime.\n- Acetylene is a gas and the hottest fuel: 70 HU/mB at 1,450 \u00b0C, 1 mB/t, in the Fuel Burner and Firebox Array, and with Oxygen in oxy-fuel.\n- 100 mB Acetylene + 100 mB Oxygen in the Chemical Reactor: 200 mB Oxy-Acetylene, which burns hotter than Oxygen wherever Oxygen goes (see Oxy-fuel)."
     },
     {
       "type": "text",

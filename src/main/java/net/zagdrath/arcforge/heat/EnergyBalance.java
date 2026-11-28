@@ -138,11 +138,11 @@ public final class EnergyBalance {
             int ticks = CombustionFuel.vanillaBurnTicks(level, machine, one);
             double plant = ticks / ArcforgeConfig.COMBUSTION_PLANT_BURN_SPEED.getAsDouble() * ArcforgeConfig.COMBUSTION_PLANT_ENERGY_PER_TICK.getAsInt()
                     * UpgradeType.outputMultiplier(UpgradeType.MAX_PER_MACHINE) * PowerGeneration.multiplier();
-            double firebox = FireboxArrayBlockEntity.fireboxHeat(ticks) * maxHeatMultiplier() * OxyFuel.heatMultiplier() * bestFePerHu();
+            double firebox = FireboxArrayBlockEntity.fireboxHeat(ticks) * maxHeatMultiplier() * OxyFuel.maxHeatMultiplier() * bestFePerHu();
             best = Math.max(plant, firebox);
         }
         if (FireboxArrayBlockEntity.isSolidFuel(one)) {
-            best = Math.max(best, FireboxArrayBlockEntity.solidHeat(level, machine, one) * OxyFuel.heatMultiplier() * bestFePerHu());
+            best = Math.max(best, FireboxArrayBlockEntity.solidHeat(level, machine, one) * OxyFuel.maxHeatMultiplier() * bestFePerHu());
         }
         if (depth > 0) {
             CarbonizingRecipe baked = MachineRecipes.carbonizing(level, one).map(holder -> holder.value()).orElse(null);
@@ -155,7 +155,7 @@ public final class EnergyBalance {
             GasifyingRecipe gasified = MachineRecipes.gasifying(level, one).map(holder -> holder.value()).orElse(null);
             if (gasified != null) {
                 // Counting oxy-fuel's extra heat too (recoverableFePerMb leaves it out), to stay on the safe side.
-                best = Math.max(best, gasified.result().amount() * recoverableFePerMb(gasified.result().fluid().value()) * OxyFuel.heatMultiplier()
+                best = Math.max(best, gasified.result().amount() * recoverableFePerMb(gasified.result().fluid().value()) * OxyFuel.maxHeatMultiplier()
                         / gasified.count());
             }
         }

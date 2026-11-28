@@ -154,6 +154,8 @@ public class ArcforgeFurnaceBlockEntity extends BlockEntity implements MenuProvi
     // Whether the current (or next) smelt has paid for its oxygen boost. It stays paid for if the smelt is
     // interrupted, until one finishes.
     private boolean boosted;
+    // Whether that boost was paid in Oxy-Acetylene (oxyAcetyleneSpeedMultiplier) rather than Oxygen.
+    private boolean boostedAcetylene;
     // What it did last tick, and the smelt it was on (null when none), for the machine control API.
     private MachineStatus status = MachineStatus.NOT_FORMED;
     private @Nullable ArcforgeSmeltingRecipe smelting;
@@ -166,7 +168,7 @@ public class ArcforgeFurnaceBlockEntity extends BlockEntity implements MenuProvi
         this.itemByproduct = new AutomationResourceHandler<>(items, slot -> false, slot -> slot == SLOT_BYPRODUCT);
         this.itemAutomation = new RoutedInput(items, slot -> slot == SLOT_OUTPUT || slot == SLOT_BYPRODUCT);
         this.oxygen = new FilteredFluidTank(ArcforgeConfig.FURNACE_OXYGEN_CAPACITY.getAsInt(),
-                resource -> resource.getFluid() == ModFluids.OXYGEN.get(), this::setChanged);
+                net.zagdrath.arcforge.heat.OxyFuel::isOxidizer, this::setChanged);
         this.oxygenInput = new AutomationResourceHandler<>(oxygen, index -> true, index -> false);
         this.bank = new ExperienceBank(ArcforgeConfig.FURNACE_EXPERIENCE_TANK.getAsInt(), this::setChanged);
         this.fluidAll = new CombinedResourceHandler<>(oxygenInput, bank.getOutput());
@@ -468,6 +470,7 @@ public class ArcforgeFurnaceBlockEntity extends BlockEntity implements MenuProvi
         if (oxygen.getAmount() < needed) {
             return;
         }
+        boostedAcetylene = oxygen.getResource(0).is(ModFluids.OXY_ACETYLENE.get());
         try (Transaction tx = Transaction.openRoot()) {
             oxygen.extract(0, oxygen.getResource(0), needed, tx);
             tx.commit();
@@ -475,8 +478,8 @@ public class ArcforgeFurnaceBlockEntity extends BlockEntity implements MenuProvi
         boosted = true;
     }
 
-    private static double oxygenSpeed() {
-        return ArcforgeConfig.FURNACE_OXYGEN_SPEED.getAsDouble();
+    private double oxygenSpeed() {
+        return boostedAcetylene ? ArcforgeConfig.FURNACE_OXY_ACETYLENE_SPEED.getAsDouble() : ArcforgeConfig.FURNACE_OXYGEN_SPEED.getAsDouble();
     }
 
     // Ticks the smelt takes: the recipe's time, divided by the oxygen speed-up if it's boosted.
@@ -825,6 +828,7 @@ public class ArcforgeFurnaceBlockEntity extends BlockEntity implements MenuProvi
         oxygen.deserialize(input.childOrEmpty("oxygen"));
         bank.deserialize(input);
         boosted = input.getBooleanOr("boosted", false);
+        boostedAcetylene = input.getBooleanOr("boosted_acetylene", false);
     }
 
     @Override
@@ -847,6 +851,7 @@ public class ArcforgeFurnaceBlockEntity extends BlockEntity implements MenuProvi
         oxygen.serialize(output.child("oxygen"));
         bank.serialize(output);
         output.putBoolean("boosted", boosted);
+        output.putBoolean("boosted_acetylene", boostedAcetylene);
     }
 
     @Override

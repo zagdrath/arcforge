@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "fluid_inputs": [
+    {
+      "fluid": "arcforge:acetylene",
+      "amount": 100
+    },
+    {
+      "fluid": "arcforge:oxygen",
+      "amount": 100
+    }
+  ],
+  "fluid_output": {
+    "id": "arcforge:oxy_acetylene",
+    "amount": 200
+  },
+  "time": 40,
+  "energy_per_tick": 20
+}

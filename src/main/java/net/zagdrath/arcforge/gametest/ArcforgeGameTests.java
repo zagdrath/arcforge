@@ -458,6 +458,7 @@ public final class ArcforgeGameTests {
         TESTS.put("oxy_fuel_off_is_unchanged", OxyFuelGameTests::offIsUnchanged);
         TESTS.put("oxy_fuel_firebox", OxyFuelGameTests::firebox);
         TESTS.put("oxy_fuel_hydrogen_cap", OxyFuelGameTests::hydrogenCap);
+        TESTS.put("oxy_fuel_oxy_acetylene", OxyFuelGameTests::oxyAcetylene);
         TESTS.put("oxy_fuel_side_mode", OxyFuelGameTests::sideMode);
         TESTS.put("facade_keeps_connections", LogisticsGameTests::facadeKeepsConnections);
         TESTS.put("facades_persist_and_drop", LogisticsGameTests::facadesPersistAndDrop);

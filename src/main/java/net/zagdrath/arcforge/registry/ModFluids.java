@@ -480,6 +480,13 @@ public final class ModFluids {
             () -> new BaseFlowingFluid.Flowing(mercuryProperties()));
     // Acetylene: from Calcium Carbide and water (ModMinerals). The hottest gas fuel in the Fuel Burner and Firebox Array
     // (refineryFuels acetyleneHeatPerMb and acetyleneBurnTemperature).
+    // Oxy-Acetylene: Acetylene premixed with Oxygen in the Chemical Reactor. It goes where Oxygen goes for oxy-fuel (see
+    // OxyFuel and the Arcforge Furnace) and burns hotter: config power.burners.oxyFuel oxyAcetylene*.
+    public static final DeferredHolder<FluidType, FluidType> OXY_ACETYLENE_TYPE = gasType("oxy_acetylene", 293);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> OXY_ACETYLENE = FLUIDS.register("oxy_acetylene",
+            () -> new BaseFlowingFluid.Source(gasProperties(ModFluids.OXY_ACETYLENE_TYPE, ModFluids.OXY_ACETYLENE, ModFluids.FLOWING_OXY_ACETYLENE)));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_OXY_ACETYLENE = FLUIDS.register("flowing_oxy_acetylene",
+            () -> new BaseFlowingFluid.Flowing(gasProperties(ModFluids.OXY_ACETYLENE_TYPE, ModFluids.OXY_ACETYLENE, ModFluids.FLOWING_OXY_ACETYLENE)));
     public static final DeferredHolder<FluidType, FluidType> ACETYLENE_TYPE = gasType("acetylene", 293);
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Source> ACETYLENE = FLUIDS.register("acetylene",
             () -> new BaseFlowingFluid.Source(gasProperties(ModFluids.ACETYLENE_TYPE, ModFluids.ACETYLENE, ModFluids.FLOWING_ACETYLENE)));
