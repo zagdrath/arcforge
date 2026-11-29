@@ -530,6 +530,8 @@ public final class ModCapabilities {
         // The storage blocks' item slots: input faces take items into the drain slot, output faces give filled items
         // from the fill slot.
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntityTypes.FLUID_TANK.get(), StorageBlockEntity::getItemHandler);
+        // A Spent Fuel Rack takes fuel rods from Item Conduits and hoppers (in only).
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntityTypes.SPENT_FUEL_RACK.get(), (rack, side) -> rack.getItemHandler());
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntityTypes.PRESSURIZED_CYLINDER.get(), StorageBlockEntity::getItemHandler);
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntityTypes.ENERGY_CELL.get(), StorageBlockEntity::getItemHandler);
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntityTypes.HEAT_CELL.get(), StorageBlockEntity::getItemHandler);

@@ -286,6 +286,30 @@ final class AlloyGameTests {
                 .thenSucceed();
     }
 
+    // A Canister in the hand works like a bucket: it picks up a water source block (a bucket's worth), and places a
+    // bucket of what it holds as a source block; empty, it places nothing.
+    static void canisterLikeBucket(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos water = helper.absolutePos(new BlockPos(1, 2, 1)), floor = helper.absolutePos(new BlockPos(3, 1, 1));
+        helper.setBlock(new BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(new BlockPos(1, 2, 1), net.minecraft.world.level.block.Blocks.WATER);
+        helper.setBlock(new BlockPos(3, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+        var player = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(portable(PortableStorageItem.Kind.CANISTER, ConduitTier.WROUGHT)));
+        var canister = ItemAccess.forPlayerInteraction(player, net.minecraft.world.InteractionHand.MAIN_HAND).getCapability(Capabilities.Fluid.ITEM);
+        helper.assertTrue(canister != null, "A Canister has no fluid handler");
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor), Direction.UP, floor, false);
+        helper.assertFalse(PortableStorageItem.place(level, player, floor, Direction.UP, hit, player.getMainHandItem(), canister), "An empty Canister placed something");
+        helper.assertTrue(PortableStorageItem.pickUp(level, player, water, canister), "It didn't pick up the water");
+        net.neoforged.neoforge.fluids.FluidStack held = PortableStorageItem.fluid(player.getMainHandItem());
+        helper.assertTrue(held.getFluid() == Fluids.WATER && held.getAmount() == 1_000, "It holds " + held.getAmount() + " mB of " + held.getFluid());
+        helper.assertTrue(level.getBlockState(water).isAir(), "The source is still there: " + level.getBlockState(water));
+        helper.assertTrue(PortableStorageItem.place(level, player, floor, Direction.UP, hit, player.getMainHandItem(), canister), "It didn't place the water");
+        helper.assertTrue(level.getFluidState(floor.above()).isSourceOfType(Fluids.WATER), "No water source over the floor: " + level.getBlockState(floor.above()));
+        helper.assertTrue(PortableStorageItem.fluid(player.getMainHandItem()).isEmpty(), "It still holds " + PortableStorageItem.fluid(player.getMainHandItem()).getAmount() + " mB");
+        helper.succeed();
+    }
+
     // A Canister in the bottom slot fills from the tank at its rate and stays put.
     static void canisterInTank(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);

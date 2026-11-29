@@ -98,6 +98,23 @@ public final class ChemicalGameTests {
                 .thenSucceed();
     }
 
+    // A fluid-only recipe short of one of its fluids says Missing fluid (not Idle): Depleted Uranium Hexafluoride alone
+    // waits for its Hydrogen and Steam; given them, it makes Depleted Uranium Dust.
+    static void missingFluidNotIdle(GameTestHelper helper) {
+        ChemicalReactorBlockEntity reactor = reactor(helper, POS);
+        helper.assertTrue(fill(reactor.getRouter(), ModFluids.DEPLETED_URANIUM_HEXAFLUORIDE.get(), 1_000) == 1_000, "Router refused DUF6");
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    helper.assertTrue(reactor.getStatus() == net.zagdrath.arcforge.machine.MachineStatus.MISSING_FLUID, "DUF6 alone shows " + reactor.getStatus());
+                    helper.assertTrue(fill(reactor.getRouter(), ModFluids.HYDROGEN.get(), 1_000) == 1_000, "Router refused Hydrogen");
+                    helper.assertTrue(fill(reactor.getRouter(), ModFluids.STEAM.get(), 1_000) == 1_000, "Router refused Steam");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(reactor.getItems().getStack(ChemicalReactorBlockEntity.SLOT_OUTPUT).is(ModItems.DEPLETED_URANIUM_DUST.get()),
+                        "No Depleted Uranium Dust yet: " + reactor.getStatus()))
+                .thenSucceed();
+    }
+
     // An Arc Crusher turns 1 gunpowder into 2 Sulfur Dust.
     static void crushGunpowder(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.ARC_CRUSHER.get());

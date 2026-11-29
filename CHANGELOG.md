@@ -22,10 +22,22 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.12.0** (minor: gas caps give their gas first, from any well; plus the arrays' Energy bays keeping up with Speed upgrades and Jade showing a conduit network held back by a lower tier).
+Suggested version: **2.12.0** (minor: gas caps give their gas first, from any well; Canisters as buckets and Spent Fuel Racks fed by conduits; plus the arrays' Energy bays keeping up with Speed upgrades and Jade showing a conduit network held back by a lower tier).
+
+### Added
+
+- **Canisters work like buckets.** Use one on a source block to pick up a bucket of it, or anywhere else to place a
+  bucket of what it holds (sneak to place even when aiming at water); on a tank or a fluid machine it pours in or fills
+  from it, up to its rate a click (sneak-click a machine that opens its GUI).
+- **Spent Fuel Racks take rods from automation**: Item Conduits and hoppers can feed them (from the Fission Reactor's
+  Output port, say), one rod a place, four a rack. Rods still come out by hand.
 
 ### Changed
 
+- **Spent Fuel Racks take the pool's water in on their own**: a dry rack with a water source over it (or two beside it)
+  becomes waterlogged, so racks placed before the pool was filled no longer read "Too shallow".
+- The Chemical Reactor says **Missing fluid** instead of Idle when its input tanks hold fluid but not all of a
+  recipe's fluids (Depleted Uranium Hexafluoride waiting for its Hydrogen and Steam, say).
 - **Gas first, then oil.** A deposit's gas cap no longer makes some wells gas wells and others oil wells by where they
   were drilled: while the cap holds gas, every well on the deposit gives the gas and no oil. A Pumpjack round any well
   flows it under the cap's own pressure, as a Gas Wellhead does (500 mB/t from a full cap, falling to 15%), with its beam

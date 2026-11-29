@@ -172,6 +172,7 @@ public final class ArcforgeGameTests {
         TESTS.put("melter_upgrades", MeltingGameTests::upgrades);
         TESTS.put("melter_redstone", MeltingGameTests::redstone);
         TESTS.put("reactor_sulfuric_acid", ChemicalGameTests::sulfuricAcid);
+        TESTS.put("reactor_missing_fluid_not_idle", ChemicalGameTests::missingFluidNotIdle);
         TESTS.put("mercury_crush_cinnabar", MercuryGameTests::crushCinnabar);
         TESTS.put("mercury_roast_cinnabar", MercuryGameTests::roastCinnabar);
         TESTS.put("mercury_contact_process", MercuryGameTests::contactProcess);
@@ -525,6 +526,7 @@ public final class ArcforgeGameTests {
         TESTS.put("portable_fluid_rules", AlloyGameTests::portableFluidRules);
         TESTS.put("portable_battery_in_energy_cell", AlloyGameTests::batteryInEnergyCell);
         TESTS.put("portable_canister_in_tank", AlloyGameTests::canisterInTank);
+        TESTS.put("portable_canister_like_bucket", AlloyGameTests::canisterLikeBucket);
         TESTS.put("portable_cartridge_in_cylinder", AlloyGameTests::cartridgeInCylinder);
         TESTS.put("distillation_column_forms", DistillationGameTests::columnForms);
         TESTS.put("distillation_makes_fractions", DistillationGameTests::columnMakesFractions);
@@ -723,6 +725,7 @@ public final class ArcforgeGameTests {
         TESTS.put("nuclear_failures", NuclearSafetyGameTests::failures);
         TESTS.put("nuclear_decay", NuclearSafetyGameTests::decay);
         TESTS.put("nuclear_spent_fuel", NuclearSafetyGameTests::spentFuel);
+        TESTS.put("nuclear_spent_fuel_rack_automation", NuclearSafetyGameTests::spentFuelRackAutomation);
         TESTS.put("nuclear_waste_recipes", NuclearSafetyGameTests::wasteRecipes);
         TESTS.put("nuclear_advanced_cores", NuclearSafetyGameTests::advancedCores);
         TESTS.put("nuclear_freeze_plug", NuclearSafetyGameTests::freezePlug);

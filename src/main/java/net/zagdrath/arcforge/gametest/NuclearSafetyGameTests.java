@@ -181,6 +181,40 @@ public final class NuclearSafetyGameTests {
         helper.succeed();
     }
 
+    // A dry rack takes the pool's water in once there's a source over it (on the neighbour's update, or on its own tick
+    // when the water came without one); a rack takes fuel rods from automation (Item Conduits, hoppers), one a place and
+    // nothing else, and gives none back.
+    static void spentFuelRackAutomation(GameTestHelper helper) {
+        var level = helper.getLevel();
+        helper.setBlock(new BlockPos(1, 1, 1), ModBlocks.SPENT_FUEL_RACK.get().defaultBlockState());
+        helper.setBlock(new BlockPos(4, 1, 1), ModBlocks.SPENT_FUEL_RACK.get().defaultBlockState());
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.WATER);
+        // Water without a shape update: only the rack's own tick sees it.
+        level.setBlock(helper.absolutePos(new BlockPos(4, 2, 1)), Blocks.WATER.defaultBlockState(),
+                net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+        helper.assertTrue(helper.getBlockState(new BlockPos(1, 1, 1)).getValue(BlockStateProperties.WATERLOGGED), "Water over the rack didn't waterlog it");
+        helper.assertFalse(helper.getBlockState(new BlockPos(4, 1, 1)).getValue(BlockStateProperties.WATERLOGGED), "The second rack waterlogged before its tick");
+        BlockPos rackPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, rackPos, net.minecraft.core.Direction.DOWN);
+        helper.assertTrue(handler != null, "The rack has no item handler");
+        long now = level.getGameTime();
+        var rod = net.neoforged.neoforge.transfer.item.ItemResource.of(spentRod(200.0, now));
+        var stone = net.neoforged.neoforge.transfer.item.ItemResource.of(new ItemStack(Items.STONE));
+        helper.assertTrue(net.zagdrath.arcforge.transfer.Transactions.transact(false, tx -> handler.insert(stone, 1, tx)) == 0, "The rack took stone");
+        helper.assertTrue(net.zagdrath.arcforge.transfer.Transactions.transact(true, tx -> handler.insert(rod, 8, tx)) == 4, "A simulated insert didn't fit four rods");
+        SpentFuelRackBlockEntity rack = helper.getBlockEntity(new BlockPos(1, 1, 1), SpentFuelRackBlockEntity.class);
+        helper.assertTrue(rack.count() == 0, "A simulated insert left " + rack.count() + " rods");
+        helper.assertTrue(net.zagdrath.arcforge.transfer.Transactions.transact(false, tx -> handler.insert(rod, 8, tx)) == 4, "It didn't take four rods");
+        helper.assertTrue(rack.count() == 4, "It holds " + rack.count() + " rods");
+        helper.assertTrue(net.zagdrath.arcforge.transfer.Transactions.transact(false, tx -> handler.insert(rod, 1, tx)) == 0, "It took a fifth rod");
+        helper.assertTrue(net.zagdrath.arcforge.transfer.Transactions.transact(false, tx -> handler.extract(rod, 1, tx)) == 0, "A rod came out");
+        helper.startSequence()
+                .thenIdle(25)
+                .thenExecute(() -> helper.assertTrue(helper.getBlockState(new BlockPos(4, 1, 1)).getValue(BlockStateProperties.WATERLOGGED),
+                        "The rack's tick didn't waterlog it under water"))
+                .thenSucceed();
+    }
+
     // Spent uranium rods reprocess in PUREX (not THOREX), thorium blankets in THOREX (not PUREX); used filters
     // compact; High-Level Liquid Waste vitrifies with glass.
     static void wasteRecipes(GameTestHelper helper) {

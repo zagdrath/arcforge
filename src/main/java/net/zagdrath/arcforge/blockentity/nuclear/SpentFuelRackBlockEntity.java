@@ -76,6 +76,75 @@ public class SpentFuelRackBlockEntity extends NuclearBlockEntity implements Radi
         return false;
     }
 
+    // What automation sees (Item Conduits, hoppers, from any side): the four places, taking one fuel rod each; nothing
+    // comes out (take rods out by hand).
+    public net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> getItemHandler() {
+        return rodInput;
+    }
+
+    private final RodInput rodInput = new RodInput();
+
+    private final class RodInput extends net.neoforged.neoforge.transfer.transaction.SnapshotJournal<ItemStack[]>
+            implements net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> {
+        @Override
+        public int size() {
+            return SLOTS;
+        }
+
+        @Override
+        public net.neoforged.neoforge.transfer.item.ItemResource getResource(int index) {
+            return net.neoforged.neoforge.transfer.item.ItemResource.of(rods[index]);
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return rods[index].getCount();
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, net.neoforged.neoforge.transfer.item.ItemResource resource) {
+            return 1;
+        }
+
+        @Override
+        public boolean isValid(int index, net.neoforged.neoforge.transfer.item.ItemResource resource) {
+            return !resource.isEmpty() && FuelRodItem.isFuelRod(resource.toStack(1));
+        }
+
+        @Override
+        public int insert(int index, net.neoforged.neoforge.transfer.item.ItemResource resource, int amount,
+                net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            net.neoforged.neoforge.transfer.TransferPreconditions.checkNonEmptyNonNegative(resource, amount);
+            if (amount <= 0 || !rods[index].isEmpty() || !isValid(index, resource)) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            rods[index] = resource.toStack(1);
+            return 1;
+        }
+
+        @Override
+        public int extract(int index, net.neoforged.neoforge.transfer.item.ItemResource resource, int amount,
+                net.neoforged.neoforge.transfer.transaction.TransactionContext transaction) {
+            return 0;
+        }
+
+        @Override
+        protected ItemStack[] createSnapshot() {
+            return rods.clone();
+        }
+
+        @Override
+        protected void revertToSnapshot(ItemStack[] snapshot) {
+            System.arraycopy(snapshot, 0, rods, 0, SLOTS);
+        }
+
+        @Override
+        protected void onRootCommit(ItemStack[] original) {
+            sync();
+        }
+    }
+
     // Takes the last rod out (empty if none).
     public ItemStack extract() {
         for (int i = SLOTS - 1; i >= 0; i--) {
@@ -126,6 +195,12 @@ public class SpentFuelRackBlockEntity extends NuclearBlockEntity implements Radi
             return;
         }
         long now = level.getGameTime();
+        // A rack left dry in a pool that was filled round it later takes the water in (see SpentFuelRackBlock.underWater).
+        if (!isUnderwater() && state.hasProperty(BlockStateProperties.WATERLOGGED)
+                && net.zagdrath.arcforge.block.nuclear.SpentFuelRackBlock.underWater(level, pos)) {
+            state = state.setValue(BlockStateProperties.WATERLOGGED, true);
+            level.setBlock(pos, state, net.minecraft.world.level.block.Block.UPDATE_ALL);
+        }
         double heat = decayHeat(now);
         boolean wet = isUnderwater();
         if (wet) {

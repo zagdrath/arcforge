@@ -56,7 +56,24 @@ public class SpentFuelRackBlock extends NuclearEntityBlock implements SimpleWate
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER));
+        LevelReader level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        return defaultBlockState().setValue(WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER) || underWater(level, pos));
+    }
+
+    // Whether a dry rack takes the pool's water in: a water source over it, or two beside it (vanilla's infinite-water
+    // rule, so it never makes water that the pool couldn't). So a pool filled after its racks were placed waterlogs them.
+    public static boolean underWater(LevelReader level, BlockPos pos) {
+        if (level.getFluidState(pos.above()).isSourceOfType(Fluids.WATER)) {
+            return true;
+        }
+        int sources = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (level.getFluidState(pos.relative(side)).isSourceOfType(Fluids.WATER) && ++sources >= 2) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -67,6 +84,9 @@ public class SpentFuelRackBlock extends NuclearEntityBlock implements SimpleWate
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
             BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        if (!state.getValue(WATERLOGGED) && underWater(level, pos)) {
+            state = state.setValue(WATERLOGGED, true);
+        }
         if (state.getValue(WATERLOGGED)) {
             ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }

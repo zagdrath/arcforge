@@ -247,8 +247,9 @@ public class ChemicalReactorBlockEntity extends MachineBlockEntity implements Fl
         if (!canRun(level)) {
             status = stoppedStatus();
         } else if (holder == null) {
-            // Something to react but not the fluids (or the other item) for it.
-            boolean reactive = false;
+            // Something to react but not the fluids (or the other item) for it: an input item, or a fluid in an input
+            // tank (they only take fluids a recipe uses), so a fluid-only recipe short of one fluid says so too.
+            boolean reactive = inputA.getAmount() > 0 || inputB.getAmount() > 0 || inputC.getAmount() > 0;
             for (int slot : INPUT_SLOTS) {
                 ItemStack item = items.getStack(slot);
                 reactive |= !item.isEmpty() && MachineRecipes.isReactorItem(level, item);

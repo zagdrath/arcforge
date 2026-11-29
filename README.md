@@ -1106,7 +1106,10 @@ stops it until a new alarm sounds).
   Corium.
 
 **Spent fuel.** **Spent Fuel Racks** hold four rods and must stand under at least 3 blocks of water (`poolDepth`): the
-water cools and shields them, and hot rods glow Cherenkov blue. A drained rack heats up until its rods' cladding fails.
+water cools and shields them, and hot rods glow Cherenkov blue. A rack takes the pool's water in on its own (a water
+source over it, or two beside it), so racks can be placed before the pool is filled. Item Conduits and hoppers can feed
+it rods (from the Fission Reactor's Output port, say); they come out by hand. Conduits don't take water, so run them
+through the pool's floor or wall. A drained rack heats up until its rods' cladding fails.
 Once a rod's decay heat is below 3 (`dryCaskMaxHeat`), a **Dry Cask** (concrete over steel) holds seven and shields them
 anywhere, keeping them when broken.
 
@@ -1717,6 +1720,10 @@ through output faces.
 | Canister (mB, liquids) | 16,000 | 64,000 | 256,000 | 1,024,000 | 1k / 4k / 16k / 64k | Fluid Tank |
 | Gas Cartridge (mB, gases) | 32,000 | 128,000 | 512,000 | 2,048,000 | 2k / 8k / 32k / 128k | Pressurized Cylinder |
 | Thermal Capsule (HU) | 50,000 | 200,000 | 800,000 | 3,200,000 | 50 / 200 / 800 / 3,200 | Heat Cell |
+
+A Canister also works like a bucket: use it on a source block to pick up a bucket of it, or anywhere else to place a
+bucket of what it holds (sneak to place even when looking at water). On a tank or a fluid machine it pours in what it
+holds, or fills from it, up to its rate a click (sneak-click a machine that opens its GUI).
 
 Thermal Capsules get as hot as the Heat Cell of their tier (1,100 / 1,100 / 1,300 / 1,400°C), only give
 heat to something colder, and leak like that Heat Cell while carried.
