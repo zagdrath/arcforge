@@ -23,6 +23,7 @@ import net.zagdrath.arcforge.oil.DepositKind;
 import net.zagdrath.arcforge.Arcforge;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
 import net.zagdrath.arcforge.blockentity.multiblock.GasTurbineArrayBlockEntity;
+import net.zagdrath.arcforge.blockentity.multiblock.PumpjackBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.SteamBoilerArrayBlockEntity;
 import net.zagdrath.arcforge.heat.BurnerFuel;
 import net.zagdrath.arcforge.machine.PowerGeneration;
@@ -2126,7 +2127,8 @@ final class MachineCategories {
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, DepositPage page, IFocusGroup focuses) {
             builder.addInputSlot(1, 5).setStandardSlotBackground().add(new ItemStack(ModItems.WELL_HEAD.get()));
-            long most = Math.round(page.kind().maxBuckets * 1_000L * ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble());
+            long most = Math.round(page.kind().maxBuckets * 1_000L * ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble()
+                    * ArcforgeConfig.OIL_SCALE.getAsDouble());
             int amount = (int) Math.min(Integer.MAX_VALUE, most);
             // Crude Oil, or Sour Crude Oil from a sour deposit.
             builder.addOutputSlot(61, 5).setStandardSlotBackground().setFluidRenderer(Math.max(FLUID_SLOT_CAPACITY, amount), false, 16, 16)
@@ -2141,12 +2143,13 @@ final class MachineCategories {
         @Override
         public void draw(DepositPage page, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
             DepositKind kind = page.kind();
-            double multiplier = ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble();
+            double multiplier = ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble() * ArcforgeConfig.OIL_SCALE.getAsDouble();
             text(graphics, kind.getDescription(), 82, 9);
             text(graphics, Component.translatable("jei.arcforge.oil_deposit.amount", String.format(Locale.ROOT, "%,d", Math.round(kind.minBuckets * multiplier)),
                     String.format(Locale.ROOT, "%,d", Math.round(kind.maxBuckets * multiplier))), 0, 26);
             text(graphics, Component.translatable("jei.arcforge.oil_deposit.odds", share(kind, false), share(kind, true)), 0, 36);
             text(graphics, Component.translatable("jei.arcforge.oil_deposit.rate", ArcforgeConfig.PUMPJACK_RATE.getAsInt(),
+                    Math.round(ArcforgeConfig.PUMPJACK_RATE.getAsInt() * PumpjackBlockEntity.pumpSpeed(UpgradeType.MAX_PER_MACHINE)),
                     Math.round(ArcforgeConfig.PUMPJACK_MIN_SHARE.getAsDouble() * 100), ArcforgeConfig.PUMPJACK_TRICKLE.getAsInt()), 0, 46);
             text(graphics, Component.translatable("jei.arcforge.oil_deposit.traits", Math.round(ArcforgeConfig.OIL_SOUR_CHANCE.getAsDouble() * 100),
                     Math.round(ArcforgeConfig.OIL_SOUR_RICH_CHANCE.getAsDouble() * 100), Math.round(ArcforgeConfig.OIL_GAS_CAP_CHANCE.getAsDouble() * 100)), 0, 56);

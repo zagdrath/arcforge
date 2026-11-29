@@ -17,6 +17,7 @@ import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
 import net.zagdrath.arcforge.registry.ModBlocks;
 import net.zagdrath.arcforge.registry.ModFluids;
+import net.zagdrath.arcforge.registry.ModItems;
 import net.zagdrath.arcforge.steam.ExhaustGas;
 
 // Combined cycle: the Heat Recovery Steam Generator forming round its tube banks; a Gas Turbine Array's exhaust going
@@ -179,6 +180,56 @@ public final class CombinedCycleGameTests {
                     helper.assertTrue(hrsg.getHighSteam().getResource(0).is(ModFluids.SUPERHEATED_STEAM.get()),
                             "Fired, the high-pressure drum holds " + hrsg.getHighSteam().getResource(0));
                     helper.assertTrue(hrsg.getFuel().getAmount() < fuelBefore[0], "The burner burned no fuel");
+                })
+                .thenSucceed();
+    }
+
+    // Heat upgrades get more heat out of each mB of duct burner fuel: x(1 + n/8), so with all 8 the same firing burns
+    // half the fuel. Two HRSGs fed alike, one with 8 Heat upgrades.
+    static void ductFiringHeatUpgrades(GameTestHelper helper) {
+        BlockPos plain = new BlockPos(1, 1, 1), upgraded = new BlockPos(1, 1, 8);
+        buildHrsg(helper, plain, true);
+        buildHrsg(helper, upgraded, true);
+        BlockPos[] mins = { plain, upgraded };
+        int[] fuelBefore = new int[2];
+        long[] fired = new long[2];
+        double hydrogen = net.zagdrath.arcforge.heat.BurnerFuel.of(FluidResource.of(ModFluids.HYDROGEN.get())).huPerMb();
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    for (int i = 0; i < 2; i++) {
+                        HeatRecoverySteamGeneratorBlockEntity hrsg = hrsg(helper, mins[i]);
+                        helper.assertTrue(hrsg.isMaster() && hrsg.getBurners() == 1, "HRSG " + i + " did not form with its burner");
+                        SteamGameTests.fill(hrsg.getFluidHandler(SideMode.INPUT), FluidResource.of(Fluids.WATER), 20_000);
+                        SteamGameTests.fill(hrsg.getFluidHandler(SideMode.INPUT), FluidResource.of(ModFluids.HYDROGEN.get()), 4_000);
+                    }
+                    HeatRecoverySteamGeneratorBlockEntity sped = hrsg(helper, upgraded);
+                    CrushingGameTests.install(sped.getItems(), ModItems.HEAT_UPGRADE.get(), net.zagdrath.arcforge.upgrade.UpgradeType.MAX_PER_MACHINE);
+                    helper.assertTrue(Math.abs(sped.firingMultiplier() - 2.0) < 1e-9 && hrsg(helper, plain).firingMultiplier() == 1.0,
+                            "8 Heat upgrades fire x" + sped.firingMultiplier());
+                    helper.assertTrue(Math.abs(HeatRecoverySteamGeneratorBlockEntity.firingMultiplier(4) - 1.5) < 1e-9, "4 Heat upgrades fire x"
+                            + HeatRecoverySteamGeneratorBlockEntity.firingMultiplier(4));
+                    for (int i = 0; i < 2; i++) {
+                        fuelBefore[i] = hrsg(helper, mins[i]).getFuel().getAmount();
+                    }
+                })
+                .thenExecuteFor(20, () -> {
+                    for (int i = 0; i < 2; i++) {
+                        HeatRecoverySteamGeneratorBlockEntity hrsg = hrsg(helper, mins[i]);
+                        fired[i] += hrsg.getFiringHu();
+                        SteamGameTests.fill(hrsg.getFluidHandler(SideMode.EXHAUST), ExhaustGas.of(600, 0), 50);
+                    }
+                })
+                .thenExecute(() -> {
+                    for (int i = 0; i < 2; i++) {
+                        HeatRecoverySteamGeneratorBlockEntity hrsg = hrsg(helper, mins[i]);
+                        // The HRSGs ticked once more on the last exhaust fed above: count that firing too.
+                        fired[i] += hrsg.getFiringHu();
+                        int used = fuelBefore[i] - hrsg.getFuel().getAmount();
+                        double expected = fired[i] / (hydrogen * hrsg.firingMultiplier());
+                        helper.assertTrue(fired[i] > 0 && Math.abs(used - expected) <= 2.0 + 0.01 * expected,
+                                "HRSG " + i + " fired " + fired[i] + " HU on " + used + " mB of Hydrogen, not " + expected);
+                    }
                 })
                 .thenSucceed();
     }

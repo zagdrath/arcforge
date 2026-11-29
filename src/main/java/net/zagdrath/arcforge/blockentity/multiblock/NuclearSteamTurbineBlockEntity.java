@@ -57,6 +57,7 @@ import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.nuclear.ReactorSteam;
 import net.zagdrath.arcforge.registry.ModBlockEntityTypes;
 import net.zagdrath.arcforge.registry.ModFluids;
+import net.zagdrath.arcforge.steam.Lubricant;
 import net.zagdrath.arcforge.steam.NuclearTurbineLayout;
 import net.zagdrath.arcforge.steam.SteamGrade;
 import net.zagdrath.arcforge.transfer.AutomationResourceHandler;
@@ -66,21 +67,25 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 
 // The Nuclear Steam Turbine (see ShellMultiblockBlockEntity): a reactor's turbine-generator, 7x7 across and 21 to 45
 // long, built for the flow of High-Pressure Steam a Fission Reactor's Steam Generators make (or a boiling core's
-// Contaminated Steam, run the same way; see ReactorSteam). It grows with its sections s = 49 / 9 x L as the Steam Turbine
-// Array does (a 7x7x21 is 114.3, a 7x7x45 245), taking up to maxFlowPerSection x s mB/t (240: a 7x7x45 takes 58,800)
-// at fePerMb FE a mB (40, its reheaters making it a little more than the Steam Turbine Array's 36). Like a real large
-// turbine it can't run on a trickle: under minimumFlow of its rated flow (25%) for tripSeconds it trips, closing its
-// stop valves, and coasts down; it rolls up again once the steam coming into its tank has held over that for
-// restartSeconds. A full Steam Boiler Array is too small to keep the biggest one running: in practice it needs a reactor.
-// Its shaft runs at its synchronous speed (maxRpm) whatever the load, as a grid turbine-generator does: it takes about
-// 15 s to roll up and about a minute to coast down, and the output follows the steam, scaled while it rolls up. Spent steam
-// leaves through its Exhaust ports along the low-pressure section as Exhaust Steam, for Condenser Arrays (it vents
-// without one, or when its exhaust tank is full, so it never stalls). Formed, it's drawn as a nuclear turbine-generator
-// set (see NuclearTurbineLayout and NuclearSteamTurbineRenderer), and a new one gets its ports on the model's fitted
-// spots (see defaultPorts).
+// Contaminated Steam, run the same way; see ReactorSteam). It grows with its sections s = 49 / 9 x L as the Steam
+// Turbine Array does (a 7x7x21 is 114.3, a 7x7x45 245), taking up to maxFlowPerSection x s mB/t (240: a 7x7x45 takes
+// 58,800) at fePerMb FE a mB (40, its reheaters making it a little more than the Steam Turbine Array's 36). Like a real
+// large turbine it can't run on a trickle: under minimumFlow of its rated flow (25%) for tripSeconds it trips, closing
+// its stop valves, and coasts down; it rolls up again once the steam coming into its tank has held over that for
+// restartSeconds. A full Steam Boiler Array is too small to keep the biggest one running: in practice it needs a
+// reactor. Its shaft runs at its synchronous speed (maxRpm) whatever the load, as a grid turbine-generator does: it
+// takes about 15 s to roll up and about a minute to coast down, and the output follows the steam, scaled while it rolls
+// up. Spent steam leaves through its Exhaust ports along the low-pressure section as Exhaust Steam, for Condenser
+// Arrays (it vents without one, or when its exhaust tank is full, so it never stalls); while its exhaust drains to them
+// it makes vacuumBonus more (10%, the condenser's vacuum). Lubricant in its lubricant tank (fed through Lubricant
+// ports) adds lubricant.outputBonus (Heavy Oil, Seed Oil: 8%) or premiumBonus (Lubricant: 12%), as on the Steam Turbine
+// Array. Formed, it's drawn as a nuclear turbine-generator set (see NuclearTurbineLayout and
+// NuclearSteamTurbineRenderer), and a new one gets its ports on the model's fitted spots (see defaultPorts).
 public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited {
     public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
-    private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.ENERGY, SideMode.EXHAUST);
+    private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.ENERGY, SideMode.LUBRICANT, SideMode.EXHAUST);
+    // Ticks after its exhaust last drained to a condenser that it still counts as draining (the vacuum bonus).
+    private static final int DRAIN_GRACE = 20;
     // Share of the gap to the target speed closed each tick: rolling up takes about 15 s, coasting down about a minute.
     private static final double ROLL_UP = 0.01, COAST_DOWN = 0.003;
     // The shaft's speed is sent to clients at most this often, and only when it has changed by SYNC_SHARE of full speed
@@ -93,10 +98,18 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
     private final OutputLimit outputLimit = new OutputLimit(OutputLimit.Unit.FE);
     private final FilteredFluidTank steam;
     private final ResourceHandler<FluidResource> steamInput;
+    private final FilteredFluidTank lubricant;
+    private final ResourceHandler<FluidResource> lubricantInput;
     private final FilteredFluidTank exhaust;
     private final ResourceHandler<FluidResource> exhaustOutput;
     private final ResourceHandler<FluidResource> fluidAutomation;
     private boolean hasExhaust;
+    // Whether its exhaust is draining to a condenser (some went out in the last DRAIN_GRACE ticks, and the tank isn't
+    // full): the vacuum bonus. When it last drained (game time).
+    private boolean vacuum;
+    private long lastDrained = Long.MIN_VALUE / 2;
+    // Lubricant used but not yet taken from the tank (mB).
+    private double lubricantUsed;
     private final ContainerData data;
     private final List<BlockCapabilityCache<EnergyHandler, @Nullable Direction>> energyTargets = new ArrayList<>();
     private final List<BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction>> exhaustTargets = new ArrayList<>();
@@ -127,10 +140,12 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         this.steam = new FilteredFluidTank(ArcforgeConfig.NUCLEAR_TURBINE_TANK_PER_SECTION.getAsInt(), NuclearSteamTurbineBlockEntity::takes,
                 this::setChanged);
         this.steamInput = new AutomationResourceHandler<>(steam, index -> true, index -> false);
+        this.lubricant = new FilteredFluidTank(ArcforgeConfig.NUCLEAR_TURBINE_LUBRICANT_PER_SECTION.getAsInt(), Lubricant::isLubricant, this::setChanged);
+        this.lubricantInput = new AutomationResourceHandler<>(lubricant, index -> true, index -> false);
         this.exhaust = new FilteredFluidTank(ArcforgeConfig.NUCLEAR_TURBINE_EXHAUST_PER_SECTION.getAsInt(),
                 resource -> resource.is(ModFluids.EXHAUST_STEAM.get()), this::setChanged);
         this.exhaustOutput = new AutomationResourceHandler<>(exhaust, index -> false, index -> true);
-        this.fluidAutomation = new CombinedResourceHandler<>(steamInput, exhaustOutput);
+        this.fluidAutomation = new CombinedResourceHandler<>(steamInput, lubricantInput, exhaustOutput);
         this.data = new WideIntContainerData(NuclearSteamTurbineMenu.DATA_VALUES) {
             @Override
             protected int getValue(int index) {
@@ -155,6 +170,11 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
                     case NuclearSteamTurbineMenu.DATA_EXHAUST_CAPACITY -> exhaust.getCapacity();
                     case NuclearSteamTurbineMenu.DATA_EXHAUST -> hasExhaust ? 1 : 0;
                     case NuclearSteamTurbineMenu.DATA_TRIPPED -> tripped ? 1 : 0;
+                    case NuclearSteamTurbineMenu.DATA_LUBRICANT -> lubricant.getAmount();
+                    case NuclearSteamTurbineMenu.DATA_LUBRICANT_CAPACITY -> lubricant.getCapacity();
+                    case NuclearSteamTurbineMenu.DATA_LUBRICANT_FLUID -> lubricant.getAmount() > 0
+                            ? BuiltInRegistries.FLUID.getId(lubricant.getResource(0).getFluid()) : -1;
+                    case NuclearSteamTurbineMenu.DATA_VACUUM -> vacuum ? 1 : 0;
                     default -> 0;
                 };
             }
@@ -191,10 +211,21 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         return (int) Math.ceil(maxFlow() * ArcforgeConfig.NUCLEAR_TURBINE_MINIMUM_FLOW.getAsDouble());
     }
 
-    // The most FE/t it makes (a full flow at speed, times the power multiplier); also the most its energy ports push out a tick.
+    // The most FE/t it makes (a full flow at speed with the best lubricant and the vacuum bonus, times the power
+    // multiplier); also the most its energy ports push out a tick.
     public static int maxOutput(double sections) {
         int flow = SteamBoilerArrayBlockEntity.scaled(ArcforgeConfig.NUCLEAR_TURBINE_FLOW_PER_SECTION.getAsInt(), sections);
-        return PowerGeneration.cap(flow * ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble());
+        return PowerGeneration.cap(flow * ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble() * bestBonus());
+    }
+
+    // Its output multiplier with the best lubricant and the vacuum bonus (1.22 by default).
+    public static double bestBonus() {
+        return Lubricant.best() + ArcforgeConfig.NUCLEAR_TURBINE_VACUUM_BONUS.getAsDouble();
+    }
+
+    // Its output multiplier as it stands: 1 + the lubricant's share + the vacuum bonus while its exhaust drains.
+    private double bonus() {
+        return 1.0 + Lubricant.share(lubricant.getResource(0)) + (vacuum ? ArcforgeConfig.NUCLEAR_TURBINE_VACUUM_BONUS.getAsDouble() : 0.0);
     }
 
     public int maxOutput() {
@@ -238,6 +269,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
     private void resizeTanks() {
         double sections = getSections();
         steam.setCapacity(SteamBoilerArrayBlockEntity.scaled(ArcforgeConfig.NUCLEAR_TURBINE_TANK_PER_SECTION.getAsInt(), sections));
+        lubricant.setCapacity(SteamBoilerArrayBlockEntity.scaled(ArcforgeConfig.NUCLEAR_TURBINE_LUBRICANT_PER_SECTION.getAsInt(), sections));
         exhaust.setCapacity(SteamBoilerArrayBlockEntity.scaled(ArcforgeConfig.NUCLEAR_TURBINE_EXHAUST_PER_SECTION.getAsInt(), sections));
     }
 
@@ -336,6 +368,8 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
                 tx.commit();
             }
         }
+        // The vacuum bonus: its exhaust drained to a condenser lately, and there's room for this tick's.
+        vacuum = hasExhaust && exhaust.getAmount() < exhaust.getCapacity() && level.getGameTime() - lastDrained <= DRAIN_GRACE;
         if (hasExhaust && flow + bypass > 0) {
             try (Transaction tx = Transaction.openRoot()) {
                 controlState.producedFluid(exhaust.insert(0, FluidResource.of(ModFluids.EXHAUST_STEAM.get()), flow + bypass, tx));
@@ -350,7 +384,10 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         }
         if (flow > 0) {
             double spun = Mth.clamp(rpm / Math.max(target, 1.0), 0.0, 1.0);
-            fePerTick = energy.generate(PowerGeneration.fe(flow * ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble() * spun));
+            fePerTick = energy.generate(PowerGeneration.fe(flow * ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble() * spun * bonus()));
+            if (lubricant.getAmount() > 0) {
+                useLubricant();
+            }
             setChanged();
         }
         if (!running) {
@@ -370,7 +407,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
             pushExhaust(level);
         }
         steamAfter = steam.getAmount();
-        int rated = PowerGeneration.fe(Math.min(steam.getAmount() + flow, maxFlow) * ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble());
+        int rated = PowerGeneration.fe(Math.min(steam.getAmount() + flow, maxFlow) * ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble() * bonus());
         outputLimit.tick(level, running && !tripped && steam.getAmount() + flow > 0,
                 () -> OutputLimit.anyPortTakes(level, this, SideMode.ENERGY, OutputLimit.Unit.FE),
                 energy.getAmountAsInt(), energy.getCapacityAsInt(), energy.drained(), rated);
@@ -383,6 +420,20 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
             syncedTripped = tripped;
             lastSync = level.getGameTime();
             sync();
+        }
+    }
+
+    // 1 mB every lubricantInterval ticks for every 3 sections, as the Steam Turbine Array.
+    private void useLubricant() {
+        lubricantUsed += getSections() / 3.0 / ArcforgeConfig.NUCLEAR_TURBINE_LUBRICANT_INTERVAL.getAsInt();
+        int whole = (int) Math.min(Math.floor(lubricantUsed), lubricant.getAmount());
+        if (whole > 0) {
+            lubricantUsed -= whole;
+            try (Transaction tx = Transaction.openRoot()) {
+                lubricant.extract(0, lubricant.getResource(0), whole, tx);
+                tx.commit();
+            }
+            controlState.consumedFluid(whole);
         }
     }
 
@@ -429,7 +480,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         if (targetsDirty) {
             refreshTargets(level);
         }
-        int budget = maxFlow();
+        int budget = maxFlow(), offered = budget;
         int share = exhaustTargets.isEmpty() ? budget : Math.max(1, budget / exhaustTargets.size());
         for (int pass = 0; pass < 2 && budget > 0; pass++) {
             for (BlockCapabilityCache<ResourceHandler<FluidResource>, @Nullable Direction> target : exhaustTargets) {
@@ -441,6 +492,9 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
                     budget -= ResourceHandlerUtil.move(exhaustOutput, handler, resource -> true, pass == 0 ? Math.min(share, budget) : budget, null);
                 }
             }
+        }
+        if (budget < offered) {
+            lastDrained = level.getGameTime();
         }
         if (exhaust.getAmount() >= exhaust.getCapacity()) {
             // Full: what can't get out vents, so the turbine never stalls on its exhaust.
@@ -457,6 +511,15 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
 
     public FilteredFluidTank getSteam() {
         return steam;
+    }
+
+    public FilteredFluidTank getLubricant() {
+        return lubricant;
+    }
+
+    // Whether it has the vacuum bonus: its exhaust draining to a condenser.
+    public boolean hasVacuum() {
+        return vacuum;
     }
 
     public FilteredFluidTank getExhaust() {
@@ -531,6 +594,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         }
         return switch (mode) {
             case INPUT -> steamInput;
+            case LUBRICANT -> lubricantInput;
             case EXHAUST -> exhaustOutput;
             default -> null;
         };
@@ -548,7 +612,8 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         return switch (type) {
             case GAS -> mode == SideMode.INPUT ? ConnectionMode.INPUT : mode == SideMode.EXHAUST ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
             case ENERGY -> mode == SideMode.ENERGY ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
-            case FLUID, ITEM, THERMAL -> ConnectionMode.NONE;
+            case FLUID -> mode == SideMode.LUBRICANT ? ConnectionMode.INPUT : ConnectionMode.NONE;
+            case ITEM, THERMAL -> ConnectionMode.NONE;
         };
     }
 
@@ -561,6 +626,8 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         energy = newEnergy(getSections());
         energy.deserialize(input.childOrEmpty("energy"));
         steam.deserialize(input.childOrEmpty("steam"));
+        lubricant.deserialize(input.childOrEmpty("lubricant"));
+        lubricantUsed = input.getDoubleOr("lubricant_used", 0.0);
         exhaust.deserialize(input.childOrEmpty("exhaust"));
         hasExhaust = input.getBooleanOr("has_exhaust", false);
         rpm = input.getDoubleOr("rpm", 0.0);
@@ -579,6 +646,8 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         super.saveAdditional(output);
         energy.serialize(output.child("energy"));
         steam.serialize(output.child("steam"));
+        lubricant.serialize(output.child("lubricant"));
+        output.putDouble("lubricant_used", lubricantUsed);
         exhaust.serialize(output.child("exhaust"));
         output.putBoolean("has_exhaust", hasExhaust);
         output.putDouble("rpm", rpm);

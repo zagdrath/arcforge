@@ -111,10 +111,18 @@ public abstract class MachineScreen<M extends MachineMenu> extends AbstractConta
             tabs.add(sides);
         }
         if (upgrades) {
-            tabs.add(new UpgradesTab(menu.getUpgradeSlots()));
+            UpgradesTab tab = new UpgradesTab(menu.getUpgradeSlots());
+            java.util.function.Supplier<Component> info = upgradesInfo();
+            tabs.add(info != null ? tab.withInfo(info) : tab);
         } else {
             menu.getUpgradeSlots().forEach(slot -> slot.setActive(false));
         }
+    }
+
+    // A line in the Upgrades tab saying what the upgrades do, or null for none. Called from the constructor: it may only
+    // capture the menu.
+    protected java.util.function.@Nullable Supplier<Component> upgradesInfo() {
+        return null;
     }
 
     // For machines with item outputs: shows the auto-eject button on the Sides (or Ports) tab.

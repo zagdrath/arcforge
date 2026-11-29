@@ -219,6 +219,9 @@ public final class RefiningCore {
         }
         double speed = UpgradeType.speedMultiplier(speedUpgrades);
         int heatPerTick = (int) Math.ceil(recipe.heatPerTick() * speed);
+        if (process.keepsHeatPerOperation()) {
+            heatPerTick = Math.max(heatPerTick, operationHeatPerTick(recipe, total));
+        }
         if (heat != null && (heat.getTemperature() < recipe.minTemp() || heat.getStored() < heatPerTick)) {
             return MachineStatus.TOO_COLD;
         }
@@ -480,5 +483,10 @@ public final class RefiningCore {
     // Whether this item can go in the catalyst slot.
     public static boolean isCatalyst(@Nullable Level level, RefiningProcess process, ItemResource resource) {
         return process.catalysed() && MachineRecipes.isRefiningCatalyst(level, process, resource.toStack(1));
+    }
+
+    // The heat a tick that gives an operation sped up to this many ticks all its recipe's heat (heat_per_tick x time).
+    public static int operationHeatPerTick(RefiningRecipe recipe, int ticks) {
+        return (int) Math.ceil((double) recipe.heatPerTick() * recipe.ticks() / Math.max(1, ticks) - 1e-9);
     }
 }

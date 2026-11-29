@@ -41,7 +41,9 @@ public class HrsgMenu extends MachineMenu {
     public static final int DATA_HIGH_MADE = 19;
     public static final int DATA_LOW_MADE = 20;
     public static final int DATA_LENGTH = 21;
-    public static final int DATA_VALUES = 22;
+    // The duct burners' heat a mB of fuel, against the fuel's own, x1000 (Heat upgrades: 1 + n/8).
+    public static final int DATA_FIRING_MULTIPLIER = 22;
+    public static final int DATA_VALUES = 23;
 
     // Client constructor, called with the master's position written by the server.
     public HrsgMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf extraData) {

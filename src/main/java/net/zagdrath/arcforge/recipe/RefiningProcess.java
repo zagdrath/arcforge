@@ -96,6 +96,14 @@ public enum RefiningProcess implements StringRepresentable {
         return name;
     }
 
+    // Whether Speed upgrades may never take an operation's heat below its recipe's (heat_per_tick x time): its heat a
+    // tick is raised to cover a sped-up time rounded down (8 Speed upgrades round the Steam Methane Reformer's 20 ticks
+    // to 1, which at 16 x 40 HU/t would be 640 HU, not 800). The reformer's only: it has to stay energy-negative (its
+    // Hydrogen is worth only a little more than its Natural Gas), so it can't be let off any of its heat.
+    public boolean keepsHeatPerOperation() {
+        return this == STEAM_REFORMING;
+    }
+
     // Whether its machine has a heat buffer and Heat faces.
     public boolean heated() {
         return heated;

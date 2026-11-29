@@ -177,10 +177,10 @@ public final class ElectrolysisGameTests {
                 .thenSucceed();
     }
 
-    // Hydrogen can never make FE: at every Energy-upgrade count the cost beats the best recovery by the safety
-    // factor, and bestFePerHu() is at least every heat -> FE route worked out here on its own (and the fuel -> FE
-    // Gas Turbine Array route is counted too). If this fails after adding a route, add that route to
-    // EnergyBalance.bestFePerHu().
+    // Hydrogen can never make FE: at every Energy-upgrade count the cost beats the best recovery by the safety factor,
+    // and bestFePerHu() is at least every heat -> FE route worked out here on its own (the Nuclear Steam Turbine and
+    // the HRSG's steam among them; and the fuel -> FE Gas Turbine Array and duct firing routes are counted too). If
+    // this fails after adding a route, add that route to EnergyBalance.bestFePerHu().
     static void hydrogenNetNegative(GameTestHelper helper) {
         double lubricant = net.zagdrath.arcforge.steam.Lubricant.best() - 1.0;
         double vacuum = ArcforgeConfig.TURBINE_ARRAY_VACUUM_BONUS.getAsDouble();
@@ -198,6 +198,14 @@ public final class ElectrolysisGameTests {
                 }
             }
         }
+        // High-Pressure Steam from the boiler into a lubricated, condensing Nuclear Steam Turbine (40 x 1.22 = 48.8 FE a mB).
+        double nuclear = ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble() * (1.0 + lubricant + ArcforgeConfig.NUCLEAR_TURBINE_VACUUM_BONUS.getAsDouble());
+        routes.add(nuclear / (SteamGrade.HIGH_PRESSURE.huPerMb() * boilerCost));
+        // An HRSG's steam, per HU in its gas: High-Pressure into either turbine, Superheated or Steam into the array.
+        routes.add(nuclear / ArcforgeConfig.HRSG_HIGH_PRESSURE_HEAT.getAsDouble());
+        routes.add(SteamGrade.HIGH_PRESSURE.arrayFePerMb() * (1.0 + lubricant + vacuum) / ArcforgeConfig.HRSG_HIGH_PRESSURE_HEAT.getAsDouble());
+        routes.add(SteamGrade.SUPERHEATED.arrayFePerMb() * (1.0 + lubricant + vacuum) / ArcforgeConfig.HRSG_SUPERHEATED_HEAT.getAsDouble());
+        routes.add(SteamGrade.STEAM.arrayFePerMb() * (1.0 + lubricant + vacuum) / ArcforgeConfig.HRSG_LOW_PRESSURE_HEAT.getAsDouble());
         double best = EnergyBalance.bestFePerHu();
         for (double route : routes) {
             helper.assertTrue(best >= route - 1e-9, "A route gives " + route + " FE/HU, more than bestFePerHu() " + best);
@@ -206,15 +214,22 @@ public final class ElectrolysisGameTests {
         // less 20%), into 68.32 FE on Lubricant: 10.47 FE per HU.
         helper.assertTrue(Math.abs(best - 10.4696) < 0.001, "bestFePerHu() is " + best + ", not 10.4696");
         helper.assertTrue(Math.abs(EnergyBalance.thermoelectricFePerHu() - 1.725) < 0.001, "Thermoelectric route is " + EnergyBalance.thermoelectricFePerHu());
+        // The Nuclear Steam Turbine on the boiler's High-Pressure Steam (4.89 HU/mB): 48.8 / 4.89 = 9.97 FE per HU, under
+        // the superheated array route; an HRSG's best (High-Pressure into the Nuclear Steam Turbine, 48.8 / 6) is 8.13.
+        helper.assertTrue(Math.abs(EnergyBalance.nuclearTurbineFePerHu() - 9.9710) < 0.001, "Nuclear Steam Turbine route is " + EnergyBalance.nuclearTurbineFePerHu());
+        helper.assertTrue(Math.abs(EnergyBalance.hrsgFePerHu() - 48.8 / 6.0) < 0.001, "HRSG route is " + EnergyBalance.hrsgFePerHu());
         double hydrogen = EnergyBalance.recoverableFePerMb(ModFluids.HYDROGEN.get());
         helper.assertTrue(Math.abs(hydrogen - 60 * 2.0 * best) < 1e-6, "Hydrogen gives back " + hydrogen + " FE/mB");
-        // The Gas Turbine Array burns it straight to FE (7.0 x 1.12 on Lubricant, plus six tenths of the heat as
-        // exhaust, counted at the best steam route though an HRSG gets less: 14.12 FE per HU), under the upgraded
-        // burner route (20.94), so the floor stays the burner's. recoverableFePerMb takes the larger of the two if the
-        // turbine is ever tuned past it.
+        // The Gas Turbine Array burns it straight to FE (7 x 1.12 on Lubricant, plus 60% of the heat as exhaust raising
+        // steam: 14.12 FE per HU), under the upgraded burner route (20.94), so the floor stays the burner's.
+        // recoverableFePerMb takes the larger of the two if the turbine is ever tuned past it.
         double turbine = 60 * EnergyBalance.gasTurbineFePerHu(1_400);
         helper.assertTrue(Math.abs(turbine / 60 - (7.0 * 1.12 + 0.6 * best)) < 1e-6, "The Gas Turbine route is " + turbine / 60 + " FE/HU");
         helper.assertTrue(hydrogen >= turbine, "Hydrogen gives back " + hydrogen + " FE/mB, less than the Gas Turbine's " + turbine);
+        // An HRSG's Duct Burners with every Heat upgrade (x2) raise steam at 8.13 FE per HU: 16.27 FE per HU of fuel.
+        double duct = 60 * EnergyBalance.maxDuctFiringMultiplier() * EnergyBalance.hrsgFePerHu();
+        helper.assertTrue(Math.abs(EnergyBalance.maxDuctFiringMultiplier() - 2.0) < 1e-9, "Duct firing is x" + EnergyBalance.maxDuctFiringMultiplier());
+        helper.assertTrue(hydrogen >= duct, "Hydrogen gives back " + hydrogen + " FE/mB, less than duct firing's " + duct);
         helper.assertTrue(EnergyBalance.recoverableFePerMb(ModFluids.OXYGEN.get()) == 0.0, "Oxygen burns");
 
         ElectrolyzingRecipe recipe = waterRecipe(helper);

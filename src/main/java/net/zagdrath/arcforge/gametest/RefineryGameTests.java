@@ -224,6 +224,44 @@ final class RefineryGameTests {
                 .thenSucceed();
     }
 
+    // Steam methane reforming never makes FE: at every Speed-upgrade count, what its Hydrogen gives back (burnt the best
+    // way there is, see EnergyBalance) is less than its Natural Gas would have, plus its heat and its steam turned into
+    // FE. Heat and steam follow the speed (each operation's heat and steam stay the recipe's, however short its time: 8
+    // Speed upgrades still take 800 HU in its one tick). The margin is thin: a 0.3% loss.
+    static void steamReformerEnergyNegative(GameTestHelper helper) {
+        RefiningRecipe recipe = recipe(helper, RefiningProcess.STEAM_REFORMING, ModFluids.NATURAL_GAS.get());
+        int base = recipe.heatPerTick() * recipe.ticks();
+        double out = 0.0;
+        for (var product : recipe.fluids()) {
+            out += product.amount() * net.zagdrath.arcforge.heat.EnergyBalance.recoverableFePerMb(product.fluid().value());
+        }
+        double steamFe = net.zagdrath.arcforge.heat.EnergyBalance.turbineArrayFePerMb(net.zagdrath.arcforge.steam.SteamGrade.STEAM);
+        for (int n = 0; n <= net.zagdrath.arcforge.upgrade.UpgradeType.MAX_PER_MACHINE; n++) {
+            int total = net.zagdrath.arcforge.upgrade.UpgradeType.time(recipe.ticks(), n);
+            int perTick = Math.max((int) Math.ceil(recipe.heatPerTick() * net.zagdrath.arcforge.upgrade.UpgradeType.speedMultiplier(n)),
+                    RefiningCore.operationHeatPerTick(recipe, total));
+            int heat = perTick * total;
+            helper.assertTrue(heat >= base, n + " Speed upgrades: " + heat + " HU an operation, under the recipe's " + base);
+            double in = recipe.input().amount() * net.zagdrath.arcforge.heat.EnergyBalance.recoverableFePerMb(ModFluids.NATURAL_GAS.get())
+                    + heat * net.zagdrath.arcforge.heat.EnergyBalance.bestFePerHu() + recipe.secondInput().orElseThrow().amount() * steamFe;
+            helper.assertTrue(out < in, n + " Speed upgrades: " + out + " FE of Hydrogen back for " + in + " FE in");
+        }
+        // The machine itself, with all 8: one operation in a tick, on all 800 HU.
+        BlockPos pos = new BlockPos(0, 1, 0);
+        helper.setBlock(pos, ModBlocks.STEAM_METHANE_REFORMER.get());
+        RefiningMachineBlockEntity unit = helper.getBlockEntity(pos, RefiningMachineBlockEntity.class);
+        CrushingGameTests.install(unit.getItems(), ModItems.SPEED_UPGRADE.get(), net.zagdrath.arcforge.upgrade.UpgradeType.MAX_PER_MACHINE);
+        RefiningCore core = unit.getCore();
+        fill(core.feed(), ModFluids.NATURAL_GAS.get(), recipe.input().amount());
+        fill(core.secondFeed(), ModFluids.STEAM.get(), recipe.secondInput().orElseThrow().amount());
+        heat(core, recipe.minTemp() + 300);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(core.product(0).getAmount() == recipe.fluids().get(0).amount(),
+                        "No Hydrogen yet (" + unit.getStatus() + ")"))
+                .thenExecute(() -> helper.assertTrue(core.heatUsage() >= base, "Sped up, an operation took " + core.heatUsage() + " HU, not " + base))
+                .thenSucceed();
+    }
+
     // The Coker turns Bitumen into Petroleum Coke (into its slot), Refinery Gas and a little Heavy Oil.
     static void cokerCokes(GameTestHelper helper) {
         BlockPos pos = new BlockPos(0, 1, 0);

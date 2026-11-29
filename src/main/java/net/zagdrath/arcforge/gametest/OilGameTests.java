@@ -27,6 +27,7 @@ import net.zagdrath.arcforge.oil.OilDeposits;
 import net.zagdrath.arcforge.registry.ModBlocks;
 import net.zagdrath.arcforge.registry.ModFluids;
 import net.zagdrath.arcforge.registry.ModItems;
+import net.zagdrath.arcforge.upgrade.UpgradeType;
 
 // Crude oil: where deposits are, the Seismic Survey Tool, the Oil Derrick drilling to a Well Head, and the Pumpjack.
 final class OilGameTests {
@@ -192,6 +193,47 @@ final class OilGameTests {
                     : ModBlocks.PUMPJACK_CASING.get().defaultBlockState());
         }
         return unit;
+    }
+
+    // Speed upgrades multiply a Pumpjack's rate and FE/t by 1 + speedUpgradeBonus x n: none pumps pumpPerTick (60 mB/t)
+    // for energyPerTick, all 8 four times both (240 mB/t for 240 FE/t by default), from a full deposit.
+    static void pumpjackSpeedUpgrades(GameTestHelper helper) {
+        BlockPos plain = new BlockPos(3, 1, 6), sped = new BlockPos(19, 1, 6);
+        Runnable release = forceChunks(helper, plain.offset(-1, 0, -4), plain.offset(1, 0, 4), sped.offset(-1, 0, -4), sped.offset(1, 0, 4));
+        BlockPos plainController = buildPumpjack(helper, plain).controller();
+        BlockPos spedController = buildPumpjack(helper, sped).controller();
+        long amount = 40_000_000L;
+        OilDeposits.putTestDeposit(helper.getLevel(), helper.absolutePos(plain), DepositKind.FIELD, amount, -10);
+        OilDeposits.putTestDeposit(helper.getLevel(), helper.absolutePos(sped), DepositKind.FIELD, amount, -10);
+        int rate = ArcforgeConfig.PUMPJACK_RATE.getAsInt(), fe = ArcforgeConfig.PUMPJACK_ENERGY_PER_TICK.getAsInt();
+        double four = PumpjackBlockEntity.pumpSpeed(UpgradeType.MAX_PER_MACHINE);
+        helper.assertTrue(Math.abs(four - (1 + 8 * ArcforgeConfig.PUMPJACK_SPEED_BONUS.getAsDouble())) < 1.0E-9 && PumpjackBlockEntity.pumpSpeed(0) == 1.0,
+                "8 Speed upgrades give x" + four);
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    for (BlockPos pos : new BlockPos[] { plainController, spedController }) {
+                        PumpjackBlockEntity unit = at(helper, pos, PumpjackBlockEntity.class);
+                        helper.assertTrue(unit.isFormed(), "The pumpjack didn't form");
+                        unit.getEnergy().set(unit.getEnergy().getCapacityAsInt());
+                    }
+                    CrushingGameTests.install(at(helper, spedController, PumpjackBlockEntity.class).getItems(), ModItems.SPEED_UPGRADE.get(),
+                            UpgradeType.MAX_PER_MACHINE);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    PumpjackBlockEntity none = at(helper, plainController, PumpjackBlockEntity.class);
+                    PumpjackBlockEntity eight = at(helper, spedController, PumpjackBlockEntity.class);
+                    helper.assertTrue(none.getStatus() == MachineStatus.PUMPING && eight.getStatus() == MachineStatus.PUMPING,
+                            "They're " + none.getStatus() + " and " + eight.getStatus());
+                    // A full deposit, a few hundred mB down: within a hair of the full rate.
+                    helper.assertTrue(Math.abs(none.getRate() - rate) < rate * 0.001, "With no Speed upgrades it pumps " + none.getRate() + " mB/t");
+                    helper.assertTrue(Math.abs(eight.getRate() - rate * four) < rate * four * 0.001, "With 8 it pumps " + eight.getRate() + " mB/t");
+                    helper.assertTrue(none.getUsage() == fe && eight.getUsage() == (int) Math.ceil(fe * four),
+                            "They use " + none.getUsage() + " and " + eight.getUsage() + " FE/t");
+                    release.run();
+                })
+                .thenSucceed();
     }
 
     // A Pumpjack pumps at full rate from a full deposit, slower as it drains (to minShare of it) and a trickle from a

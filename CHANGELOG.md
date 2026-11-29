@@ -175,6 +175,27 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 - The Biogas Digester digests faster the hotter it is: 1x at 35°C rising evenly to 2x at 80°C (config
   `biogasDigester.hotSpeed`; Jade shows its speed). It takes Speed Upgrades (which use more heat to match) and Heat
   Upgrades (which cut the heat it uses).
+- **Fuel and power balance**, so oil and gas can feed the big turbines:
+  - The **Pumpjack** pumps 60 mB/t from a full deposit (was 30; `multiblocks.pumpjack.pumpPerTick`) and takes Speed
+    Upgrades: each adds 37.5% to its rate and its FE/t (`speedUpgradeBonus`), 240 mB/t for 240 FE/t with all 8. It
+    still slows to a quarter as its deposit drains, and the drained-deposit trickle isn't sped up.
+  - **Oil deposits** hold four times as much Crude Oil (new `world.oilDeposits.oilScale`, 4.0): an Oil Seep is
+    4,000-12,000 buckets, a Giant Oil Field 160,000-400,000. Caverns stay the size they were, so each source block
+    stands for four buckets: a bucket taken out of a cavern takes 4,000 mB off its deposit.
+  - **Gas caps** hold 5,000 mB a dome block (was 2,000; `world.oilDeposits.gasPerBlock`), and the **Gas Wellhead**
+    flows 500 mB/t from a full one (was 200; `machines.chemistry.gasWellhead.flowPerTick`).
+  - The **Nuclear Steam Turbine** has a lubricant tank (200 mB a section, through Lubricant ports): Heavy or Seed Oil
+    adds 8%, Lubricant 12%. While its exhaust drains to a condenser it makes 10% more (`vacuumBonus`). Both together
+    make 48.8 FE a mB of High-Pressure Steam, 11% more than Steam Turbine Arrays with the same bonuses. Its output cap and
+    FE buffer count them; its GUI's narrow gauge shows the lubricant now (the exhaust backlog is in the output tooltip),
+    and Jade shows the vacuum bonus.
+  - The **HRSG** takes Heat Upgrades (its new Upgrades tab): its Duct Burners get ×(1 + n/8) the heat from each mB of
+    fuel, ×2 with all 8 (`ductBurnerHeatUpgradeBonus`), as a Fuel Burner's do. A burner still fires at most 5,000 HU/t.
+  - The **Steam Methane Reformer**'s Speed Upgrades no longer cut a batch's heat: 8 of them rounded its 20 ticks down
+    to 1 at 640 HU, under the recipe's 800, which made Hydrogen from it worth more than it cost. Every batch takes its
+    full 800 HU now.
+  - The Electrolyzer's floor counts the Nuclear Steam Turbine, the HRSG's steam and duct firing with Heat Upgrades. None
+    of them beats the boiler route, so the floor is unchanged.
 
 ### Fixed
 
@@ -209,6 +230,18 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 - A config file still holding the old Gas Turbine Array defaults (`simpleCycleFactor` 1.5, `exhaustFraction` 0.25) gets
   the new ones (7.0 and 0.6) when it loads; a value you changed yourself is kept.
 - The natural stones only generate in chunks generated after the update.
+- **Fuel and power balance, saved configs:** a config file still holding the old defaults (`pumpPerTick` 30,
+  `flowPerTick` 200, `gasPerBlock` 2,000) gets the new ones (60, 500 and 5,000) when it loads; a value you changed
+  yourself is kept. The new keys (`oilScale`, `speedUpgradeBonus`, the Nuclear Steam Turbine's lubricant and vacuum keys,
+  `ductBurnerHeatUpgradeBonus`) are added with their defaults, so deposits are four times as big in existing worlds as
+  soon as they load.
+- **Partly drained deposits keep their share.** The oil deposits' saved data now records the `oilScale` and
+  `gasPerBlock` its amounts were counted against (a save from before this has neither, and is read as 1.0 and 2,000).
+  When either differs from the config on load, what was taken from every deposit (or gas cap) is scaled by new / old:
+  a Giant Oil Field of 100,000 buckets drained to 40,000 left becomes 400,000 with 160,000 left, still 40%. A drained
+  deposit stays drained, an untouched one is full, and a cavern's oil level doesn't move. The same happens if you change
+  `oilScale` or `gasPerBlock` later. `amountMultiplier` isn't tracked: changing it still moves what's left, as before.
+- Pumpjacks and HRSGs get an upgrade slot and Nuclear Steam Turbines a lubricant tank, empty, the first time they load.
 
 ## [2.10.0] - 2026-11-27
 

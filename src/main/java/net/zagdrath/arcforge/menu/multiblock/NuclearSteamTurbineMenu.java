@@ -42,7 +42,13 @@ public class NuclearSteamTurbineMenu extends MachineMenu {
     // 1 with an Exhaust port (else its spent steam vents).
     public static final int DATA_EXHAUST = 18;
     public static final int DATA_TRIPPED = 19;
-    public static final int DATA_VALUES = 20;
+    // Its lubricant (mB, tank size and the fluid's registry id, -1 empty), and 1 while its exhaust drains to a condenser
+    // (the vacuum bonus).
+    public static final int DATA_LUBRICANT = 20;
+    public static final int DATA_LUBRICANT_CAPACITY = 21;
+    public static final int DATA_LUBRICANT_FLUID = 22;
+    public static final int DATA_VACUUM = 23;
+    public static final int DATA_VALUES = 24;
 
     // Client constructor, called with the master's position written by the server.
     public NuclearSteamTurbineMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf extraData) {
@@ -133,6 +139,22 @@ public class NuclearSteamTurbineMenu extends MachineMenu {
 
     public boolean hasExhaust() {
         return value(DATA_EXHAUST) != 0;
+    }
+
+    public int getLubricant() {
+        return value(DATA_LUBRICANT);
+    }
+
+    public int getLubricantCapacity() {
+        return value(DATA_LUBRICANT_CAPACITY);
+    }
+
+    public Fluid getLubricantFluid() {
+        return net.zagdrath.arcforge.menu.machine.ElectricPumpMenu.fluid(value(DATA_LUBRICANT_FLUID));
+    }
+
+    public boolean hasVacuum() {
+        return value(DATA_VACUUM) != 0;
     }
 
     public boolean isTripped() {

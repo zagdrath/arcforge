@@ -166,6 +166,65 @@ public final class NuclearTurbineGameTests {
                 .thenSucceed();
     }
 
+    // Lubricant in its lubricant tank adds premiumBonus (12%), and its exhaust draining to a condenser (here a Creative
+    // Pressurized Cylinder taking all of it) vacuumBonus (10%) more: 40 x 1.22 FE a mB at speed, 48.8. With nowhere for
+    // the exhaust to go the vacuum bonus stops (the lubricant's stays), and lubricant is used as it runs.
+    static void lubricatedAndCondensing(GameTestHelper helper) {
+        BlockPos min = build(helper, NuclearTurbineLayout.MIN_LENGTH);
+        // An Exhaust port on the south wall's middle, into a cylinder beside it.
+        BlockPos port = min.offset(NuclearTurbineLayout.MIN_LENGTH / 2, 3, NuclearTurbineLayout.WIDTH - 1), sink = port.south();
+        FluidResource steam = SteamGrade.HIGH_PRESSURE.resource();
+        int[] lubricantStart = new int[1];
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    NuclearSteamTurbineBlockEntity turbine = turbine(helper, min);
+                    helper.assertTrue(turbine.isMaster(), "It didn't form");
+                    for (MultiblockPorts.Port existing : MultiblockPorts.list(helper.getLevel(), turbine)) {
+                        MultiblockPorts.set(helper.getLevel(), turbine, existing.pos(), SideMode.NONE, existing.face());
+                    }
+                    MultiblockPorts.set(helper.getLevel(), turbine, helper.absolutePos(port), SideMode.EXHAUST, Direction.SOUTH);
+                    helper.setBlock(sink, ModBlocks.CREATIVE_PRESSURIZED_CYLINDER.get());
+                    helper.assertTrue(turbine.hasExhaust(), "The Exhaust port didn't register");
+                    try (Transaction tx = Transaction.openRoot()) {
+                        turbine.getLubricant().insert(0, FluidResource.of(ModFluids.LUBRICANT.get()), 10_000, tx);
+                        tx.commit();
+                    }
+                    lubricantStart[0] = turbine.getLubricant().getAmount();
+                    helper.assertTrue(lubricantStart[0] == 10_000, "Its lubricant tank took " + lubricantStart[0] + " mB");
+                })
+                // Over its minimum flow, rolling up.
+                .thenExecuteFor(60, () -> insert(turbine(helper, min), steam, turbine(helper, min).minFlow() * 3 / 2))
+                .thenExecute(() -> {
+                    NuclearSteamTurbineBlockEntity turbine = turbine(helper, min);
+                    double bonus = 1.0 + ArcforgeConfig.LUBRICANT_PREMIUM_BONUS.getAsDouble() + ArcforgeConfig.NUCLEAR_TURBINE_VACUUM_BONUS.getAsDouble();
+                    helper.assertTrue(turbine.hasVacuum(), "Draining to the cylinder it has no vacuum bonus");
+                    helper.assertTrue(Math.abs(bonus - 1.22) < 1e-9, "Lubricated and condensing it makes x" + bonus);
+                    double expected = expected(turbine, bonus);
+                    helper.assertTrue(Math.abs(turbine.getFePerTick() - expected) < 0.02 * expected + 1, "It makes " + turbine.getFePerTick() + " FE/t, not " + expected);
+                    helper.assertTrue(turbine.getLubricant().getAmount() < lubricantStart[0], "It used no lubricant");
+                    helper.assertTrue(NuclearSteamTurbineBlockEntity.maxOutput(turbine.getSections()) >= turbine.maxFlow() * 40 * 1.22 * 0.999,
+                            "Its output cap doesn't count the bonuses");
+                    // Nowhere for the exhaust to go.
+                    helper.setBlock(sink, net.minecraft.world.level.block.Blocks.STONE);
+                })
+                .thenExecuteFor(40, () -> insert(turbine(helper, min), steam, turbine(helper, min).minFlow() * 3 / 2))
+                .thenExecute(() -> {
+                    NuclearSteamTurbineBlockEntity turbine = turbine(helper, min);
+                    helper.assertTrue(!turbine.hasVacuum(), "With its exhaust blocked it still has the vacuum bonus");
+                    double expected = expected(turbine, 1.0 + ArcforgeConfig.LUBRICANT_PREMIUM_BONUS.getAsDouble());
+                    helper.assertTrue(Math.abs(turbine.getFePerTick() - expected) < 0.02 * expected + 1,
+                            "Lubricated, venting, it makes " + turbine.getFePerTick() + " FE/t, not " + expected);
+                })
+                .thenSucceed();
+    }
+
+    // The FE it should make this tick: its flow x fePerMb x how far it has rolled up x the bonus.
+    private static double expected(NuclearSteamTurbineBlockEntity turbine, double bonus) {
+        return turbine.getFlow() * ArcforgeConfig.NUCLEAR_TURBINE_FE_PER_MB.getAsDouble() * ArcforgeConfig.POWER_GENERATION_MULTIPLIER.getAsDouble()
+                * turbine.getRpm() / NuclearSteamTurbineBlockEntity.maxRpm() * bonus;
+    }
+
     // Its collision shape keeps a player out of every part of the model: nowhere to stand (the top of the shape, or the
     // ground) has the model less than a player's height over it with nothing in the shape between, at any length and
     // whichever way round it stands. The parts deep in the core (the generator, its exciter, the cylinders' lower

@@ -18,7 +18,7 @@
     },
     {
       "type": "text",
-      "text": "# Duct firing\nA **Duct Burner** inside fires extra fuel (any Fuel Burner fuel, through an Input port) into the exhaust, up to 5,000 HU/t each, for more steam. It only fires while exhaust flows, only into tube capacity the exhaust leaves spare, and never past the fuel's burn temperature or 1,000°C. Gas entering at 900°C or hotter makes **Superheated Steam**. Duct firing is cheap steam, not efficient steam: it makes only about 6 FE per HU.\n# Flue gas\nThe Carbon Dioxide from carbon fuels rides with the exhaust gas. The HRSG gives it out of its Gas Output port at the stack (for a Carbon Reclaimer or a Greenhouse), or up the stack with the rest."
+      "text": "# Duct firing\nA **Duct Burner** inside fires extra fuel (any Fuel Burner fuel, through an Input port) into the exhaust, up to 5,000 HU/t each, for more steam. It only fires while exhaust flows, only into tube capacity the exhaust leaves spare, and never past the fuel's burn temperature or 1,000°C. Gas entering at 900°C or hotter makes **Superheated Steam**. Duct firing is cheap steam, not efficient steam: it makes only about 6 FE per HU. Heat Upgrades in its Upgrades tab get more heat from each mB of fuel, ×(1 + n/8): twice as much with all 8.\n# Flue gas\nThe Carbon Dioxide from carbon fuels rides with the exhaust gas. The HRSG gives it out of its Gas Output port at the stack (for a Carbon Reclaimer or a Greenhouse), or up the stack with the rest."
     },
     {
       "type": "text",

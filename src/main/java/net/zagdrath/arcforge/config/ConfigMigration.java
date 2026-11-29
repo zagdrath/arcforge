@@ -89,7 +89,12 @@ public final class ConfigMigration {
             new DefaultChange("power.steam.gasTurbineArray.simpleCycleFactor", 1.5, 7.0),
             new DefaultChange("power.steam.gasTurbineArray.exhaustFraction", 0.25, 0.6),
             // Cryogenics (2.11.0): the Cryogenic Plant twice as fast, for a Fusion Reactor's recycled helium.
-            new DefaultChange("fusion.cryogenics.cryoPlantRatePerBlock", 4, 8));
+            new DefaultChange("fusion.cryogenics.cryoPlantRatePerBlock", 4, 8),
+            // Fuel and power balance (2.11.0): faster Pumpjacks and gas wells, and bigger gas caps (OilDeposits rescales
+            // what saved caps have given against the gasPerBlock they were saved with).
+            new DefaultChange("multiblocks.pumpjack.pumpPerTick", 30, 60),
+            new DefaultChange("machines.chemistry.gasWellhead.flowPerTick", 200, 500),
+            new DefaultChange("world.oilDeposits.gasPerBlock", 2_000, 5_000));
 
     private ConfigMigration() {}
 

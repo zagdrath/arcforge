@@ -12,15 +12,15 @@
   "pages": [
     {
       "type": "text",
-      "text": "Crude Oil lies in deposits deep underground. The world is split into large regions, 8 chunks across, and each may hold one deposit: a round patch of chunks with its own kind, amount and depth. Deserts, oceans, badlands and plains have deposits more often, and bigger ones.\n# Kinds\n- Oil Seep: 1,000 to 3,000 buckets.\n- Oil Pocket: 4,000 to 10,000.\n- Oil Field: 12,000 to 30,000.\n- Giant Oil Field: 40,000 to 100,000.\nA deposit lies somewhere between Y -48 and Y 8."
+      "text": "Crude Oil lies in deposits deep underground. The world is split into large regions, 8 chunks across, and each may hold one deposit: a round patch of chunks with its own kind, amount and depth. Deserts, oceans, badlands and plains have deposits more often, and bigger ones.\n# Kinds\n- Oil Seep: 4,000 to 12,000 buckets.\n- Oil Pocket: 16,000 to 40,000.\n- Oil Field: 48,000 to 120,000.\n- Giant Oil Field: 160,000 to 400,000.\nA deposit lies somewhere between Y -48 and Y 8."
     },
     {
       "type": "text",
-      "text": "# Oil caverns\nIn newly generated chunks every deposit is a real cavern full of oil: a sealed, flattened, roughly round chamber about twice as wide as it is tall, under the middle of its patch, one Crude Oil source block for every bucket it holds. A Giant Oil Field can be 70 blocks across.\nA 2-block shell of stone or deepslate seals it, so caves, aquifers and lava never break in and the oil never leaks out. Crude Oil doesn't burn, so a cavern can't set a cave alight.\nSome deposits are sour (see Sour Crude) and some have a gas cap: an empty dome at the top of the cavern, full of Natural Gas (see Natural Gas)."
+      "text": "# Oil caverns\nIn newly generated chunks every deposit is a real cavern full of oil: a sealed, flattened, roughly round chamber about twice as wide as it is tall, under the middle of its patch, one Crude Oil source block for every four buckets it holds. A Giant Oil Field can be 70 blocks across.\nA 2-block shell of stone or deepslate seals it, so caves, aquifers and lava never break in and the oil never leaks out. Crude Oil doesn't burn, so a cavern can't set a cave alight.\nSome deposits are sour (see Sour Crude) and some have a gas cap: an empty dome at the top of the cavern, full of Natural Gas (see Natural Gas)."
     },
     {
       "type": "text",
-      "text": "# One amount\nThe deposit's amount is what counts. Pumping takes from it, and so does anything that takes the oil's source blocks: a bucket, another mod's pump. Each source block is 1,000 mB. The oil in the cavern falls to match, a layer at a time from the top down, even in chunks that weren't loaded when it was pumped.\n# Surface seeps\nAbove some Oil Seeps and Pockets in deserts and badlands, a small tar pit of Crude Oil marks the deposit below.\n# Older chunks\nA deposit reaching any chunk generated before caverns came in has no cavern: it stays invisible and works as it always has."
+      "text": "# One amount\nThe deposit's amount is what counts. Pumping takes from it, and so does anything that takes the oil's source blocks: a bucket, another mod's pump. Each source block stands for four buckets of the deposit (4,000 mB): a bucket takes that much off it. The oil in the cavern falls to match, a layer at a time from the top down, even in chunks that weren't loaded when it was pumped.\n# Surface seeps\nAbove some Oil Seeps and Pockets in deserts and badlands, a small tar pit of Crude Oil marks the deposit below.\n# Older chunks\nA deposit reaching any chunk generated before caverns came in has no cavern: it stays invisible and works as it always has."
     },
     {
       "type": "text",

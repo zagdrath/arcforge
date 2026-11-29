@@ -69,12 +69,18 @@ public final class OilCavern {
         this.capacity = oil;
     }
 
+    // The deposit's Crude Oil each source block of its cavern stands for, in mB: a bucket times oilDeposits.oilScale, so
+    // scaling deposits up keeps the caverns already carved the same shape (each block just stands for more oil).
+    public static long mbPerBlock() {
+        return Math.max(1L, Math.round(1_000.0 * ArcforgeConfig.OIL_SCALE.getAsDouble()));
+    }
+
     // The cavern of a deposit, or null when caverns are off or it would be too small.
     public static OilCavern of(OilDeposits.Deposit deposit, long seed) {
         int minY = ArcforgeConfig.OIL_MIN_Y.getAsInt(), maxY = Math.max(minY, ArcforgeConfig.OIL_MAX_Y.getAsInt());
         // Cells below the cap: a share of the ellipsoid's volume (4/3 pi a^2 c with a = 2c); the cap is the top fifth of
         // its height, about 10% of its volume.
-        double cells = Math.max(MIN_CELLS, deposit.amount() / 1_000.0);
+        double cells = Math.max(MIN_CELLS, deposit.amount() / (double) mbPerBlock());
         double oilShare = deposit.gasCap() ? 0.896 : 1.0;
         double high = Math.cbrt(cells / oilShare / (4.0 / 3.0 * Math.PI * 4.0));
         // It must fit, with its shell, between minY and maxY, and inside the deposit's region.
@@ -138,7 +144,7 @@ public final class OilCavern {
     // The oil's level for this much left in the deposit: cells below the returned y hold oil. Whole layers only, from the
     // bottom up, as many as the oil fills (so it falls a layer at a time as the deposit drains).
     public int levelFor(long remainingMb) {
-        long blocks = remainingMb / 1_000;
+        long blocks = remainingMb / mbPerBlock();
         int level = minY;
         long filled = 0;
         for (int y = minY; y < Math.min(domeBottom, maxY + 1); y++) {

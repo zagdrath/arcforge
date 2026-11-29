@@ -69,7 +69,8 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 //    heatPerTubeBank HU/t each, so they set how much gas it cools a tick.
 //  - Duct Burners inside fire extra fuel (any Fuel Burner fuel, from its fuel tank through an Input port) into the
 //    exhaust: up to ductBurnerHeat HU/t each, only into tube capacity the exhaust leaves spare, never hotter than the fuel
-//    burns or maxFiringTemperature. Firing hot enough (superheatTemperature) makes Superheated Steam.
+//    burns or maxFiringTemperature. Firing hot enough (superheatTemperature) makes Superheated Steam. Heat upgrades get
+//    more heat out of each mB of fuel, as a Fuel Burner's do: x(1 + n/8), x2 with all 8 (see firingMultiplier).
 //  - The heat above lowPressureTemperature goes to the high-pressure section (High-Pressure Steam, highPressureHeatPerMb
 //    HU a mB, or Superheated Steam at superheatedHeatPerMb), the heat below it to the low-pressure section (Steam,
 //    lowPressureHeatPerMb). With no Low-Pressure Steam port (OUTPUT) it's a single-pressure boiler: the low-pressure
@@ -83,7 +84,7 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 // (see findHotEnd). The Wrench in Rotate mode swaps the ends or moves the front (FlippableMultiblock), and the ports on the
 // faces that move go with them.
 public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockEntity implements FlippableMultiblock {
-    public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
+    public static final Set<UpgradeType> UPGRADES = EnumSet.of(UpgradeType.HEAT);
     private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.EXHAUST, SideMode.INPUT, SideMode.STEAM, SideMode.OUTPUT,
             SideMode.GAS_OUTPUT);
     private static final int COUNT_INTERVAL = 40;
@@ -163,6 +164,7 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
                     case HrsgMenu.DATA_FUEL_FLUID -> fluidId(fuel);
                     case HrsgMenu.DATA_TUBES -> tubes;
                     case HrsgMenu.DATA_BURNERS -> burners;
+                    case HrsgMenu.DATA_FIRING_MULTIPLIER -> (int) Math.round(firingMultiplier() * 1_000);
                     case HrsgMenu.DATA_MAX_HEAT -> maxHeat();
                     case HrsgMenu.DATA_RECOVERED -> recoveredHu;
                     case HrsgMenu.DATA_FIRING -> firingHu;
@@ -479,6 +481,16 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
         }
     }
 
+    // The duct burners' heat a mB of fuel against the fuel's own HU/mB: 1 + ductBurnerHeatUpgradeBonus x n with n Heat
+    // upgrades (1 + n/8, as a Fuel Burner's), x2 with all 8.
+    public double firingMultiplier() {
+        return firingMultiplier(upgrades(UpgradeType.HEAT));
+    }
+
+    public static double firingMultiplier(int heatUpgrades) {
+        return 1.0 + ArcforgeConfig.HRSG_DUCT_BURNER_UPGRADE_BONUS.getAsDouble() * Math.max(0, heatUpgrades);
+    }
+
     // Cools as much gas as the tube banks, the feedwater and the steam tanks allow, firing the duct burners into it.
     private MachineStatus recover(ServerLevel level, FluidResource gas, ExhaustGas.State state) {
         double cp = ArcforgeConfig.HRSG_GAS_HEAT_PER_DEGREE.getAsDouble();
@@ -496,7 +508,7 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
             int cap = Math.min(ArcforgeConfig.HRSG_MAX_FIRING_TEMPERATURE.getAsInt(),
                     burning.burnTemperature(ArcforgeConfig.HRSG_MAX_FIRING_TEMPERATURE.getAsInt()));
             double toCap = Math.max(0.0, cp * (cap - tIn)) * mb;
-            double fuelHeat = (fuel.getAmount() + fuelOwed) * burning.huPerMb();
+            double fuelHeat = (fuel.getAmount() + fuelOwed) * burning.huPerMb() * firingMultiplier();
             firing = Math.max(0.0, Math.min(Math.min((double) burners * ArcforgeConfig.HRSG_DUCT_BURNER_HEAT.getAsInt(), toCap),
                     Math.min(capacity - mb * perMb, fuelHeat)));
         }
@@ -549,7 +561,7 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
             if (FlueGas.isCarbonFuel(fuel.getResource(0).getFluid())) {
                 carbonDioxide += FlueGas.carbonDioxideFor(firing);
             }
-            fuelOwed -= firing / burning.huPerMb();
+            fuelOwed -= firing / (burning.huPerMb() * firingMultiplier());
             int drain = (int) Math.ceil(Math.max(0.0, -fuelOwed) - 1.0E-9);
             if (drain > 0) {
                 try (Transaction tx = Transaction.openRoot()) {

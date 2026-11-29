@@ -56,9 +56,9 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
     // Condenser: c = mB/t condensed. Turbine: a = 1 with an Exhaust port, b = 1 with the vacuum bonus, c = mB of exhaust,
     // d = the TurbineLayout.Part the block is in, plus 1 (0 unknown), and its TurbineLayout.Spot times 16.
     // Boiler: c = HU/t it boiled with last tick, d = the most HU/t it boils with.
-    // Nuclear turbine: a = 1 with an Exhaust port, plus 2 while tripped; b = the steam coming in (mB/t), c = its minimum
-    // flow (mB/t), d = the NuclearTurbineLayout.Part the block shows, plus 1 (0 unknown), its Spot times 16, its
-    // low-pressure casing's number times 256 and how many there are times 4096.
+    // Nuclear turbine: a = 1 with an Exhaust port, plus 2 while tripped, plus 4 while it has the vacuum bonus; b = the
+    // steam coming in (mB/t), c = its minimum flow (mB/t), d = the NuclearTurbineLayout.Part the block shows, plus 1 (0
+    // unknown), its Spot times 16, its low-pressure casing's number times 256 and how many there are times 4096.
     // Helium turbine: b = the Hot Helium coming in (mB/t), c = its rated flow (mB/t), d = the HeliumTurbineLayout.Part the
     // block shows, plus 1 (0 unknown), its Spot times 16, its power turbine's number times 256 and how many times 4096.
     // HRSG: a = the gas temperature after the duct burners (°C) plus the HrsgLayout.Part the block shows plus 1 times 8192,
@@ -115,7 +115,7 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
                 where = layout.partAt(shell, accessor.getPosition()).ordinal() + 1 | layout.spotAt(shell, accessor.getPosition()).ordinal() << 4
                         | layout.lowNumberAt(u) << 8 | layout.lowPressureCount() << 12;
             }
-            return new Data(Kind.NUCLEAR_TURBINE.ordinal(), (turbine.hasExhaust() ? 1 : 0) | (turbine.isTripped() ? 2 : 0),
+            return new Data(Kind.NUCLEAR_TURBINE.ordinal(), (turbine.hasExhaust() ? 1 : 0) | (turbine.isTripped() ? 2 : 0) | (turbine.hasVacuum() ? 4 : 0),
                     (int) Math.round(turbine.getInflow()), turbine.minFlow(), where);
         }
         var hrsgMaster = blockEntity instanceof net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity casing ? casing.getMaster() : null;
@@ -201,7 +201,10 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
                             tooltip.add(Component.translatable("jade.arcforge.nuclear_turbine.minimum", display.humanReadableNumber(data.c(), "", false))
                                     .withStyle(ChatFormatting.GRAY));
                         }
-                        if ((data.a() & 1) == 0) {
+                        if ((data.a() & 4) != 0) {
+                            tooltip.add(Component.translatable("jade.arcforge.turbine.vacuum",
+                                    Math.round(ArcforgeConfig.NUCLEAR_TURBINE_VACUUM_BONUS.getAsDouble() * 100)).withStyle(ChatFormatting.AQUA));
+                        } else if ((data.a() & 1) == 0) {
                             tooltip.add(Component.translatable("gui.arcforge.turbine.venting").withStyle(ChatFormatting.GRAY));
                         }
                     }

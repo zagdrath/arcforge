@@ -23,7 +23,11 @@
     },
     {
       "type": "text",
-      "text": "# Speed\nIts shaft runs at its synchronous speed, 1,800 RPM, whatever the load, as a grid turbine-generator does. It takes about fifteen seconds to roll up, its output rising with it, and about a minute to coast down.\n# Exhaust\nSpent steam leaves as Exhaust Steam through Exhaust ports along its low-pressure section, one under each low-pressure cylinder on a new turbine, for Condenser Arrays underneath. A full-size one exhausts up to 58,800 mB/t: six well-cooled 7×7×7 condensers. Without an Exhaust port, or with its exhaust tank full, it vents."
+      "text": "# Speed\nIts shaft runs at its synchronous speed, 1,800 RPM, whatever the load, as a grid turbine-generator does. It takes about fifteen seconds to roll up, its output rising with it, and about a minute to coast down.\n# Exhaust\nSpent steam leaves as Exhaust Steam through Exhaust ports along its low-pressure section, one under each low-pressure cylinder on a new turbine, for Condenser Arrays underneath. A full-size one exhausts up to 58,800 mB/t: six well-cooled 7×7×7 condensers. Without an Exhaust port, or with its exhaust tank full, it vents. While its exhaust drains to the condensers it makes 10% more: the condenser's vacuum."
+    },
+    {
+      "type": "text",
+      "text": "# Lubricant\nSet a port to Lubricant with the Wrench and feed it Heavy Oil or Seed Oil (+8%) or Lubricant (+12%), as for the Steam Turbine Array. Its tank holds 200 mB a section and it uses about 1 mB a second for every 3 sections.\n# With both\nLubricated and condensing it makes {fe:40} × 1.22 = 48.8 FE a mB: 11% more than Steam Turbine Arrays with the same bonuses on the same High-Pressure Steam (43.9 FE a mB). A 7×7×21 at its full 27,440 mB/t makes about {fe:1339072} FE/t."
     },
     {
       "type": "text",

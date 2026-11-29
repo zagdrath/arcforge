@@ -50,13 +50,14 @@ final class CavernGameTests {
     static void cavernShape(GameTestHelper helper) {
         int[][] kinds = { { 2_000, 1 }, { 7_000, 2 }, { 20_000, 3 }, { 100_000, 4 } };
         DepositKind[] order = { DepositKind.SEEP, DepositKind.POCKET, DepositKind.FIELD, DepositKind.GIANT };
-        double multiplier = ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble();
+        double multiplier = ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble() * ArcforgeConfig.OIL_SCALE.getAsDouble();
+        long perBlock = OilCavern.mbPerBlock();
         for (int i = 0; i < kinds.length; i++) {
             long amount = Math.round(kinds[i][0] * 1_000L * multiplier);
             OilDeposits.Deposit deposit = new OilDeposits.Deposit("minecraft:overworld", 40 + i, 40, order[i], amount, 40 * 8 + 4, 40 * 8 + 4, kinds[i][1],
                     -20, false, false);
             OilCavern cavern = OilCavern.of(deposit, 4321L);
-            double blocks = amount / 1_000.0;
+            double blocks = amount / (double) perBlock;
             helper.assertTrue(Math.abs(cavern.capacity() - blocks) <= blocks * 0.2,
                     order[i] + " of " + (long) blocks + " buckets holds " + cavern.capacity() + " blocks");
             helper.assertTrue(Math.abs(cavern.across - 2 * cavern.high) < 0.01, order[i] + " is " + cavern.across + " across and " + cavern.high + " high");
@@ -64,10 +65,10 @@ final class CavernGameTests {
                     && cavern.levelFor(0) == cavern.minY, order[i] + "'s level doesn't fall as it drains");
             helper.assertTrue(OilCavern.of(deposit, 4321L).capacity() == cavern.capacity(), "The same deposit gave a different cavern");
         }
-        OilDeposits.Deposit giant = new OilDeposits.Deposit("minecraft:overworld", 50, 50, DepositKind.GIANT, 100_000_000L, 404, 404, 4, -20, false, false);
+        OilDeposits.Deposit giant = new OilDeposits.Deposit("minecraft:overworld", 50, 50, DepositKind.GIANT, 100_000 * perBlock, 404, 404, 4, -20, false, false);
         OilCavern big = OilCavern.of(giant, 1L);
         helper.assertTrue(big.across * 2 >= 55 && big.across * 2 <= 85, "A full Giant is " + Math.round(big.across * 2) + " across");
-        OilDeposits.Deposit capped = new OilDeposits.Deposit("minecraft:overworld", 51, 50, DepositKind.FIELD, 20_000_000L, 412, 404, 3, -20, false, true);
+        OilDeposits.Deposit capped = new OilDeposits.Deposit("minecraft:overworld", 51, 50, DepositKind.FIELD, 20_000 * perBlock, 412, 404, 3, -20, false, true);
         OilCavern withCap = OilCavern.of(capped, 1L);
         helper.assertTrue(withCap.domeCells() > 0 && !withCap.holdsOil(withCap.maxY) && withCap.holdsOil(withCap.minY), "The gas cap's dome is wrong");
         helper.assertTrue(withCap.levelFor(capped.amount()) <= withCap.domeBottom, "Oil rises into the gas cap");
@@ -99,6 +100,19 @@ final class CavernGameTests {
         helper.assertTrue(richSour >= plainSour, "Sour-rich regions are sour less often (" + richSour + " against " + plainSour + ")");
         helper.assertTrue(Math.abs(caps / (double) plain - capChance) < 0.12, caps + " of " + plain + " deposits have a gas cap");
         helper.assertTrue(rich == plain, "Sour-richness changed whether there's a deposit");
+        helper.succeed();
+    }
+
+    // A save from before oilScale (taken from at scale 1.0) keeps each deposit's share left: what was taken is scaled by
+    // new / old, so half a deposit drained is still half, and a drained one stays drained.
+    static void depositRescale(GameTestHelper helper) {
+        double scale = ArcforgeConfig.OIL_SCALE.getAsDouble();
+        long amount = 10_000_000L;
+        long half = OilDeposits.rescaledExtracted(amount / 2, 1.0), all = OilDeposits.rescaledExtracted(amount, 1.0);
+        long now = Math.round(amount * scale);
+        helper.assertTrue(half == Math.round(amount / 2 * scale) && now - half == Math.round(amount / 2 * scale), "Half drained became " + half + " of " + now);
+        helper.assertTrue(all == now && OilDeposits.rescaledExtracted(0, 1.0) == 0, "Drained became " + all + " of " + now);
+        helper.assertTrue(OilDeposits.rescaledExtracted(amount / 2, scale) == amount / 2, "A save at the current scale was rescaled");
         helper.succeed();
     }
 
@@ -149,14 +163,15 @@ final class CavernGameTests {
     }
 
     // Carving a sour cavern fills it with Sour Crude Oil up to its deposit's level inside a stone shell. After its first
-    // check, source blocks taken out (a bucket) come off the deposit at 1,000 mB each, once; pumping lowers the oil from
-    // the top down.
+    // check, source blocks taken out (a bucket) come off the deposit at OilCavern.mbPerBlock() each (a bucket times
+    // oilScale), once; pumping lowers the oil from the top down.
     static void cavernKeepsInStep(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         TestCavern test = testCavern(helper, 6, 3.0, 2.0, 1_000, true, false);
         OilCavern cavern = test.cavern();
         Runnable release = OilGameTests.forceChunks(helper, new BlockPos(16, 0, 16));
-        long full = cavern.capacity() * 1_000L;
+        long perBlock = OilCavern.mbPerBlock();
+        long full = cavern.capacity() * perBlock;
         OilDeposits deposits = OilDeposits.get(level.getServer());
         deposits.setExtracted(test.deposit(), test.deposit().amount() - full);
         solidGround(level, cavern);
@@ -187,17 +202,17 @@ final class CavernGameTests {
         }
         long before = deposits.remaining(test.deposit());
         OilCaverns.reconcile(level, chunkX, chunkZ, true);
-        helper.assertTrue(deposits.remaining(test.deposit()) == before - taken * 1_000L,
+        helper.assertTrue(deposits.remaining(test.deposit()) == before - taken * perBlock,
                 "Taking " + taken + " sources left " + deposits.remaining(test.deposit()) + " of " + before);
         OilCaverns.reconcile(level, chunkX, chunkZ, true);
-        helper.assertTrue(deposits.remaining(test.deposit()) == before - taken * 1_000L, "The same missing sources were charged twice");
+        helper.assertTrue(deposits.remaining(test.deposit()) == before - taken * perBlock, "The same missing sources were charged twice");
         // Pumped down to half: the oil's top falls, and no oil is left above the new level.
         deposits.setExtracted(test.deposit(), test.deposit().amount() - full / 2);
         OilCaverns.reconcile(level, chunkX, chunkZ, false);
         int[] half = oil(level, cavern, sour);
         int levelNow = cavern.levelFor(deposits.remaining(test.deposit()));
         helper.assertTrue(half[1] < levelNow && half[1] < start[1], "The oil's top is at " + half[1] + " (level " + levelNow + ")");
-        helper.assertTrue(half[0] <= full / 2_000 + 1, half[0] + " sources left for " + full / 2_000 + " buckets");
+        helper.assertTrue(half[0] <= full / (2 * perBlock) + 1, half[0] + " sources left for " + full / (2 * perBlock) + " blocks' worth");
         clear(helper, test);
         // Take the carved cavern and its shell away again.
         for (BlockPos cell : BlockPos.betweenClosed(b[0], b[1], b[2], b[3], b[4], b[5])) {
@@ -254,6 +269,23 @@ final class CavernGameTests {
                     OilDeposits deposits = OilDeposits.get(level.getServer());
                     long full = OilDeposits.gasAmount(test.deposit(), level.getSeed());
                     helper.assertTrue(deposits.gasRemaining(test.deposit(), level.getSeed()) == full - gas, "The gas cap didn't go down by what flowed");
+                    helper.assertTrue(full == Math.round(test.cavern().domeCells() * (double) ArcforgeConfig.OIL_GAS_PER_BLOCK.getAsInt()
+                            * ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble()), "The cap holds " + full + " mB for " + test.cavern().domeCells() + " dome blocks");
+                    // Emptied, it flows the full rate scaled by what's left of the cap (500 mB/t from a full one by default).
+                    deposits.setGasExtracted(test.deposit(), 0);
+                    wellhead.getTank().set(0, FluidResource.EMPTY, 0);
+                })
+                .thenIdle(1)
+                .thenExecute(() -> {
+                    GasWellheadBlockEntity wellhead = (GasWellheadBlockEntity) level.getBlockEntity(bore.above());
+                    double max = ArcforgeConfig.GAS_WELLHEAD_RATE.getAsInt(), minShare = ArcforgeConfig.GAS_WELLHEAD_MIN_SHARE.getAsDouble();
+                    OilDeposits deposits = OilDeposits.get(level.getServer());
+                    long full = OilDeposits.gasAmount(test.deposit(), level.getSeed());
+                    // The rate was worked out before this tick's flow came off the cap.
+                    double left = deposits.gasRemaining(test.deposit(), level.getSeed()) + wellhead.getTank().getAmount();
+                    double expected = max * (minShare + (1.0 - minShare) * left / full);
+                    helper.assertTrue(Math.abs(wellhead.getRate() - expected) < 1.0E-6 && wellhead.getRate() > max * 0.99,
+                            "A full cap flows " + wellhead.getRate() + " mB/t, not " + expected);
                     // Spent: a trickle.
                     deposits.setGasExtracted(test.deposit(), full);
                 })

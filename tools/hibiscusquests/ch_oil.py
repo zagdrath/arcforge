@@ -42,8 +42,8 @@ ch.q("struck_oil", "Struck Oil", "well_head",
 
 ch.q("pumpjack", "Pumpjack", "pumpjack_controller",
      "Pumpjack Casings (steel plates and gears) make a 3×5 skid round the Well Head with a 3-tall Samson post; the "
-     "Controller is a casing with copper rods and a comparator. 60 FE/t pumps Crude Oil out at up to 30 mB/t on a full "
-     "deposit, through its Output port.",
+     "Controller is a casing with copper rods and a comparator. 60 FE/t pumps Crude Oil out at up to 60 mB/t on a full "
+     "deposit, through its Output port; Speed Upgrades take it to 240 mB/t.",
      [formed("pumpjack", icon="pumpjack_controller")], deps=["struck_oil"], rewards=[item("wrought_fluid_tank", 2), xp(8)],
      frame="goal", items=["pumpjack_casing", "pumpjack_controller", "crude_oil_bucket"])
 
@@ -55,7 +55,7 @@ ch.q("sour_crude", "Sour Crude", "sour_crude_oil_bucket",
 
 ch.q("gas_well", "Natural Gas", "gas_wellhead",
      "Drill a deposit with a gas cap (or a pure gas deposit) and the derrick strikes gas. A Gas Wellhead (comparator, Steel "
-     "Pipes, steel gear and plate) on the Well Head gives 200 mB/t of Natural Gas for no FE at all, straight into "
+     "Pipes, steel gear and plate) on the Well Head gives 500 mB/t of Natural Gas for no FE at all, straight into "
      "Pressurized Conduits. It burns in the Gas Turbine and the Firebox Array, feeds the Steam Methane Reformer and the "
      "Steam Cracker.",
      [produced(category="gas_well", icon="gas_wellhead", label="Produce Natural Gas")], deps=["struck_oil"],

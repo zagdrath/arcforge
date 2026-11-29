@@ -19,12 +19,11 @@ import net.zagdrath.arcforge.client.screen.machine.MachineScreen;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.menu.multiblock.NuclearSteamTurbineMenu;
-import net.zagdrath.arcforge.registry.ModFluids;
 
 // The Nuclear Steam Turbine's screen, on the Steam Turbine Array's background and sprites: the steam tank on the left
-// and its exhaust backlog in the narrow gauge beside it (where the array's lubricant goes), the speed dial, the flow and
-// output, and under the dial its minimum flow, or why it tripped ("Tripped: 3,000 of 14,700 mB/t"). All positions are
-// relative to leftPos/topPos.
+// and its lubricant in the narrow gauge beside it (as the array's), the speed dial, the flow and output (whose tooltip
+// says whether its exhaust drains to a condenser, for the vacuum bonus, and its backlog), and under the dial its minimum
+// flow, or why it tripped ("Tripped: 3,000 of 14,700 mB/t"). All positions are relative to leftPos/topPos.
 public class NuclearSteamTurbineScreen extends MachineScreen<NuclearSteamTurbineMenu> {
     private static final int STEAM_X = 9, STEAM_Y = 19, TANK_W = 12, TANK_H = 50;
     private static final int ENERGY_X = 157, ENERGY_Y = 19;
@@ -40,8 +39,6 @@ public class NuclearSteamTurbineScreen extends MachineScreen<NuclearSteamTurbine
     private final Identifier energyBar = sprite("energy_bar");
     private final Identifier steamFill = sprite("steam_fill");
     private final Identifier tankGauge = sprite("tank_gauge");
-    private final Identifier exhaustFill = sprite("lube_fill");
-    private final Identifier exhaustGauge = sprite("lube_gauge");
     private float shownRpm = -1;
 
     public NuclearSteamTurbineScreen(NuclearSteamTurbineMenu menu, Inventory inventory, Component title) {
@@ -53,6 +50,7 @@ public class NuclearSteamTurbineScreen extends MachineScreen<NuclearSteamTurbine
         return switch (mode) {
             case INPUT -> sideModeName("steam_input");
             case ENERGY -> sideModeName("energy_output");
+            case LUBRICANT -> sideModeName("lubricant_input");
             case EXHAUST -> sideModeName("exhaust");
             default -> super.sideModeName(mode);
         };
@@ -62,8 +60,7 @@ public class NuclearSteamTurbineScreen extends MachineScreen<NuclearSteamTurbine
     protected void drawContents(GuiGraphicsExtractor graphics, int x, int y) {
         drawFluidTank(graphics, menu.getSteam(), menu.getSteamAmount(), menu.getSteamCapacity(), steamFill, tankGauge,
                 x, y, STEAM_X, STEAM_Y, TANK_W, TANK_H);
-        drawFluidTank(graphics, ModFluids.EXHAUST_STEAM.get(), menu.getExhaustAmount(), menu.getExhaustCapacity(), exhaustFill, exhaustGauge,
-                x, y, LUBE_X, LUBE_Y, LUBE_W, LUBE_H);
+        drawLubricant(graphics, x, y, menu.getLubricantFluid(), menu.getLubricant(), menu.getLubricantCapacity());
         drawGauge(graphics, energyBar, x, y, ENERGY_X, ENERGY_Y, menu.getEnergy(), menu.getCapacity());
         drawNeedle(graphics, x, y);
         drawLed(graphics, x, y, LED_X, LED_Y);
@@ -131,21 +128,34 @@ public class NuclearSteamTurbineScreen extends MachineScreen<NuclearSteamTurbine
             lines.add(Component.translatable("gui.arcforge.flow_value_compact", menu.getFlow(), menu.getMaxFlow()));
             lines.add(Component.translatable("gui.arcforge.nuclear_turbine.inflow", ArcforgeGui.grouped(menu.getInflow())).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("gui.arcforge.fe_per_tick_gain", ArcforgeGui.grouped(menu.getFePerTick())).withStyle(ChatFormatting.GRAY));
+            addExhaustTooltip(lines);
             return;
         }
         if (isHovering(STEAM_X - 1, STEAM_Y - 1, TANK_W + 2, TANK_H + 2, mouseX, mouseY)) {
             addFluidTooltip(lines, menu.getSteam(), Component.translatable("gui.arcforge.steam"), menu.getSteamAmount(), menu.getSteamCapacity());
         } else if (isHovering(LUBE_X - 1, LUBE_Y - 1, LUBE_W + 2, LUBE_H + 2, mouseX, mouseY)) {
-            addFluidTooltip(lines, ModFluids.EXHAUST_STEAM.get(), Component.translatable("gui.arcforge.empty"), menu.getExhaustAmount(),
-                    menu.getExhaustCapacity());
-            lines.add(Component.translatable(menu.hasExhaust() ? "gui.arcforge.nuclear_turbine.exhaust_hint" : "gui.arcforge.turbine.venting")
-                    .withStyle(ChatFormatting.GRAY));
+            addLubricantTooltip(lines, menu.getLubricantFluid(), menu.getLubricant(), menu.getLubricantCapacity(), 0);
         } else if (isHovering(ENERGY_X - 1, ENERGY_Y - 1, GAUGE_W + 2, GAUGE_H + 2, mouseX, mouseY)) {
             lines.add(Component.translatable("gui.arcforge.fe_stored", ArcforgeGui.grouped(menu.getEnergy()), ArcforgeGui.grouped(menu.getCapacity()))
                     .withStyle(ChatFormatting.GRAY));
         } else if (isHovering(DIAL_X, DIAL_Y, DIAL_W, DIAL_H, mouseX, mouseY)) {
             lines.add(Component.translatable("gui.arcforge.rpm_of", ArcforgeGui.grouped(menu.getRpm()), ArcforgeGui.grouped(menu.getMaxRpm())));
             lines.add(Component.translatable("gui.arcforge.nuclear_turbine.synchronous").withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    // Its exhaust: the vacuum bonus while it drains to a condenser, else venting; and the backlog in its exhaust tank.
+    private void addExhaustTooltip(List<Component> lines) {
+        if (menu.hasVacuum()) {
+            lines.add(Component.translatable("gui.arcforge.turbine.vacuum", Math.round(ArcforgeConfig.NUCLEAR_TURBINE_VACUUM_BONUS.getAsDouble() * 100))
+                    .withStyle(ChatFormatting.GOLD));
+        } else {
+            lines.add(Component.translatable("gui.arcforge.turbine.venting").withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (menu.hasExhaust()) {
+            lines.add(Component.translatable("gui.arcforge.nuclear_turbine.exhaust_backlog", ArcforgeGui.grouped(menu.getExhaustAmount()),
+                    ArcforgeGui.grouped(menu.getExhaustCapacity())).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.arcforge.nuclear_turbine.exhaust_hint").withStyle(ChatFormatting.GRAY));
         }
     }
 }

@@ -127,20 +127,30 @@ public final class OilDeposits extends SavedData {
                 .apply(i, LegacyRegion::new));
     }
 
-    private record Stored(List<Entry> deposits, List<ChunkEntry> chunks, List<String> scanned, List<LegacyRegion> legacy) {
+    // oilScale and gasPerBlock: the oilDeposits config the amounts taken were counted against (saves from before the
+    // fuel balance pass have neither: they were 1.0 and 2,000).
+    private record Stored(List<Entry> deposits, List<ChunkEntry> chunks, List<String> scanned, List<LegacyRegion> legacy, double oilScale,
+            int gasPerBlock) {
         static final Codec<Stored> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Entry.CODEC.listOf().fieldOf("deposits").forGetter(Stored::deposits),
                 ChunkEntry.CODEC.listOf().optionalFieldOf("cavern_chunks", List.of()).forGetter(Stored::chunks),
                 Codec.STRING.listOf().optionalFieldOf("scanned", List.of()).forGetter(Stored::scanned),
-                LegacyRegion.CODEC.listOf().optionalFieldOf("legacy_chunks", List.of()).forGetter(Stored::legacy))
+                LegacyRegion.CODEC.listOf().optionalFieldOf("legacy_chunks", List.of()).forGetter(Stored::legacy),
+                Codec.DOUBLE.optionalFieldOf("oil_scale", LEGACY_OIL_SCALE).forGetter(Stored::oilScale),
+                Codec.INT.optionalFieldOf("gas_per_block", LEGACY_GAS_PER_BLOCK).forGetter(Stored::gasPerBlock))
                 .apply(i, Stored::new));
     }
 
+    // What oilScale and gasPerBlock were before they were saved with the deposits.
+    static final double LEGACY_OIL_SCALE = 1.0;
+    static final int LEGACY_GAS_PER_BLOCK = 2_000;
+
     // Saves before caverns were a bare list of deposits.
     private static final Codec<OilDeposits> CODEC = Codec.either(Stored.CODEC, Entry.CODEC.listOf()).xmap(
-            either -> either.map(OilDeposits::new, list -> new OilDeposits(new Stored(list, List.of(), List.of(), List.of()))),
+            either -> either.map(OilDeposits::new, list -> new OilDeposits(new Stored(list, List.of(), List.of(), List.of(), LEGACY_OIL_SCALE,
+                    LEGACY_GAS_PER_BLOCK))),
             deposits -> Either.left(new Stored(deposits.entries(), deposits.chunkEntries(), List.copyOf(deposits.scanned),
-                    deposits.legacyEntries())));
+                    deposits.legacyEntries(), ArcforgeConfig.OIL_SCALE.getAsDouble(), ArcforgeConfig.OIL_GAS_PER_BLOCK.getAsInt())));
     public static final SavedDataType<OilDeposits> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(Arcforge.MODID, "oil_deposits"), OilDeposits::new, CODEC);
 
@@ -165,8 +175,11 @@ public final class OilDeposits extends SavedData {
 
     public OilDeposits() {}
 
+    // A save counted against another oilScale or gasPerBlock has what was taken scaled by new / old, so every deposit
+    // and gas cap keeps the share it had left (a drained one stays drained, a full one stays full).
     private OilDeposits(Stored stored) {
-        this(stored.deposits(), stored.chunks());
+        this(rescaled(stored.deposits(), ArcforgeConfig.OIL_SCALE.getAsDouble() / stored.oilScale(),
+                ArcforgeConfig.OIL_GAS_PER_BLOCK.getAsInt() / (double) Math.max(1, stored.gasPerBlock())), stored.chunks());
         scanned.addAll(stored.scanned());
         for (LegacyRegion region : stored.legacy()) {
             long[] bits = new long[16];
@@ -191,6 +204,24 @@ public final class OilDeposits extends SavedData {
             cavernChunks.computeIfAbsent(chunk.dimension(), d -> new ConcurrentHashMap<>()).put(chunkKey(chunk.chunkX(), chunk.chunkZ()),
                     chunk.level() == Integer.MIN_VALUE ? NO_CAVERN : pack(chunk.level(), chunk.missing()));
         }
+    }
+
+    static List<Entry> rescaled(List<Entry> entries, double oil, double gas) {
+        if (oil == 1.0 && gas == 1.0) {
+            return entries;
+        }
+        List<Entry> scaled = new ArrayList<>(entries.size());
+        for (Entry entry : entries) {
+            scaled.add(new Entry(entry.dimension(), entry.regionX(), entry.regionZ(), Math.round(entry.extracted() * oil),
+                    Math.round(entry.gas() * gas)));
+        }
+        return scaled;
+    }
+
+    // For the GameTests: what a deposit taken from by this much under the old oilScale has been taken from under the
+    // current one (see rescaled).
+    public static long rescaledExtracted(long extracted, double oldScale) {
+        return rescaled(List.of(new Entry("t", 0, 0, extracted, 0L)), ArcforgeConfig.OIL_SCALE.getAsDouble() / oldScale, 1.0).get(0).extracted();
     }
 
     private List<Entry> entries() {
@@ -438,7 +469,7 @@ public final class OilDeposits extends SavedData {
         DepositKind kind = DepositKind.pick(unit(state = mix(state)), rich);
         double share = unit(state = mix(state));
         long buckets = kind.minBuckets + Math.round(share * (kind.maxBuckets - kind.minBuckets));
-        long amount = Math.max(1L, Math.round(buckets * 1_000L * ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble()));
+        long amount = Math.max(1L, Math.round(buckets * 1_000L * ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble() * ArcforgeConfig.OIL_SCALE.getAsDouble()));
         int radius = Math.min(size / 2 - 1, kind.minRadius + (int) (unit(state = mix(state)) * (kind.maxRadius - kind.minRadius + 1)));
         radius = Math.max(1, radius);
         // The middle anywhere the whole patch stays inside the region.
@@ -544,7 +575,7 @@ public final class OilDeposits extends SavedData {
             return 0L;
         }
         OilCavern cavern = OilCaverns.cavern(deposit, seed);
-        int cells = cavern != null ? cavern.domeCells() : (int) Math.max(1, deposit.amount() / 9_000);
+        int cells = cavern != null ? cavern.domeCells() : (int) Math.max(1, deposit.amount() / (9L * OilCavern.mbPerBlock()));
         return Math.round(cells * (double) ArcforgeConfig.OIL_GAS_PER_BLOCK.getAsInt() * ArcforgeConfig.OIL_AMOUNT_MULTIPLIER.getAsDouble());
     }
 

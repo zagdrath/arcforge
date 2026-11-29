@@ -503,7 +503,9 @@ to the other long side), and the end faces' ports go with them.
   (3.33 HU a mB), each worth about 6 FE per HU in a Steam Turbine Array. With no Output (Low-Pressure Steam) port, or nothing on it, it
   runs single-pressure, everything as High-Pressure Steam. A mB of feedwater per mB of steam.
 - **Duct firing.** Each Duct Burner fires a Fuel Burner fuel (Input port) into the gas, up to 5,000 HU/t, into tube
-  capacity the exhaust leaves spare, never past the fuel's burn temperature or 1,000°C.
+  capacity the exhaust leaves spare, never past the fuel's burn temperature or 1,000°C. Heat Upgrades (its Upgrades
+  tab, up to 8) get more heat from each mB of fuel, ×(1 + n/8) as a Fuel Burner's: ×2 with all 8
+  (`ductBurnerHeatUpgradeBonus`). They don't raise the 5,000 HU/t a burner fires.
 - **Ports.** Exhaust (gas in), Input (feedwater and duct burner fuel), Steam (High-Pressure or Superheated out),
   Output (Steam out), Gas Output (the stack's Carbon Dioxide). A new one gets them on its model's fitted spots: Exhaust
   in the middle of the hot end, Input low on the front, Steam and Output on the top row of the back where each drum's
@@ -571,14 +573,22 @@ Oil Derrick (FE, Water, Steel Pipes) --> drills down to it --> Well Head
 Pumpjack on the Well Head (FE) --> Crude Oil --[Distillation Array]--> refinery products
 ```
 
-**Oil deposits.** Deep underground, the world is split into regions (`world.oilDeposits.regionSize`, 8 chunks
-across), and each has a 30% chance of an oil deposit: a round patch of chunks between Y −48 and 8. A region whose
-middle is in a desert, ocean, badlands or plains biome (the tag `arcforge:oil_rich`) has a 65% chance, and its deposits
-run bigger. There are four kinds: Oil Seep (1,000–3,000 buckets), Oil Pocket (4,000–10,000), Oil Field
-(12,000–30,000) and Giant Oil Field (40,000–100,000). Giant Oil Fields are the rarest everywhere; elsewhere Oil Seeps
-are the most common, and in oil-rich regions Oil Pockets. Deposits follow from the world seed, so
-existing worlds have them too, and every well over a deposit draws from the same oil. A drained deposit never runs dry: each Pumpjack
-on it still gets a trickle (`multiblocks.pumpjack.tricklePerSecond`, 40 mB a second).
+**Oil deposits.** Deep underground, the world is split into regions (`world.oilDeposits.regionSize`, 8 chunks across),
+and each has a 30% chance of an oil deposit: a round patch of chunks between Y −48 and 8. A region whose middle is in
+a desert, ocean, badlands or plains biome (the tag `arcforge:oil_rich`) has a 65% chance, and its deposits run bigger.
+There are four kinds: Oil Seep (4,000–12,000 buckets), Oil Pocket (16,000–40,000), Oil Field (48,000–120,000) and
+Giant Oil Field (160,000–400,000): each kind's range times `world.oilDeposits.oilScale` (4). A cavern stays the size
+of the unscaled range (about a source block per bucket of it), so each of its source blocks stands for four buckets of
+the deposit, and taking one out with a bucket takes four buckets' worth off it. Giant Oil Fields are the rarest
+everywhere; elsewhere Oil Seeps are the most common, and in oil-rich regions Oil Pockets. Deposits follow from the
+world seed, so existing worlds have them too, and every well over a deposit draws from the same oil. A drained deposit
+never runs dry: each Pumpjack on it still gets a trickle (`multiblocks.pumpjack.tricklePerSecond`, 40 mB a second).
+
+**Gas caps.** Some deposits (`world.oilDeposits.gasCapChance`) have a gas cap: the dome at the top of the cavern holds
+5,000 mB of Natural Gas a block (`gasPerBlock`). Drilled into the dome, the Oil Derrick makes a gas well, and a **Gas
+Wellhead** on it flows Natural Gas with no FE: 500 mB/t from a full cap (`multiblocks.gasWellhead.flowPerTick`),
+slowing in a straight line to 15% of that as it empties, then 40 mB a second for good. About ten full wells feed a
+7×7×21 Gas Turbine Array (285,833 HU/t at 55 HU a mB).
 
 **Seismic Survey Tool.** Use it on the ground: it tells you whether there's oil under the chunk, its kind, roughly how
 many buckets are left and its depth, or that it's drained.
@@ -592,8 +602,11 @@ oil: the rig comes down, a Well Head caps the hole, and the rig's blocks and spa
 over the same hole, it carries on where it was. Its ports take Input (water and Steel Pipes) and Energy.
 
 **Pumpjack.** A 3×5 skid of Pumpjack Casings round a Well Head (the middle of one end), three more casings stacked on
-the middle as its post, and the Pumpjack Controller in the middle of the far end. With 60 FE/t it pumps Crude Oil: 30
-mB/t from a full deposit, slowing in a straight line to a quarter of that as the deposit drains, then the trickle. It
+the middle as its post, and the Pumpjack Controller in the middle of the far end. With 60 FE/t it pumps Crude Oil: 60
+mB/t from a full deposit, slowing in a straight line to a quarter of that as the deposit drains, then the trickle.
+Speed Upgrades (its Upgrades tab, up to 8) multiply the rate and the FE/t by 1 + 0.375 per upgrade
+(`speedUpgradeBonus`): 240 mB/t for 240 FE/t with all 8 (the trickle isn't sped up). About four fully upgraded
+Pumpjacks feed one 3×3×16 Distillation Array with Speed Upgrades and, through it, a 7×7×21 Gas Turbine Array. It
 fills buckets, and its ports take Output (Crude Oil, pushed out on its own) and Energy. Formed, it's a beam pump whose
 walking beam nods on its post, slower as the pumping slows.
 
@@ -706,7 +719,7 @@ Refinery Gas straight to FE (the `arcforge:engine_fuels` data map, `fe_per_mb`: 
 the V12 gets 5% and the V16 10% more from each mB), up to 3,000, 8,000 or 15,000 FE/t after a 3-second spin-up, and
 throttles back when full. Its fuel tank and FE buffer grow with it. A bucket of Crude Oil distilled 14 high, its Heavy
 Oil cracked (catalytic), its Bitumen coked and its Naphtha reformed, gives about 322,000 FE in a V16, so a V16 at full
-power takes about 47 mB/t of crude: one full-rate Pumpjack and a half.
+power takes about 47 mB/t of crude: a little under one full-rate Pumpjack.
 
 **Flare Stack.** A block with a tall stack drawn above it: gas pushed into it burns off, up to 1,000 mB/t, with a
 flame at the top as big as what it burns, so a refinery never stalls on a full gas tank.
@@ -1006,7 +1019,10 @@ Light or Heavy Water fills every empty cell and channel.
   at 40 FE a mB, its shaft at its synchronous 1,800 RPM. Below a quarter of its rated flow for two seconds it trips and
   coasts down (its bypass dumps the steam to the condensers), and it rolls up again once the steam holds over its
   minimum for five; Jade and the GUI say why. Exhaust ports under each low-pressure cylinder send its spent steam to
-  Condenser Arrays. Formed, it's a nuclear turbine-generator set on a raised deck in a sage-grey enamel, with crossover
+  Condenser Arrays, and while it drains to them it makes 10% more (the condenser's vacuum, `vacuumBonus`). A
+  lubricant tank (200 mB a section, through Lubricant ports) adds 8% on Heavy or Seed Oil and 12% on Lubricant, as on
+  the Steam Turbine Array: with both, 48.8 FE a mB, 11% more than a Steam Turbine Array with the same bonuses on the
+  same High-Pressure Steam (43.9). Formed, it's a nuclear turbine-generator set on a raised deck in a sage-grey enamel, with crossover
   arches from its moisture separator reheaters and a sight port onto each low-pressure cylinder's last-stage blades.
 - **Control.** The GUI shows thermal power, k-effective, reactivity, period, the four banks, temperatures, pressure,
   xenon and decay heat, trends of the last minute, and the protection page. Banks move from the GUI, by redstone (a

@@ -34,7 +34,19 @@ public class HrsgScreen extends MachineScreen<HrsgMenu> {
     private final Identifier gasFill = sprite("gas_fill");
 
     public HrsgScreen(HrsgMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, "steam_generator", List.of(), false);
+        super(menu, inventory, title, "steam_generator", List.of(), true);
+    }
+
+    // "1.5", "2", "1.125": a multiplier to three places, without trailing zeros.
+    private static String times(double value) {
+        return String.format(java.util.Locale.ROOT, "%.3f", value).replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
+
+    // The duct burners' heat a mB of fuel with its Heat upgrades ("Fuel heat x1.5").
+    @Override
+    protected java.util.function.Supplier<Component> upgradesInfo() {
+        return () -> Component.translatable("gui.arcforge.hrsg.upgrades_info",
+                times(menu.get(HrsgMenu.DATA_FIRING_MULTIPLIER) / 1_000.0));
     }
 
     @Override
@@ -114,6 +126,11 @@ public class HrsgScreen extends MachineScreen<HrsgMenu> {
                     menu.get(HrsgMenu.DATA_FUEL), capacity);
             lines.add(Component.translatable("gui.arcforge.hrsg.firing_hint", menu.get(HrsgMenu.DATA_BURNERS), menu.get(HrsgMenu.DATA_FIRED_CELSIUS))
                     .withStyle(ChatFormatting.GRAY));
+            int multiplier = menu.get(HrsgMenu.DATA_FIRING_MULTIPLIER);
+            if (multiplier > 1_000) {
+                lines.add(Component.translatable("gui.arcforge.hrsg.firing_upgrades", times(multiplier / 1_000.0))
+                        .withStyle(ChatFormatting.GOLD));
+            }
         }
     }
 }

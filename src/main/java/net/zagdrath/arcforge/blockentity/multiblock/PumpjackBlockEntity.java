@@ -69,13 +69,14 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 // Crude Oil (Sour Crude Oil from a sour deposit, in chunks generated with caverns) out of the deposit under it (see
 // OilDeposits): from the whole deposit, so from all of a cavern, whose oil level falls to match (see OilCaverns). It
 // takes pumpjack.energyPerTick FE/t: pumpPerTick mB/t from a full deposit, slowing in a straight line to minShare of
-// that as it drains; a drained deposit still gives tricklePerSecond mB/s, for good. Several pumpjacks on one deposit
-// share it. Its Crude Oil leaves through Output ports (pushed every few ticks) or into buckets in its bucket slot; FE
-// comes in through Energy ports. The beam rocks as fast as it pumps (see PumpjackRenderer).
+// that as it drains (Speed upgrades multiply both the rate and the FE/t by 1 + speedUpgradeBonus x n); a drained
+// deposit still gives tricklePerSecond mB/s, for good. Several pumpjacks on one deposit share it. Its Crude Oil leaves
+// through Output ports (pushed every few ticks) or into buckets in its bucket slot; FE comes in through Energy ports.
+// The beam rocks as fast as it pumps (see PumpjackRenderer).
 public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPlant {
     public static final int SLOT_BUCKET_IN = 0, SLOT_BUCKET_OUT = 1;
     public static final int MACHINE_SLOTS = 2;
-    public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
+    public static final Set<UpgradeType> UPGRADES = EnumSet.of(UpgradeType.SPEED);
     private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.OUTPUT, SideMode.ENERGY);
     private static final int REDSTONE_CHECK_INTERVAL = 10;
     // The beam's strokes are synced to clients when the pumping speed moves by this much.
@@ -347,14 +348,15 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         if (crude.getSpace() <= 0) {
             return MachineStatus.TANK_FULL;
         }
-        int perTick = ArcforgeConfig.PUMPJACK_ENERGY_PER_TICK.getAsInt();
+        double speed = pumpSpeed(upgrades(UpgradeType.SPEED));
+        int perTick = (int) Math.ceil(ArcforgeConfig.PUMPJACK_ENERGY_PER_TICK.getAsInt() * speed);
         if (!energy.consume(perTick)) {
             return MachineStatus.NO_POWER;
         }
         usage = perTick;
         OilDeposits deposits = OilDeposits.get(level.getServer());
         long left = deposits.remaining(deposit);
-        double full = ArcforgeConfig.PUMPJACK_RATE.getAsInt();
+        double full = ArcforgeConfig.PUMPJACK_RATE.getAsInt() * speed;
         double trickle = ArcforgeConfig.PUMPJACK_TRICKLE.getAsInt() / 20.0;
         if (left > 0) {
             double minShare = ArcforgeConfig.PUMPJACK_MIN_SHARE.getAsDouble();
@@ -384,6 +386,11 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         }
         setChanged();
         return MachineStatus.PUMPING;
+    }
+
+    // The pumping rate's (and FE/t's) multiplier with this many Speed upgrades: 1 + speedUpgradeBonus x n.
+    public static double pumpSpeed(int speedUpgrades) {
+        return 1.0 + ArcforgeConfig.PUMPJACK_SPEED_BONUS.getAsDouble() * Math.max(0, speedUpgrades);
     }
 
     private boolean isPowered(ServerLevel level) {

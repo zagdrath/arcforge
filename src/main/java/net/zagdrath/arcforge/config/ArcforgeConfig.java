@@ -770,8 +770,8 @@ public class ArcforgeConfig {
             .defineInRange("maxFlowPerSection", 240, 1, 1_000_000);
 
     public static final ModConfigSpec.DoubleValue NUCLEAR_TURBINE_FE_PER_MB = BUILDER
-            .comment("FE per mB of steam at speed (times power.generationMultiplier). The reheaters make it a little more than the",
-                    "Steam Turbine Array's 36 on High-Pressure Steam.")
+            .comment("FE per mB of steam at speed (times power.generationMultiplier, the lubricant bonus and vacuumBonus). The",
+                    "reheaters make it a little more than the Steam Turbine Array's 36 on High-Pressure Steam.")
             .defineInRange("fePerMb", 40.0, 1.0, 1_000.0);
 
     public static final ModConfigSpec.DoubleValue NUCLEAR_TURBINE_MINIMUM_FLOW = BUILDER
@@ -794,6 +794,21 @@ public class ArcforgeConfig {
     public static final ModConfigSpec.IntValue NUCLEAR_TURBINE_EXHAUST_PER_SECTION = BUILDER
             .comment("Exhaust Steam tank size in mB, per section (used only with an Exhaust port).")
             .defineInRange("exhaustTankCapacityPerSection", 8_000, 1_000, 100_000_000);
+
+    public static final ModConfigSpec.IntValue NUCLEAR_TURBINE_LUBRICANT_PER_SECTION = BUILDER
+            .comment("Lubricant tank size in mB, per section (200: a 7x7x21 holds 22,860 mB, about 3 minutes of running). It takes",
+                    "the #arcforge:lubricants fluids, for lubricant.outputBonus (Heavy Oil, Seed Oil: +8%) or premiumBonus (Lubricant: +12%).")
+            .defineInRange("lubricantCapacityPerSection", 200, 10, 1_000_000);
+
+    public static final ModConfigSpec.IntValue NUCLEAR_TURBINE_LUBRICANT_INTERVAL = BUILDER
+            .comment("Ticks of generating per mB of lubricant used, for every 3 sections (as steamTurbineArray.lubricantInterval).")
+            .defineInRange("lubricantInterval", 20, 1, 100_000);
+
+    public static final ModConfigSpec.DoubleValue NUCLEAR_TURBINE_VACUUM_BONUS = BUILDER
+            .comment("Extra FE while its exhaust drains to a Condenser Array through an Exhaust port (0.10 = +10%), on top of the",
+                    "lubricant bonus: with both it makes 40 x 1.22 = 48.8 FE a mB, against the Steam Turbine Array's 36 x 1.22 = 43.9",
+                    "on High-Pressure Steam (11% more).")
+            .defineInRange("vacuumBonus", 0.10, 0.0, 10.0);
 
     public static final ModConfigSpec.IntValue NUCLEAR_TURBINE_ENERGY_BUFFER_TICKS = BUILDER
             .comment("Internal FE buffer size, in ticks of its output cap (400: a 7x7x45 holds about 941 million FE).")
@@ -967,8 +982,14 @@ public class ArcforgeConfig {
     public static final ModConfigSpec.IntValue HRSG_DUCT_BURNER_HEAT = BUILDER
             .comment("Most supplementary firing (HU/t) each Duct Burner adds to the exhaust, burning a Fuel Burner fuel from its",
                     "fuel tank. It only fires with exhaust flowing, never past what the tube banks can take, and never hotter",
-                    "than the fuel's burn temperature or maxFiringTemperature.")
+                    "than the fuel's burn temperature or maxFiringTemperature. Heat upgrades don't raise this, they get more heat",
+                    "out of each mB of fuel (see ductBurnerHeatUpgradeBonus).")
             .defineInRange("ductBurnerHeat", 5_000, 0, 1_000_000);
+
+    public static final ModConfigSpec.DoubleValue HRSG_DUCT_BURNER_UPGRADE_BONUS = BUILDER
+            .comment("What each Heat upgrade in the HRSG adds to the heat its Duct Burners get from a mB of fuel: x(1 + this x",
+                    "upgrades), x2 with all 8 at 0.125, as a Fuel Burner's Heat upgrades.")
+            .defineInRange("ductBurnerHeatUpgradeBonus", 0.125, 0.0, 10.0);
 
     public static final ModConfigSpec.IntValue HRSG_MAX_FIRING_TEMPERATURE = BUILDER
             .comment("Hottest (°C) Duct Burners fire the exhaust to.")
@@ -2118,8 +2139,8 @@ public class ArcforgeConfig {
     }
 
     public static final ModConfigSpec.IntValue GAS_WELLHEAD_RATE = BUILDER
-            .comment("Natural Gas it flows from a full gas cap, in mB/t.")
-            .defineInRange("flowPerTick", 200, 1, 1_000_000);
+            .comment("Natural Gas it flows from a full gas cap, in mB/t (500 since the fuel balance pass; it was 200).")
+            .defineInRange("flowPerTick", 500, 1, 1_000_000);
 
     public static final ModConfigSpec.DoubleValue GAS_WELLHEAD_MIN_SHARE = BUILDER
             .comment("The share of that rate it still flows from a cap that's nearly spent (it slows in a straight line from full to",
@@ -2843,12 +2864,19 @@ public class ArcforgeConfig {
             .defineInRange("maxInput", 1_000, 1, 1_000_000);
 
     public static final ModConfigSpec.IntValue PUMPJACK_ENERGY_PER_TICK = BUILDER
-            .comment("FE/t while pumping (the same however fast the deposit gives oil).")
+            .comment("FE/t while pumping with no Speed upgrades (the same however fast the deposit gives oil); Speed upgrades",
+                    "multiply it as they multiply the rate (see speedUpgradeBonus).")
             .defineInRange("energyPerTick", 60, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue PUMPJACK_RATE = BUILDER
-            .comment("Crude Oil pumped per tick from a full deposit, in mB.")
-            .defineInRange("pumpPerTick", 30, 1, 100_000);
+            .comment("Crude Oil pumped per tick from a full deposit with no Speed upgrades, in mB (was 30 before the fuel balance",
+                    "pass).")
+            .defineInRange("pumpPerTick", 60, 1, 100_000);
+
+    public static final ModConfigSpec.DoubleValue PUMPJACK_SPEED_BONUS = BUILDER
+            .comment("What each Speed upgrade adds to the pumping rate and its FE/t: x(1 + this x upgrades), so x4 with all",
+                    "8 at 0.375 (the Pumpjack's own curve, not the usual 2^(n/2)). The drained-deposit trickle isn't sped up.")
+            .defineInRange("speedUpgradeBonus", 0.375, 0.0, 10.0);
 
     public static final ModConfigSpec.DoubleValue PUMPJACK_MIN_SHARE = BUILDER
             .comment("The share of that rate it still pumps from a deposit that's nearly dry (it slows in a straight line from",
@@ -4192,6 +4220,13 @@ public class ArcforgeConfig {
                     "12,000-30,000, Giant Oil Field 40,000-100,000).")
             .defineInRange("amountMultiplier", 1.0, 0.01, 1_000.0);
 
+    public static final ModConfigSpec.DoubleValue OIL_SCALE = BUILDER
+            .comment("Multiplies every deposit's Crude Oil again (on top of amountMultiplier), without making its cavern any bigger:",
+                    "each source block of a cavern stands for this many buckets of the deposit (bucketing one out takes as much",
+                    "off it). 4.0 since the fuel balance pass (it was 1.0). Saved worlds keep each deposit's share left when this",
+                    "changes: what was taken is scaled by new / old on load (see OilDeposits).")
+            .defineInRange("oilScale", 4.0, 0.01, 1_000.0);
+
     public static final ModConfigSpec.IntValue OIL_MIN_Y = BUILDER
             .comment("Lowest a deposit lies (the depth an Oil Derrick drills to).")
             .defineInRange("minY", -48, -2_032, 2_032);
@@ -4230,8 +4265,9 @@ public class ArcforgeConfig {
             .defineInRange("heliumRichChance", 0.25, 0.0, 1.0);
 
     public static final ModConfigSpec.IntValue OIL_GAS_PER_BLOCK = BUILDER
-            .comment("Natural Gas a gas cap holds per block of its dome, in mB (times amountMultiplier).")
-            .defineInRange("gasPerBlock", 2_000, 1, 1_000_000);
+            .comment("Natural Gas a gas cap holds per block of its dome, in mB (times amountMultiplier). 5,000 since the fuel",
+                    "balance pass (it was 2,000); saved worlds keep each gas cap's share left when this changes (see OilDeposits).")
+            .defineInRange("gasPerBlock", 5_000, 1, 1_000_000);
 
     public static final ModConfigSpec.DoubleValue OIL_SEEP_CHANCE = BUILDER
             .comment("Chance that an Oil Seep or Oil Pocket under a desert or badlands shows itself at the surface with a small",

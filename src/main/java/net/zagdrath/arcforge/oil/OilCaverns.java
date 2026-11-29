@@ -409,7 +409,7 @@ public final class OilCaverns {
             int[] counts = count(level, cavern, chunkX, chunkZ, stored, oil);
             int gone = counts[0] - counts[1] - missing;
             if (missing >= 0 && gone > 0) {
-                deposits.take(deposit, gone * 1_000L);
+                deposits.take(deposit, gone * OilCavern.mbPerBlock());
             }
             if (missing < 0) {
                 missing = counts[0] - counts[1];

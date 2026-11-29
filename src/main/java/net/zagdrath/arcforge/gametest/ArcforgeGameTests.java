@@ -296,6 +296,7 @@ public final class ArcforgeGameTests {
         LARGE_TESTS.put("hrsg_single_pressure", CombinedCycleGameTests::singlePressure);
         LARGE_TESTS.put("hrsg_single_pressure_unconnected", CombinedCycleGameTests::singlePressureUnconnected);
         LARGE_TESTS.put("hrsg_duct_firing", CombinedCycleGameTests::ductFiring);
+        LARGE_TESTS.put("hrsg_duct_firing_heat_upgrades", CombinedCycleGameTests::ductFiringHeatUpgrades);
         TESTS.put("gas_turbine_exhaust_through_pressurized_conduit", GasTurbineGameTests::exhaustThroughPressurizedConduit);
         TESTS.put("throttle_lever_drives_gas_turbine", GasTurbineGameTests::throttleLeverDrivesTurbine);
         TESTS.put("throttle_lever_steps", AutomationGameTests::throttleLeverSteps);
@@ -533,9 +534,11 @@ public final class ArcforgeGameTests {
         OIL_TESTS.put("oil_survey_tool", OilGameTests::surveyTool);
         OIL_TESTS.put("oil_derrick_strikes_oil", OilGameTests::derrickStrikesOil);
         OIL_TESTS.put("oil_pumpjack_pumps", OilGameTests::pumpjackPumps);
+        OIL_TESTS.put("oil_pumpjack_speed_upgrades", OilGameTests::pumpjackSpeedUpgrades);
         TESTS.put("oil_crude_oil_fluids", OilGameTests::crudeOilFluids);
         TESTS.put("oil_cavern_shape", CavernGameTests::cavernShape);
         TESTS.put("oil_deposit_traits", CavernGameTests::depositTraits);
+        TESTS.put("oil_deposit_rescale", CavernGameTests::depositRescale);
         OIL_TESTS.put("oil_cavern_keeps_in_step", CavernGameTests::cavernKeepsInStep);
         OIL_TESTS.put("oil_gas_well", CavernGameTests::gasWell);
         OIL_TESTS.put("oil_pumpjack_pumps_sour", CavernGameTests::pumpjackPumpsSour);
@@ -544,6 +547,7 @@ public final class ArcforgeGameTests {
         TESTS.put("refinery_hydrotreater_treats", RefineryGameTests::hydrotreaterTreats);
         TESTS.put("refinery_sulfur_recovery_recovers", RefineryGameTests::sulfurRecoveryRecovers);
         TESTS.put("refinery_steam_reformer_reforms", RefineryGameTests::steamReformerReforms);
+        TESTS.put("refinery_steam_reformer_energy_negative", RefineryGameTests::steamReformerEnergyNegative);
         TESTS.put("refinery_recipes_present", RefineryGameTests::recipesPresent);
         TESTS.put("refinery_reformer_reforms", RefineryGameTests::reformerReforms);
         TESTS.put("refinery_coker_cokes", RefineryGameTests::cokerCokes);
@@ -683,6 +687,7 @@ public final class ArcforgeGameTests {
         LARGE_TESTS.put("nuclear_turbine_forms", NuclearTurbineGameTests::forms);
         LARGE_TESTS.put("nuclear_turbine_forms_longest", NuclearTurbineGameTests::formsLongest);
         LARGE_TESTS.put("nuclear_turbine_runs_and_trips", NuclearTurbineGameTests::runsAndTrips);
+        LARGE_TESTS.put("nuclear_turbine_lubricated_condensing", NuclearTurbineGameTests::lubricatedAndCondensing);
         TESTS.put("nuclear_turbine_rotor_on_shaft", NuclearTurbineGameTests::rotorOnShaft);
         TESTS.put("nuclear_turbine_hitbox_keeps_players_out", NuclearTurbineGameTests::hitboxKeepsPlayersOut);
         LARGE_TESTS.put("helium_turbine_forms", HeliumTurbineGameTests::forms);

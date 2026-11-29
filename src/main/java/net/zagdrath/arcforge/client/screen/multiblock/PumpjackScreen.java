@@ -39,7 +39,7 @@ public class PumpjackScreen extends MachineScreen<PumpjackMenu> {
     private final Identifier ghostBucket = sprite("ghost_bucket");
 
     public PumpjackScreen(PumpjackMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, "pumpjack", List.of(EnergyTab.usage(menu::getEnergy, menu::getUsage)), false);
+        super(menu, inventory, title, "pumpjack", List.of(EnergyTab.usage(menu::getEnergy, menu::getUsage)), true);
         enableAutoEject();
     }
 
