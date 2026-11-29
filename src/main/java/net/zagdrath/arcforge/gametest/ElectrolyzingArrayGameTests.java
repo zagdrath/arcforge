@@ -245,6 +245,70 @@ public final class ElectrolyzingArrayGameTests {
 
     // Built every way round, with a port in every bay and with none (blind flanges), every vertex of the model (the still
     // parts, the screen, the marker band, the bubbles) and every electrolyte box is inside its 3x3x3 cube.
+    // Two Arcforged Energy Conduits from a Creative Energy Cell into the given port face (out from port along face): the
+    // conduit next to the port pushes into it, the one next to the cell pulls from it.
+    static void feedThroughConduits(GameTestHelper helper, BlockPos port, Direction face) {
+        var level = helper.getLevel();
+        BlockPos c1 = port.relative(face), c2 = c1.relative(face), cell = c2.relative(face);
+        var conduit = ModBlocks.conduit(net.zagdrath.arcforge.conduit.ConduitType.ENERGY, net.zagdrath.arcforge.conduit.ConduitTier.ARCFORGED).get()
+                .defaultBlockState();
+        level.setBlockAndUpdate(c1, conduit);
+        level.setBlockAndUpdate(c2, conduit);
+        level.setBlockAndUpdate(cell, ModBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
+        for (BlockPos c : List.of(c1, c2)) {
+            net.zagdrath.arcforge.block.conduit.ConduitBlock.refreshConnections(level, c);
+        }
+        ((net.zagdrath.arcforge.blockentity.conduit.ConduitBlockEntity) level.getBlockEntity(c1)).setSetting(face.getOpposite(),
+                net.zagdrath.arcforge.conduit.SideSetting.INPUT);
+        ((net.zagdrath.arcforge.blockentity.conduit.ConduitBlockEntity) level.getBlockEntity(c2)).setSetting(face,
+                net.zagdrath.arcforge.conduit.SideSetting.OUTPUT);
+        for (BlockPos c : List.of(c1, c2)) {
+            net.zagdrath.arcforge.block.conduit.ConduitBlock.refreshConnections(level, c);
+            net.zagdrath.arcforge.conduit.network.ConduitNetworkManager.get(level).markDirty(c);
+        }
+    }
+
+    // With 8 Speed upgrades the three lanes draw 393,216 FE/t, far over the default maxEnergyInput (32,768): fed through
+    // Arcforged Energy Conduits (262,144 FE/t), its Energy bay still takes all the conduit gives, so it splits water at the
+    // conduit's rate (about 167 mB/t of Hydrogen), not the old cap's 21, and doesn't sit on "No power".
+    static void speedUpgradesOnConduit(GameTestHelper helper) {
+        build(helper);
+        int[] noPower = { 0 };
+        int[] start = new int[1];
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    ElectrolyzingArrayBlockEntity array = array(helper);
+                    helper.assertTrue(array.isFormed(), "The array didn't form");
+                    ModelFrame frame = array.frame();
+                    ElectrolyzingArrayLayout.Spot spot = ElectrolyzingArrayLayout.Spot.TERMINALS;
+                    BlockPos port = ElectrolyzingArrayBlockEntity.spotPos(frame, array.getMinCorner(), spot);
+                    feedThroughConduits(helper, port, ElectrolyzingArrayBlockEntity.worldFace(frame, spot.nx, spot.ny, spot.nu));
+                    CrushingGameTests.install(array.getItems(), ModItems.SPEED_UPGRADE.get(), 8);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(array(helper).getEnergy().getAmountAsInt() >= 2 * 3 * array(helper).energyPerTickPerLane() - 262_144,
+                        "The buffer didn't fill: " + array(helper).getEnergy().getAmountAsInt()))
+                .thenExecute(() -> {
+                    ElectrolyzingArrayBlockEntity array = array(helper);
+                    helper.assertTrue(array.getEnergy().getCapacityAsInt() >= 2 * 3 * array.energyPerTickPerLane(),
+                            "The buffer is only " + array.getEnergy().getCapacityAsInt() + " FE");
+                    fill(array, Fluids.WATER, 32_000);
+                    start[0] = array.getPrimary().getAmount();
+                })
+                .thenExecuteFor(100, () -> {
+                    if (array(helper).getStatus() == MachineStatus.NO_POWER) {
+                        noPower[0]++;
+                    }
+                })
+                .thenExecute(() -> {
+                    ElectrolyzingArrayBlockEntity array = array(helper);
+                    int made = array.getPrimary().getAmount() - start[0];
+                    helper.assertTrue(made >= 100 * 100, "In 100 ticks it made " + made + " mB of Hydrogen, not at least 10,000 (100 mB/t)");
+                    helper.assertTrue(noPower[0] <= 5, "It showed No power for " + noPower[0] + " of 100 ticks on a full conduit");
+                })
+                .thenSucceed();
+    }
+
     static void modelInBox(GameTestHelper helper) {
         List<ModelMesh.Port> ports = new ArrayList<>();
         for (ElectrolyzingArrayLayout.Spot spot : ElectrolyzingArrayLayout.Spot.values()) {

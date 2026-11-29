@@ -471,6 +471,8 @@ public class ArcforgeFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity {
             return;
         }
         usage = 0;
+        // The Energy bay takes in what the arc and the three lanes draw at full speed, Speed upgrades and all.
+        energy.fitDraw((int) Math.min(Integer.MAX_VALUE, (long) LANES * energyPerTick() + heatingEnergyPerTick()));
         int previousHeat = heat;
         boolean enabled = canRun(level);
         Plan[] plans = new Plan[LANES];

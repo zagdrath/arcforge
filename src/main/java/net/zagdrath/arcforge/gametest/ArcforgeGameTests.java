@@ -613,6 +613,8 @@ public final class ArcforgeGameTests {
         LONG_TESTS.put("arcforge_furnace_array_recycles_pickaxes", ArcforgeFurnaceArrayGameTests::recyclesPickaxes);
         LONG_TESTS.put("arcforge_furnace_array_oxygen_boost", ArcforgeFurnaceArrayGameTests::oxygenBoost);
         LONG_TESTS.put("arcforge_furnace_array_conduit_fed", ArcforgeFurnaceArrayGameTests::conduitFed);
+        LONG_TESTS.put("arcforge_furnace_array_speed_on_conduit", ArcforgeFurnaceArrayGameTests::speedUpgradesOnConduit);
+        LONG_TESTS.put("electrolyzing_array_speed_on_conduit", ElectrolyzingArrayGameTests::speedUpgradesOnConduit);
         LONG_TESTS.put("electrolyzing_array_water_rate", ElectrolyzingArrayGameTests::waterRate);
         LONG_TESTS.put("electrolyzing_array_brine", ElectrolyzingArrayGameTests::brine);
         LONG_TESTS.put("electrolyzing_array_cost_never_below_electrolyzer", ElectrolyzingArrayGameTests::costNeverBelowElectrolyzer);

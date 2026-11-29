@@ -205,6 +205,8 @@ public class ElectrolyzingArrayBlockEntity extends CubeMultiblockBlockEntity {
             return;
         }
         usage = 0;
+        // The Energy bay takes in what the three lanes draw at full speed, Speed upgrades and all.
+        energy.fitDraw((int) Math.min(Integer.MAX_VALUE, (long) LANES * energyPerTickPerLane()));
         Optional<RecipeHolder<ElectrolyzingRecipe>> found = input.getAmount() > 0 ? MachineRecipes.electrolyzing(level, input.getResource(0))
                 : Optional.empty();
         ElectrolyzingRecipe recipe = found.map(RecipeHolder::value).orElse(null);
@@ -232,8 +234,10 @@ public class ElectrolyzingArrayBlockEntity extends CubeMultiblockBlockEntity {
                     spent[lane] = 0;
                 }
                 if (spent[lane] < cost) {
-                    int draw = Math.min(energyPerTickPerLane(), cost - spent[lane]);
-                    if (!energy.consume(draw)) {
+                    // Whatever's there, up to the lane's rate: short of FE it runs slower rather than waiting for a
+                    // whole tick's worth.
+                    int draw = Math.min(Math.min(energyPerTickPerLane(), cost - spent[lane]), energy.getAmountAsInt());
+                    if (draw <= 0 || !energy.consume(draw)) {
                         noPower = true;
                         continue;
                     }

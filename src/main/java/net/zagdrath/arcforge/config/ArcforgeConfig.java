@@ -2677,7 +2677,8 @@ public class ArcforgeConfig {
             .defineInRange("energyCapacity", 200_000, 1_000, 1_000_000_000);
 
     public static final ModConfigSpec.IntValue FURNACE_ARRAY_MAX_INPUT = BUILDER
-            .comment("Most FE/t it takes in.")
+            .comment("Least FE/t it takes in. It takes in at least what the arc and the three lanes draw with its upgrades, and its",
+                    "buffer holds at least two ticks of that.")
             .defineInRange("maxEnergyInput", 4_096, 1, 1_000_000_000);
 
     public static final ModConfigSpec.IntValue FURNACE_ARRAY_HEATING_ENERGY = BUILDER
@@ -2732,8 +2733,8 @@ public class ArcforgeConfig {
             .defineInRange("energyCapacity", 200_000, 1_000, 1_000_000_000);
 
     public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_MAX_INPUT = BUILDER
-            .comment("Most FE/t its Energy bay takes in. Three lanes at energyPerTickPerLane draw 24,576 FE/t; with Speed upgrades they",
-                    "draw more than this lets in, so raise it to let them run flat out (8 Speed upgrades: 393,216).")
+            .comment("Least FE/t its Energy bay takes in. It takes in at least what the three lanes draw (24,576 FE/t, 393,216 with 8 Speed",
+                    "upgrades), and its buffer holds at least two ticks of that, so upgrades never outrun it.")
             .defineInRange("maxEnergyInput", 32_768, 1, 1_000_000_000);
 
     public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_ENERGY_PER_TICK_PER_LANE = BUILDER

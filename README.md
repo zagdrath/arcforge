@@ -757,8 +757,9 @@ back, a band in its gas's colour) and the rectifier cabinet with its screen.
 - **Speed and cost:** each lane pays its batch at up to 8,192 FE/t (`energyPerTickPerLane`), about 24,600 FE/t in all.
   A batch costs what the Electrolyzer charges for it, never below the floor (below), even with 8 Energy upgrades: on
   water about 15.7 mB/t of Hydrogen and 7.8 of Oxygen, at about 1,570 FE per mB of Hydrogen. It's faster, never cheaper.
-  Speed upgrades make each lane draw 2^(n/2) as fast; its Energy bay takes `maxEnergyInput` (32,768 FE/t) at most, so
-  raise that to run them flat out.
+  Speed upgrades make each lane draw 2^(n/2) as fast; its Energy bay takes in whatever the three lanes draw (393,216 FE/t
+  with 8 Speed upgrades), and its buffer grows to two ticks of that, so only your supply limits it. Short of FE, the lanes
+  run slower instead of stopping.
 - **Bays:** ports go only where the model has a flange for one, each in its own mode, and a new array has one in every
   bay: Input on the plinth's left side, Energy at the red terminal panel on the plinth's back, Hydrogen and the second
   gas on the holders' caps (top), Output (Lye) on the plinth's front. A bay without a port shows a blind

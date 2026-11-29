@@ -207,6 +207,51 @@ public final class ArcforgeFurnaceArrayGameTests {
                 .thenSucceed();
     }
 
+    // With 8 Speed upgrades and no Energy upgrades the arc and three lanes draw 12,800 FE/t, over the default maxEnergyInput
+    // (4,096): fed through Arcforged Energy Conduits, its Energy bay takes what they draw, so all three lanes run at full
+    // speed instead of starving on "No power".
+    static void speedUpgradesOnConduit(GameTestHelper helper) {
+        build(helper);
+        int[] noPower = { 0 };
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    ModelFrame frame = array.frame();
+                    ArcforgeFurnaceArrayLayout.Spot spot = ArcforgeFurnaceArrayLayout.Spot.TERMINALS;
+                    float[] w = frame.worldPoint((spot.x + 0.5F) * 16.0F, (spot.y + 0.5F) * 16.0F, (spot.u + 0.5F) * 16.0F);
+                    BlockPos port = array.getMinCorner().offset((int) Math.floor(w[0] / 16.0F), (int) Math.floor(w[1] / 16.0F), (int) Math.floor(w[2] / 16.0F));
+                    ElectrolyzingArrayGameTests.feedThroughConduits(helper, port, ArcforgeFurnaceArrayBlockEntity.worldFace(frame, spot.nx, spot.ny, spot.nu));
+                    CrushingGameTests.install(array.getItems(), ModItems.SPEED_UPGRADE.get(), 8);
+                    array.getItems().setStack(ArcforgeFurnaceArrayBlockEntity.COKE_SLOT, new ItemStack(ModItems.COAL_COKE.get(), 64));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(array(helper).getEnergy().getAmountAsInt() >= ArcforgeConfig.FURNACE_ARRAY_ENERGY_CAPACITY.getAsInt(), "not full"))
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    int draw = 3 * array.energyPerTick() + array.heatingEnergyPerTick();
+                    helper.assertTrue(draw > ArcforgeConfig.FURNACE_ARRAY_MAX_INPUT.getAsInt(), "Its draw " + draw + " doesn't exceed maxEnergyInput");
+                    array.setHeat(ArcforgeConfig.FURNACE_ARRAY_MAX_HEAT.getAsInt());
+                    for (int lane = 0; lane < 3; lane++) {
+                        put(array, lane, ArcforgeFurnaceArrayBlockEntity.METAL, new ItemStack(Items.IRON_INGOT, 16));
+                    }
+                })
+                .thenExecuteFor(100, () -> {
+                    if (array(helper).getStatus() == net.zagdrath.arcforge.machine.MachineStatus.NO_POWER) {
+                        noPower[0]++;
+                    }
+                })
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    int each = 100 / ticks(400, net.zagdrath.arcforge.upgrade.UpgradeType.speedMultiplier(8)) - 1;
+                    for (int lane = 0; lane < 3; lane++) {
+                        int made = slot(array, lane, ArcforgeFurnaceArrayBlockEntity.RESULT).getCount();
+                        helper.assertTrue(made >= each, "Lane " + lane + " made " + made + " steel, not " + each);
+                    }
+                    helper.assertTrue(noPower[0] == 0, "It showed No power for " + noPower[0] + " of 100 ticks on a full conduit");
+                })
+                .thenSucceed();
+    }
+
     // Fed through Arcforged Energy Conduits from a Creative Energy Cell, a fully upgraded array (688 FE/t a lane) that sat
     // full and idle first, so the conduit backed off, runs all three lanes every tick and keeps its buffer full.
     static void conduitFed(GameTestHelper helper) {

@@ -22,6 +22,17 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
+Suggested version: **2.11.1** (patch: the arrays' Energy bays keep up with Speed upgrades).
+
+### Fixed
+
+- **Speed upgrades no longer starve the Electrolyzing Array and the Arcforge Furnace Array.** Their Energy bays only
+  took in `maxEnergyInput` (32,768 and 4,096 FE/t), less than Speed upgrades make them draw (393,216 and 12,800 FE/t
+  with 8), so on a full conduit they sat on "No power" with their buffers rising and falling. Each now takes in at least
+  what it draws at full speed and holds at least two ticks of it (`maxEnergyInput` and `energyCapacity` are now the
+  least it takes and holds). The Electrolyzing Array's lanes also take whatever FE is there when the supply runs
+  short, running slower instead of stopping.
+
 ## [2.11.0] - 2026-11-29
 
 ### Added
