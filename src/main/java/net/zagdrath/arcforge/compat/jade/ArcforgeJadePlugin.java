@@ -135,6 +135,7 @@ public class ArcforgeJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(OilfieldProvider.INSTANCE, net.zagdrath.arcforge.blockentity.multiblock.DistillationArrayBlockEntity.class);
         registration.registerBlockDataProvider(OilfieldProvider.INSTANCE, net.zagdrath.arcforge.block.multiblock.OilfieldCasingBlock.class);
         registration.registerBlockDataProvider(OilfieldProvider.INSTANCE, net.zagdrath.arcforge.block.multiblock.WellHeadBlock.class);
+        registration.registerBlockDataProvider(ConduitProviders.NetworkTier.INSTANCE, ConduitBlock.class);
         registration.registerBlockDataProvider(OilfieldProvider.INSTANCE, DistillationArrayCasingBlock.class);
         // The refinery's downstream units: the single-block machines, the Cracking Unit, Steam Cracker and Diesel
         // Generator (through any of their blocks), the Flare Stack and the Gas Wellhead.

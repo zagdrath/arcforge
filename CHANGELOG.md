@@ -22,7 +22,7 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.1** (patch: the arrays' Energy bays keep up with Speed upgrades).
+Suggested version: **2.11.1** (patch: the arrays' Energy bays keep up with Speed upgrades, and Jade shows a conduit network held back by a lower tier).
 
 ### Fixed
 
@@ -32,6 +32,10 @@ Suggested version: **2.11.1** (patch: the arrays' Energy bays keep up with Speed
   what it draws at full speed and holds at least two ticks of it (`maxEnergyInput` and `energyCapacity` are now the
   least it takes and holds). The Electrolyzing Array's lanes also take whatever FE is there when the supply runs
   short, running slower instead of stopping.
+- **Jade says when a conduit network is held back by a lower tier.** A network runs at its lowest conduit's rate, but
+  Jade on an Arcforged conduit only showed the Arcforged rate, so one Tempered conduit joined to the line quietly held
+  every machine on it to 1,024 FE/t. Jade now adds, in red, the rate the whole network really runs at and that a
+  lower-tier conduit is connected.
 
 ## [2.11.0] - 2026-11-29
 

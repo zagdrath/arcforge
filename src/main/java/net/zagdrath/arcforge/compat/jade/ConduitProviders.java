@@ -133,7 +133,8 @@ public final class ConduitProviders {
         }
     }
 
-    // The conduit's tier and what it moves, e.g. "Wrought · up to 256 FE/t".
+    // The conduit's tier and what it moves, e.g. "Wrought · up to 256 FE/t"; and, when a lower-tier conduit in its network
+    // holds the whole network to that tier's rate (see ConduitNetworkManager), a warning with the rate it really runs at.
     public enum Info implements IBlockComponentProvider {
         INSTANCE;
 
@@ -142,12 +143,43 @@ public final class ConduitProviders {
             if (accessor.getBlock() instanceof ConduitBlock conduit) {
                 tooltip.add(Component.translatable("jade.arcforge.conduit_rate", conduit.getTier().getDisplayName(),
                         conduit.getTier().describeThroughput(conduit.getConduitType())));
+                NetworkTier.INSTANCE.decodeFromData(accessor).ifPresent(ordinal -> {
+                    if (ordinal >= 0 && ordinal < net.zagdrath.arcforge.conduit.ConduitTier.values().length) {
+                        net.zagdrath.arcforge.conduit.ConduitTier tier = net.zagdrath.arcforge.conduit.ConduitTier.values()[ordinal];
+                        tooltip.add(Component.translatable("jade.arcforge.conduit_network_limited", tier.getDisplayName(),
+                                tier.describeThroughput(conduit.getConduitType())).withStyle(net.minecraft.ChatFormatting.RED));
+                    }
+                });
             }
         }
 
         @Override
         public Identifier getUid() {
             return Identifier.fromNamespaceAndPath(Arcforge.MODID, "conduit_info");
+        }
+    }
+
+    // Info's server half: the tier the conduit's network runs at (its lowest conduit's), sent only when it's below the
+    // conduit's own tier.
+    public enum NetworkTier implements snownee.jade.api.StreamServerDataProvider<BlockAccessor, Integer> {
+        INSTANCE;
+
+        @Override
+        public @Nullable Integer streamData(BlockAccessor accessor) {
+            if (!(accessor.getBlock() instanceof ConduitBlock conduit) || !(network(accessor) instanceof ConduitNetwork<?> network)) {
+                return null;
+            }
+            return network.getTier().ordinal() < conduit.getTier().ordinal() ? network.getTier().ordinal() : null;
+        }
+
+        @Override
+        public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Integer> streamCodec() {
+            return net.minecraft.network.codec.ByteBufCodecs.VAR_INT.cast();
+        }
+
+        @Override
+        public Identifier getUid() {
+            return Info.INSTANCE.getUid();
         }
     }
 

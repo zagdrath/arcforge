@@ -885,6 +885,7 @@
   "jei.arcforge.multiblock.controls": "Drag to turn · Scroll for layers",
   "jade.arcforge.heat": "%s°C · %s / %s HU",
   "jade.arcforge.conduit_rate": "%s · %s",
+  "jade.arcforge.conduit_network_limited": "Whole network runs as %s · %s: a lower-tier conduit is connected",
   "jade.arcforge.conduit_filter": "Filter %s: %s · %s (%s)",
   "jade.arcforge.vault.contents": "%s × %s / %s",
   "jade.arcforge.vault.empty": "Empty",
