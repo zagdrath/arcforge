@@ -22,10 +22,14 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, and renewable amethyst).
+Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, renewable amethyst, and the Arcforge Furnace Array with gear recycling).
 
 ### Added
 
+- The Wrench's **Rotate** mode turns a formed Gas Turbine Array or Heat Recovery Steam Generator round: right-click
+  swaps its ends (the turbine's intake and exhaust, the HRSG's hot and cold ends), sneak-right-click moves its front
+  (walkway or ladder side) to the other long side. It's kept as your choice when the structure forms again, and the
+  ports on the faces that move go with them.
 - **Natural stones**: Limestone, Dolomite, Slate, Serpentine, Sylvinite, Kimberlite, Pumice, Scoria and Travertine
   generate in the world like granite and diorite. Limestone and Dolomite form blobs, Slate, Sylvinite and Travertine
   (in hot, dry biomes) form tilted layers, Serpentine sits deep, Kimberlite rises in rare pipes from the bottom of the
@@ -113,9 +117,21 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
   `multiblocks.arcforgeFurnace.oxyAcetyleneSpeedMultiplier`.
 - A **Battery** Curios slot: a Battery worn there charges your other FE items like a carried one, and a Chargepad
   charges it.
+- **Arcforge Furnace Array**: a solid 3x3x3 electric arc furnace (Arcforge Furnace Array Casing) that runs every Arcforge
+  Furnace recipe in three lanes on FE alone (coke only as a reagent), with oxygen boost, banked experience, Speed and
+  Energy upgrades and a formed model of a compact arc furnace. It also recycles worn metal gear back into its metal
+  (`arcforge:recycling`), scaled by the durability left; enchantments are lost. Handbook entry, JEI (a Recycling
+  category, and the array as an Arcforge Furnace catalyst), Jade, the machine control API and a quest.
+- **Steel Nugget**: nine to a Steel Ingot; what recycling gives back for the part of a steel ingot.
 
 ### Changed
 
+- A Gas Turbine Array picks its intake end in a new order: the Wrench's choice, then away from a Heat Recovery Steam
+  Generator at one end, then the end with air in front of it, then the ends it had before (re-forming it no longer
+  turns it round). A turbine and HRSG built in either order now turn to meet.
+- Rivets on the formed models (Pumpjack, Oil Derrick, refinery tower and units, the steam, nuclear, helium and gas
+  turbines and the other plated large models) are spaced evenly with a square head in each corner, so the rows along
+  a plate's sides meet the top and bottom rows instead of landing beside them.
 - The Cryogenic Plant liquefies twice as fast (8 mB of gas a tick per block inside), and it and the Cryogenic
   Distillation Column take Speed and Energy upgrades.
 - A port or face set to Steam is no longer called "Steam input" when it gives steam out: the shared name is "Steam", the
@@ -162,6 +178,10 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Fixed
 
+- A Gas Turbine Array re-formed the other way round kept its old Exhaust port on what had become the intake's middle:
+  the port did nothing (the exhaust vented), still drew its plate, and the Wrench called it "Not a port position".
+  Ports on the end faces now follow the ends round; a saved turbine with the stuck port moves it to the exhaust end
+  when it loads (or clears it if that end has one), and sneaking with the Wrench in Port mode clears a stuck port.
 - The Settings Card pastes again: using it on a machine opened the machine's GUI instead, so settings could be copied
   (sneak-use) but never applied. It now acts before the block does; an empty card, or one used on something it can't
   configure, still lets the block open as usual.

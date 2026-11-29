@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:recycling",
+  "ingredient": "arcforge:arcforged_shovel",
+  "result": {
+    "id": "arcforge:arcforged_alloy"
+  },
+  "count": 1,
+  "min_temp": 1500,
+  "time": 190
+}

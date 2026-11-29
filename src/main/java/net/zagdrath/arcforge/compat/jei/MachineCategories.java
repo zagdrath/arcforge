@@ -1887,6 +1887,43 @@ final class MachineCategories {
         }
     }
 
+    // --- Arcforge Furnace Array: recycling worn metal gear ---
+
+    static final class Recycling extends ArcforgeCategory<RecipeHolder<net.zagdrath.arcforge.recipe.RecyclingRecipe>> {
+        static final IRecipeHolderType<net.zagdrath.arcforge.recipe.RecyclingRecipe> TYPE = IRecipeHolderType.create(ModRecipes.RECYCLING.get());
+
+        Recycling(IGuiHelper gui) {
+            super(TYPE, "recycling", ModBlocks.ARCFORGE_FURNACE_ARRAY_CASING.get(), gui, 150, 60);
+        }
+
+        // The gear (undamaged), what it gives back whole, and its nuggets' item when it has one.
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<net.zagdrath.arcforge.recipe.RecyclingRecipe> holder, IFocusGroup focuses) {
+            var recipe = holder.value();
+            builder.addInputSlot(1, 5).setStandardSlotBackground().add(recipe.ingredient());
+            ItemStack result = recipe.result().create();
+            builder.addOutputSlot(61, 5).setStandardSlotBackground().add(result.copyWithCount(result.getCount() * recipe.count()))
+                    .addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("jei.arcforge.recycling.scaled")));
+            recipe.nugget().ifPresent(nugget -> builder.addOutputSlot(83, 5).setStandardSlotBackground().add(nugget)
+                    .addRichTooltipCallback((view, tooltip) -> tooltip.add(Component.translatable("jei.arcforge.recycling.nuggets"))));
+            recipe.byproduct().ifPresent(byproduct -> builder.addOutputSlot(105, 5).setStandardSlotBackground().add(byproduct));
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<net.zagdrath.arcforge.recipe.RecyclingRecipe> holder, IFocusGroup focuses) {
+            builder.addAnimatedRecipeArrowWidget(holder.value().time()).setPosition(26, 5);
+        }
+
+        @Override
+        public void draw(RecipeHolder<net.zagdrath.arcforge.recipe.RecyclingRecipe> holder, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX,
+                double mouseY) {
+            text(graphics, Component.translatable("jei.arcforge.arcforge_smelting.heat", holder.value().minHeat()), 0, 30);
+            textRight(graphics, seconds(holder.value().time()), 150, 30);
+            text(graphics, Component.translatable("jei.arcforge.recycling.worn"), 0, 40);
+            text(graphics, Component.translatable("jei.arcforge.recycling.enchantments"), 0, 50);
+        }
+    }
+
     // --- Steam: what each grade takes to boil and gives in a turbine ---
 
     record SteamRecipe(SteamGrade grade) {}

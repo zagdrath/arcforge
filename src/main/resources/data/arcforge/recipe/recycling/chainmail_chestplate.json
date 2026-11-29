@@ -1,0 +1,13 @@
+{
+  "type": "arcforge:recycling",
+  "ingredient": "minecraft:chainmail_chestplate",
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "count": 4,
+  "nugget": {
+    "id": "minecraft:iron_nugget"
+  },
+  "min_temp": 1200,
+  "time": 280
+}

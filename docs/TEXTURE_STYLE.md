@@ -394,7 +394,8 @@ the same layout on all of them); ModelMesh `modules` and `plating` lay them.
    Each plate has its own 1 px lit top and left edge and dark bottom and right edge; the darkest seam runs only where
    two of its plates meet: at the ends of a part, at flanges, at the tower's tray seams, at the pumpjack's structural
    joints. **Never a seam on every block line**, and no block-sized tile repeated across a big face. Rivets run in rows
-   along the plate edges, a 2×2 head every 4 px, on riveted plates 9 px or more each way. A deck plate has a recessed
+   along the plate edges, square 2×2 heads, one in each corner and the rest spaced evenly between them about 4 px apart
+   (so the side rows meet the top and bottom rows at the same heads), on riveted plates 9 px or more each way. A deck plate has a recessed
    panel inset 3 px with its lips inverted. A curved part's side (a horse head, a counterweight) is one plated surface
    across all its facets; a curved shell (the tower) is plated unrolled, its plates carrying on from facet to facet, as
    tall as each tray section; a domed head, being one pressed piece, is bare grain with no plate edges.
@@ -436,8 +437,8 @@ Converted: the **Pumpjack**, the **Oil Derrick**, the **refinery tower** (Distil
 Array**, the **Nuclear Steam Turbine** (built that way, in the turbine enamel), and the refinery units' models (the
 **Cracking Unit**, the **Steam Cracker**, the **Diesel Generator** and the **Flare Stack**'s stack). Their renderers shade
 each face as a block face turned its way is, so the models sit in the light like the blocks round them. The **Gas Turbine
-Array** is one now too (built that way, in a sand enamel: see "Gas Turbine Array model"). Still to bring into line: the
-**Industrial Water Intake**.
+Array** is one now too (built that way, in a sand enamel: see "Gas Turbine Array model"), and so is the **Arcforge
+Furnace Array** (see "Arcforge Furnace Array model"). Still to bring into line: the **Industrial Water Intake**.
 
 ### Natural materials: ores, raw items, raw blocks, crystals (VANILLA texture language)
 
@@ -1136,6 +1137,55 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
 - **Hitbox:** formed, each casing and window collides as the model's pieces in it (NuclearTurbineShapes, voxelized from
   GasTurbineMesh), so the walkway is walked; deep-core parts on a 5×5 or bigger are kept clear by TurbineDeepCollision.
   It's picked as a full block, and the whole array outlines as one box (TurbineOutline).
+
+## Arcforge Furnace Array model
+- Formed, the array's 27 casings draw nothing but their port plates (`arcforge_furnace_array/hidden`, the `arcforge:ported`
+  loader); collision stays full blocks. ArcforgeFurnaceArrayRenderer draws, from the centre, one compact electric arc
+  furnace from ArcforgeFurnaceArrayLayout, built by ArcforgeFurnaceArrayMesh on its own sheet
+  `block/arcforge_furnace_array/furnace` (128×736, `tools/arcforge_furnace_array_sheet_gen.py`). A large model ("Large
+  model texturing"), a fixed 48 px cube turned with the array's front (u from the back to the front, `ModelFrame.toward`).
+- **Sheet:** the Nuclear Steam Turbine's (machine and generator steel, the steel ramps and tones, FE red, the grating), with:
+  - safety yellow flat tones at row 24 (x 48–59, as on the HRSG's and Gas Turbine Array's sheets);
+  - rows 384–415: the Arcforge Furnace Bricks at 1:1 (`AF_BRICK`, 16×16 at x 0); flat tones at row 384 from x 16, 4 px
+    apart: the arc's glow `ARC_WHITE` `#FFF3D6`, `ARC_CORE` `#FFB02E`, `ARC_HOT` `#F07A1A`, `ARC_DIM` `#A8441A`, then
+    `REFRACTORY` `#6E4636`, `GRAPHITE_FACE` `#3B3E44`, `COPPER_FACE` `#B26638` and `SLOT_DARK` `#140F0D`;
+  - the graphite ramps (`GRAPHITE_RAMPS`, rows 400–407, `#1B1C1F` to `#5A5D63`) and the warm copper ramps (`COPPER_RAMPS`,
+    rows 408–415, `#5E2C16` to `#E5A46F`), laid out as the steel `RAMPS` row, for round parts marked `GRAPHITE` or
+    `COPPER`. This model has none (its electrodes and copper are boxes in `GRAPHITE_FACE` / `COPPER_FACE`); they're there
+    for later round parts;
+  - rows 416–735: the grained materials, one 64-row block each (ModelMesh `Steel` COPPER, GRAPHITE, YELLOW, FE_RED, SOOT;
+    paints `CU_PLAIN`, `GR_PLAIN`, `Y_PLAIN`, `FE_PLAIN`, `SOOT_PLAIN`): the machine steel's grain field (116×61), edge
+    columns (x 116–118) and edge rows (the block's last three rows) recoloured by brightness onto each material's ramp.
+- **No flat colours:** every face is plated in grain at 1:1, with its own edges where it's 4 px or more: steel in
+  `PLAIN` / `PLATE` / `DECK` / `FOOTING`, the transformer in `GEN_PLAIN`, and copper, graphite, safety yellow, FE red and
+  the dark of an opening in their grained materials. The bricks are the Arcforge Furnace Bricks at 1:1. Only the slot's
+  glow is a flat tone.
+- **Style:** built of a few boxes, as Immersive Engineering's and Mekanism's multiblocks are: no round parts and no small
+  detail. Its depth comes from steps and insets (feet, a chamfered body, a proud band, a stepped roof, a recessed door),
+  and the game's face shading lights each step.
+- **Layout** (x across, the tapping side +x on your right as you face the front):
+  - a riveted plinth with a DECK top and a FOOTING foot under each corner;
+  - the vessel: a chamfered square (two crossed boxes, so its corners step in), the Arcforge Furnace Bricks at 1:1 below
+    a proud steel band at the slag line, riveted PLATE panels above;
+  - the roof: a stepped plated lid, and the refractory centre (bricks) across it;
+  - three square graphite electrodes in a row across the roof, through copper clamps on a steel beam on two posts;
+  - the transformer box (plain generator steel, a lid step, three louvre slats on its side) in the back corner at high x, its FE-red
+    terminal box (a darker body and a brighter door) on its back, and a copper busbar up the back corner and over to the
+    beam's end;
+  - the front: the slag door (a frame of steel posts, a brick sill, the opening dark to its back, the door raised over it
+    but for the slot) and the charging chute (a riveted hopper with its dark throat on a trunk into the roof) above it;
+  - the tapping side: the spout from the vessel, a refractory-floored launder, and a box ladle with its rim and dark metal;
+  - the oxygen side: the safety-yellow valve with a red handwheel, the lance into the band and the line down to the plinth;
+  - the fume duct: a square duct up out of the roof at the back left, then back to the back's top edge, with a flange
+    round its dark throat.
+- **Glow:** only the slag door's slot, drawn full-bright while the arc burns (three flicker steps up close, steady further
+  off, none past the still-parts distance). The casings give off no light, so the rest of the model keeps the world's
+  light.
+- **Ports:** Input at the chute, By-product at the slag door, Output at the ladle, Energy at the terminal box, an Oxygen
+  spot at the valve; a nozzle (the PLAIN collar) runs from any port in to the model.
+- **Loose casing** (`block/arcforge_furnace_array/casing`): the Arcforge Furnace Bricks framed in the array casings' steel
+  edge (the Induction Furnace Array casing's frame and corner rivets), a 1 px shadow where the bricks meet it. The item
+  uses the casing.
 
 ## Lithium and the Battery Array
 - **Spodumene** follows the ore method: Cody's green ore (as for fluorite, without the alternate purple clusters), his green

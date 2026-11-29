@@ -65,6 +65,7 @@ Arcforge's ores and what to do with them: crushing, sifting, pressing and induct
 - **Mineral Wool** `fiberizer`: Obtain Slag Wool; Obtain Rock Wool. After: induction_furnace. Rewards: 8× Rock Wool, 4 lvl
 - ★ **Three by Three** `arrays`: Form an Arc Crushing Array. After: induction_furnace, arcforge_getting_started/steel_parts. Rewards: 8× Tempered Alloy, 6 lvl
 - ◆ **Array of Options** `array_of_options`: Form the Arc Crushing Array; Form the Induction Furnace Array; Form the Metal Pressing Array. After: arrays. Rewards: 8× Speed Upgrade, 12 lvl
+- ★ **Arc Furnace** `arcforge_furnace_array`: Form an Arcforge Furnace Array. After: heating_coil, arcforge_getting_started/arcforge_furnace. Rewards: 4× Block of Coal Coke, 8 lvl
 - **Arcite-Tungsten Composite** `composite`: Obtain Arcite-Tungsten Composite. After: arcite, alloy_parts. Rewards: 8× Tungsten Plate, 6 lvl
 - ◆ **Pressure Makes Diamonds** `diamond_press`: Press a Diamond. After: arrays. Rewards: 2× Diamond, 10 lvl
 

@@ -50,6 +50,7 @@ import net.zagdrath.arcforge.machine.config.SideConfig;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.menu.data.WideIntContainerData;
 import net.zagdrath.arcforge.menu.multiblock.HrsgMenu;
+import net.zagdrath.arcforge.multiblock.FlippableMultiblock;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
 import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.registry.ModBlockEntityTypes;
@@ -78,8 +79,10 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 //    fuel) goes out of its Gas Output ports (the stack's flue gas) if it has any, else up the stack with the rest.
 // Ports: Exhaust (gas in), Input (feedwater and duct burner fuel), Steam (High-Pressure or Superheated Steam out), Output
 // (Steam out), Gas Output (flue gas out); a new one gets them on the model's fitted spots (see HrsgLayout). The hot end is
-// the end a Gas Turbine Array's casing stands against when it forms, else the end with an Exhaust port, else the negative.
-public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockEntity {
+// the end a Gas Turbine Array's casing stands against when it forms, else the end with an Exhaust port, else the negative
+// (see findHotEnd). The Wrench in Rotate mode swaps the ends or moves the front (FlippableMultiblock), and the ports on the
+// faces that move go with them.
+public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockEntity implements FlippableMultiblock {
     public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
     private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.EXHAUST, SideMode.INPUT, SideMode.STEAM, SideMode.OUTPUT,
             SideMode.GAS_OUTPUT);
@@ -105,6 +108,10 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
     private boolean hasLowPort;
 
     private Direction.AxisDirection hotEnd = Direction.AxisDirection.NEGATIVE;
+    // Whether the player set the hot end or the front with the Wrench (kept when it forms again).
+    private boolean hotSet, frontSet;
+    // Whether ports left where they can't be held have been cleared since it loaded.
+    private boolean portsTidied;
     private int tubes;
     private int burners;
     private long lastCount = Long.MIN_VALUE / 2;
@@ -246,19 +253,31 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
             super.onFormed(facing);
             return;
         }
+        boolean before = wasFormedBefore();
+        Direction.AxisDirection previous = hotEnd;
         hotEnd = findHotEnd(level, shell);
-        // As the turbines: a rebuilt one keeps its front; a new one faces the player who finished it if they stood beside
-        // a long side, else the side clockwise of the hot end.
+        // As the turbines: a rebuilt one keeps its front (the Wrench's choice, or the one it had); a new one faces the player
+        // who finished it if they stood beside a long side, else the side clockwise of the hot end.
         Direction preferred = Direction.fromAxisAndDirection(shell.axis(), hotEnd).getClockWise();
-        Direction front = wasFormedBefore() && getFacing().getAxis() != shell.axis() && getFacing().getAxis().isHorizontal() ? getFacing()
+        boolean keepFront = (before || frontSet) && getFacing().getAxis() != shell.axis() && getFacing().getAxis().isHorizontal();
+        Direction front = keepFront ? getFacing()
                 : facing != null && facing.getAxis() != shell.axis() && facing.getAxis().isHorizontal() ? facing : preferred;
         setStructureFacing(front);
+        if (before && previous != hotEnd) {
+            swapEndPorts(level, shell);
+        }
+        tidyPorts(level);
         count(level);
         super.onFormed(null);
+        recheckTurbines(level, shell);
     }
 
-    // The end a Gas Turbine Array stands against, else the end with an Exhaust port, else the negative end.
+    // The end the player set with the Wrench; else the end a Gas Turbine Array stands against; else the end with an Exhaust
+    // port; else the end it had, if it has formed before; else the negative end.
     private Direction.AxisDirection findHotEnd(Level level, ShellStructure.Shell shell) {
+        if (hotSet && wasFormedBefore()) {
+            return hotEnd;
+        }
         for (Direction.AxisDirection end : Direction.AxisDirection.values()) {
             Direction out = Direction.fromAxisAndDirection(shell.axis(), end);
             if (level.getBlockState(shell.endCenter(end).relative(out)).getBlock() instanceof GasTurbineArrayCasingBlock) {
@@ -271,6 +290,90 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
             }
         }
         return wasFormedBefore() ? hotEnd : Direction.AxisDirection.NEGATIVE;
+    }
+
+    // The ports on the two end faces (the hot end's Exhaust and Input inlets, the cold end's Gas Output) change ends,
+    // mirrored along the length. Ports on the sides stay where they are.
+    private void swapEndPorts(Level level, ShellStructure.Shell shell) {
+        Direction.Axis axis = shell.axis();
+        MultiblockPorts.move(level, this, (pos, face) -> face.getAxis() == axis, pos -> MultiblockPorts.mirror(this, pos, axis),
+                face -> face.getAxis() == axis ? face.getOpposite() : face);
+    }
+
+    private void tidyPorts(Level level) {
+        portsTidied = true;
+        MultiblockPorts.tidy(level, this);
+    }
+
+    // Asks the Gas Turbine Array at either end, if any, to choose its intake end again.
+    private void recheckTurbines(Level level, ShellStructure.Shell shell) {
+        for (Direction.AxisDirection end : Direction.AxisDirection.values()) {
+            BlockPos next = shell.endCenter(end).relative(Direction.fromAxisAndDirection(shell.axis(), end));
+            if (level.getBlockEntity(next) instanceof GasTurbineArrayBlockEntity part && part.getMaster() instanceof GasTurbineArrayBlockEntity turbine) {
+                turbine.recheckIntake();
+            }
+        }
+    }
+
+    // A Gas Turbine Array at one end formed or turned round: chooses the hot end again (the Wrench's choice still wins).
+    // Doesn't ask the turbine back.
+    public void recheckHotEnd() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || level.isClientSide() || !isMaster()) {
+            return;
+        }
+        Direction.AxisDirection next = findHotEnd(level, shell);
+        if (next != hotEnd) {
+            hotEnd = next;
+            swapEndPorts(level, shell);
+            tidyPorts(level);
+            setChanged();
+            sync();
+        }
+    }
+
+    // --- The Wrench in Rotate mode (FlippableMultiblock) ---
+
+    // Swaps the hot and cold ends, as the player's choice.
+    @Override
+    public @Nullable Component flipEnds() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || !isMaster()) {
+            return null;
+        }
+        hotEnd = hotEnd.opposite();
+        hotSet = true;
+        swapEndPorts(level, shell);
+        tidyPorts(level);
+        setChanged();
+        sync();
+        recheckTurbines(level, shell);
+        return Component.translatable("message.arcforge.wrench.hot_end_facing",
+                GasTurbineArrayBlockEntity.directionName(Direction.fromAxisAndDirection(shell.axis(), hotEnd)));
+    }
+
+    // Moves the front (the caged ladder, the walkways and the feedwater inlet) to the opposite long side; every port is
+    // mirrored across the width with it.
+    @Override
+    public @Nullable Component flipFront() {
+        ShellStructure.Shell shell = getShell();
+        HrsgLayout layout = layout();
+        if (shell == null || layout == null || level == null || !isMaster()) {
+            return null;
+        }
+        Direction front = layout.frontFace(shell).getOpposite();
+        setStructureFacing(front);
+        frontSet = true;
+        Direction.Axis across = shell.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        MultiblockPorts.move(level, this, (pos, face) -> true, pos -> MultiblockPorts.mirror(this, pos, across),
+                face -> face.getAxis() == across ? face.getOpposite() : face);
+        setChanged();
+        sync();
+        return Component.translatable("message.arcforge.wrench.ladder_side", GasTurbineArrayBlockEntity.directionName(front));
+    }
+
+    public boolean isHotSet() {
+        return hotSet;
     }
 
     // A new one's ports, on the model's fitted spots.
@@ -332,6 +435,9 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
         ShellStructure.Shell shell = getShell();
         if (shell == null) {
             return;
+        }
+        if (!portsTidied) {
+            tidyPorts(level);
         }
         if (level.getGameTime() - lastCount >= COUNT_INTERVAL) {
             count(level);
@@ -664,6 +770,8 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
         lowSteam.deserialize(input.childOrEmpty("low_pressure_steam"));
         flue.load(input);
         hotEnd = input.getBooleanOr("hot_positive", false) ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE;
+        hotSet = input.getBooleanOr("hot_set", false);
+        frontSet = input.getBooleanOr("front_set", false);
         highOwed = input.getDoubleOr("high_owed", 0.0);
         lowOwed = input.getDoubleOr("low_owed", 0.0);
         fuelOwed = input.getDoubleOr("fuel_owed", 0.0);
@@ -683,6 +791,8 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
         lowSteam.serialize(output.child("low_pressure_steam"));
         flue.save(output);
         output.putBoolean("hot_positive", hotEnd == Direction.AxisDirection.POSITIVE);
+        output.putBoolean("hot_set", hotSet);
+        output.putBoolean("front_set", frontSet);
         output.putDouble("high_owed", highOwed);
         output.putDouble("low_owed", lowOwed);
         output.putDouble("fuel_owed", fuelOwed);

@@ -290,8 +290,11 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ARCFORGE_FURNACE_PORT = ITEMS.registerSimpleBlockItem(ModBlocks.ARCFORGE_FURNACE_PORT);
     public static final DeferredItem<BlockItem> ARCFORGE_FURNACE_BRICKS = ITEMS.registerSimpleBlockItem(ModBlocks.ARCFORGE_FURNACE_BRICKS);
     public static final DeferredItem<BlockItem> ARCFORGE_FURNACE_BRICK_WALL = ITEMS.registerSimpleBlockItem(ModBlocks.ARCFORGE_FURNACE_BRICK_WALL);
+    public static final DeferredItem<BlockItem> ARCFORGE_FURNACE_ARRAY_CASING = ITEMS.registerSimpleBlockItem(ModBlocks.ARCFORGE_FURNACE_ARRAY_CASING);
 
     public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
+    // What the Arcforge Furnace Array gives back for the part of a worn steel tool short of a whole ingot (nine an ingot).
+    public static final DeferredItem<Item> STEEL_NUGGET = ITEMS.registerSimpleItem("steel_nugget");
     public static final DeferredItem<BlockItem> STEEL_BLOCK = ITEMS.registerSimpleBlockItem(ModBlocks.STEEL_BLOCK);
     public static final DeferredItem<Item> COAL_COKE = ITEMS.registerSimpleItem("coal_coke", p -> p.cookingFuel(COAL_COKE_BURN_TIME));
     // The Coker's Petroleum Coke: tagged c:coal_coke, so it is Coal Coke everywhere (Arcforge Furnace fuel and reagent,

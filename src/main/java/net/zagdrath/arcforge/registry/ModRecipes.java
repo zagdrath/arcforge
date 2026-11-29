@@ -58,6 +58,9 @@ public final class ModRecipes {
             () -> RecipeType.simple(id("carbonizing")));
     public static final Supplier<RecipeType<ArcforgeSmeltingRecipe>> ARCFORGE_SMELTING = RECIPE_TYPES.register("arcforge_smelting",
             () -> RecipeType.simple(id("arcforge_smelting")));
+    // Worn metal gear melted back down in the Arcforge Furnace Array (see RecyclingRecipe).
+    public static final Supplier<RecipeType<net.zagdrath.arcforge.recipe.RecyclingRecipe>> RECYCLING = RECIPE_TYPES.register("recycling",
+            () -> RecipeType.simple(id("recycling")));
     public static final Supplier<RecipeType<ChemicalReactingRecipe>> CHEMICAL_REACTING = RECIPE_TYPES.register("chemical_reacting",
             () -> RecipeType.simple(id("chemical_reacting")));
     public static final Supplier<RecipeType<CrushingRecipe>> CRUSHING = RECIPE_TYPES.register("crushing",
@@ -167,6 +170,8 @@ public final class ModRecipes {
             () -> new RecipeSerializer<>(CarbonizingRecipe.MAP_CODEC, CarbonizingRecipe.STREAM_CODEC));
     public static final Supplier<RecipeSerializer<ArcforgeSmeltingRecipe>> ARCFORGE_SMELTING_SERIALIZER = RECIPE_SERIALIZERS.register("arcforge_smelting",
             () -> new RecipeSerializer<>(ArcforgeSmeltingRecipe.MAP_CODEC, ArcforgeSmeltingRecipe.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<net.zagdrath.arcforge.recipe.RecyclingRecipe>> RECYCLING_SERIALIZER = RECIPE_SERIALIZERS.register("recycling",
+            () -> new RecipeSerializer<>(net.zagdrath.arcforge.recipe.RecyclingRecipe.MAP_CODEC, net.zagdrath.arcforge.recipe.RecyclingRecipe.STREAM_CODEC));
     public static final Supplier<RecipeSerializer<ChemicalReactingRecipe>> CHEMICAL_REACTING_SERIALIZER = RECIPE_SERIALIZERS.register("chemical_reacting",
             () -> new RecipeSerializer<>(ChemicalReactingRecipe.MAP_CODEC, ChemicalReactingRecipe.STREAM_CODEC));
     public static final Supplier<RecipeSerializer<CrushingRecipe>> CRUSHING_SERIALIZER = RECIPE_SERIALIZERS.register("crushing",
@@ -315,7 +320,7 @@ public final class ModRecipes {
     }
 
     private static void syncToClients(OnDatapackSyncEvent event) {
-        event.sendRecipes(CARBONIZING.get(), ARCFORGE_SMELTING.get(), CHEMICAL_REACTING.get(), CRUSHING.get(), DISTILLING.get(), ELECTROLYZING.get(), FERMENTING.get(), CULTURING.get(), FIBERIZING.get(), INFUSING.get(), MELTING.get(), PRESSING.get(),
+        event.sendRecipes(CARBONIZING.get(), ARCFORGE_SMELTING.get(), RECYCLING.get(), CHEMICAL_REACTING.get(), CRUSHING.get(), DISTILLING.get(), ELECTROLYZING.get(), FERMENTING.get(), CULTURING.get(), FIBERIZING.get(), INFUSING.get(), MELTING.get(), PRESSING.get(),
                 MILLING.get(), OIL_PRESSING.get(), SEED_EXTRACTING.get(), DRYING.get(), AIR_SEPARATING.get(), SYNTHESIZING.get(), DIGESTING.get(), CLOCHE.get(), EVAPORATING.get(), VULCANIZING.get(),
                 HYDROTHERMAL_CARBONIZING.get(), CARBON_RECLAIMING.get(), GASIFYING.get(), FISCHER_TROPSCH.get(),
                 SIFTING.get(), DIAMOND_PRESSING.get(), IRRADIATING.get(), CRACKING.get(), REFORMING.get(), COKING.get(), LUBRICANT_BLENDING.get(),

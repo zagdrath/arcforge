@@ -1,0 +1,21 @@
+{
+  "title": "Arcforge Furnace Array",
+  "icon": "arcforge:arcforge_furnace_array_casing",
+  "items": [
+    "arcforge:arcforge_furnace_array_casing"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "text": "An electric arc furnace: every Arcforge Furnace recipe, three at a time, on FE alone, and it recycles worn metal gear.\nBuild a solid 3x3x3 cube of Arcforge Furnace Array Casings; you face its front when you finish it.\n# How it differs\nIt burns no coke. The arc heats the bath toward 1,600\u00b0C at 4\u00b0C a tick, drawing 512 FE/t while it heats; once hot it holds there, and it cools when it has no FE or no work. Coal coke goes in the one shared coke slot and is used only as each recipe's reagent (a coal coke block counts as nine).\nEach of its three lanes has a metal slot, two additive slots (either way round, as the furnace's), a result slot and a slag slot. A lane smelts only once the bath is as hot as its recipe needs, twice as fast as the furnace, drawing 256 FE/t. Speed and Energy upgrades fit.\nOxygen or Oxy-Acetylene piped into an Oxygen port boosts each smelt that starts with 50 mB in the tank, as in the furnace. Each recipe's experience is banked as Liquid Experience, given out of Experience ports."
+    },
+    {
+      "type": "text",
+      "text": "# Recycling\nPut a worn steel, iron, gold or Arcforged tool, weapon or piece of armour (Foundry armour, chainmail and horse armour too) in a lane's metal slot, with its additive slots empty. It melts back into the metal it was made of, scaled by the durability it has left: an undamaged Steel Pickaxe gives 3 steel, a half-worn one 1 steel and 4 Steel Nuggets. The rest of a whole ingot comes back as nuggets where the metal has them. Gear with nothing left gives 1 Slag. Enchantments are lost. JEI's Recycling page lists what each gives.\n# Ports\nA new array has its ports on the furnace's fitted spots: Input at the charging chute (the front's top middle), By-product at the slag door (the front's middle), Output at the tapping spout over the ladle (on the right as you face it), and Energy at the transformer's red terminal box (the back right, bottom). An Oxygen port fits the oxygen lance's valve on the left. Move or add ports with the Wrench."
+    },
+    {
+      "type": "multiblock",
+      "structure": "arcforge_furnace_array"
+    }
+  ]
+}

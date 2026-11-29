@@ -335,6 +335,9 @@ public final class ModMenuTypes {
     public static final Supplier<MenuType<ArcforgeFurnaceMenu>> ARCFORGE_FURNACE = MENU_TYPES.register("arcforge_furnace",
             () -> IMenuTypeExtension.create(ArcforgeFurnaceMenu::new));
 
+    public static final Supplier<MenuType<net.zagdrath.arcforge.menu.multiblock.ArcforgeFurnaceArrayMenu>> ARCFORGE_FURNACE_ARRAY = MENU_TYPES.register(
+            "arcforge_furnace_array", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.multiblock.ArcforgeFurnaceArrayMenu::new));
+
     public static final Supplier<MenuType<DistillationArrayMenu>> DISTILLATION_ARRAY = MENU_TYPES.register("distillation_array",
             () -> IMenuTypeExtension.create(DistillationArrayMenu::new));
 

@@ -482,6 +482,14 @@ public final class ArcforgeGameTests {
         TESTS.put("gas_turbine_spool", GasTurbineGameTests::spool);
         TESTS.put("gas_turbine_model_layout", GasTurbineGameTests::modelLayout);
         TESTS.put("gas_turbine_walkway_collision", GasTurbineGameTests::walkwayCollision);
+        TESTS.put("gas_turbine_reform_keeps_intake", TurbineDirectionGameTests::reformKeepsIntake);
+        TESTS.put("gas_turbine_wrench_flip", TurbineDirectionGameTests::wrenchFlip);
+        TESTS.put("gas_turbine_wrench_front", TurbineDirectionGameTests::wrenchFront);
+        TESTS.put("gas_turbine_stuck_port_cleared", TurbineDirectionGameTests::stuckPortCleared);
+        LARGE_TESTS.put("gas_turbine_intake_from_hrsg", TurbineDirectionGameTests::intakeFromHrsg);
+        LARGE_TESTS.put("hrsg_wrench_flip", TurbineDirectionGameTests::hrsgWrenchFlip);
+        TESTS.put("arcforge_furnace_array_forms", ArcforgeFurnaceArrayGameTests::forms);
+        TESTS.put("arcforge_furnace_array_model_in_box", ArcforgeFurnaceArrayGameTests::modelInBox);
         TESTS.put("quarry_needs_room", ArcQuarryGameTests::needsRoom);
         TESTS.put("quarry_shape_follows_model", ArcQuarryGameTests::shapeFollowsModel);
         TESTS.put("quarry_tag_allowlist", ArcQuarryGameTests::tagAllowlist);
@@ -586,6 +594,11 @@ public final class ArcforgeGameTests {
         LONG_TESTS.put("firebox_heats_plant_from_cold", HeatGameTests::fireboxHeatsPlantFromCold);
         LONG_TESTS.put("induction_furnace_smelts", InductionGameTests::furnaceSmelts);
         LONG_TESTS.put("induction_array_smelts", InductionGameTests::arraySmelts);
+        LONG_TESTS.put("arcforge_furnace_array_steel_on_fe", ArcforgeFurnaceArrayGameTests::steelOnFeAlone);
+        LONG_TESTS.put("arcforge_furnace_array_three_lanes", ArcforgeFurnaceArrayGameTests::threeLanes);
+        LONG_TESTS.put("arcforge_furnace_array_additive_mix_up", ArcforgeFurnaceArrayGameTests::additiveMixUp);
+        LONG_TESTS.put("arcforge_furnace_array_recycles_pickaxes", ArcforgeFurnaceArrayGameTests::recyclesPickaxes);
+        LONG_TESTS.put("arcforge_furnace_array_oxygen_boost", ArcforgeFurnaceArrayGameTests::oxygenBoost);
         LONG_TESTS.put("fiberizer_needs_heat", FiberGameTests::fiberizerNeedsHeat);
         LONG_TESTS.put("infuser_treats_planks", InfusionGameTests::infuserTreatsPlanks);
         LONG_TESTS.put("press_presses", PressingGameTests::pressPresses);

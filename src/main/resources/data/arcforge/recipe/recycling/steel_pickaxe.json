@@ -1,0 +1,13 @@
+{
+  "type": "arcforge:recycling",
+  "ingredient": "arcforge:steel_pickaxe",
+  "result": {
+    "id": "arcforge:steel_ingot"
+  },
+  "count": 3,
+  "nugget": {
+    "id": "arcforge:steel_nugget"
+  },
+  "min_temp": 1200,
+  "time": 250
+}

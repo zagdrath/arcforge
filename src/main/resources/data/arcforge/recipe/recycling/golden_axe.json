@@ -1,0 +1,13 @@
+{
+  "type": "arcforge:recycling",
+  "ingredient": "minecraft:golden_axe",
+  "result": {
+    "id": "minecraft:gold_ingot"
+  },
+  "count": 3,
+  "nugget": {
+    "id": "minecraft:gold_nugget"
+  },
+  "min_temp": 1200,
+  "time": 250
+}

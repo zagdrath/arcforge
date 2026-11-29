@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiPredicate;
+import java.util.function.UnaryOperator;
 
 import org.jspecify.annotations.Nullable;
 
@@ -111,6 +113,89 @@ public final class MultiblockPorts {
         MultiblockAutomation.refresh(level, controller.getMinCorner(), controller.getMaxCorner());
         MultiblockAutomation.forget(controller);
         controller.onPortsChanged();
+    }
+
+    // --- Ports that follow a structure turned round (see FlippableMultiblock) ---
+
+    // Moves every port stored on an outer face of the structure's blocks that which picks to the place movePos and
+    // moveFace give it, all at once (so the two ends can swap). A port whose new place can't hold one (no block there
+    // that holds ports, a face inside the structure, a Link Conduit's face) is dropped. Link Conduit faces never move.
+    public static void move(Level level, MultiblockController controller, BiPredicate<BlockPos, Direction> which,
+            UnaryOperator<BlockPos> movePos, UnaryOperator<Direction> moveFace) {
+        record Moved(BlockPos pos, Direction face, SideMode mode) {}
+        List<Moved> moved = new ArrayList<>();
+        boolean any = false;
+        for (BlockPos pos : BlockPos.betweenClosed(controller.getMinCorner(), controller.getMaxCorner())) {
+            PortFaces faces = faces(level, pos);
+            if (faces.isEmpty()) {
+                continue;
+            }
+            PortFaces kept = faces;
+            boolean changed = false;
+            for (Direction face : Direction.values()) {
+                SideMode mode = faces.get(face);
+                if (mode == SideMode.NONE || controller.isInside(pos.relative(face)) || isLinkFace(controller, pos, face)
+                        || !which.test(pos, face)) {
+                    continue;
+                }
+                moved.add(new Moved(movePos.apply(pos.immutable()), moveFace.apply(face), mode));
+                kept = kept.with(face, SideMode.NONE);
+                changed = true;
+            }
+            if (changed) {
+                PortStore.set(level, pos, kept);
+                any = true;
+            }
+        }
+        for (Moved port : moved) {
+            if (canHold(level, controller, port.pos()) && !controller.isInside(port.pos().relative(port.face()))
+                    && !isLinkFace(controller, port.pos(), port.face())) {
+                PortStore.set(level, port.pos(), faces(level, port.pos()).with(port.face(), port.mode()));
+            }
+        }
+        if (any) {
+            changed(level, controller);
+        }
+    }
+
+    // pos reflected across the structure's box along axis (its first block swaps with its last).
+    public static BlockPos mirror(MultiblockController controller, BlockPos pos, Direction.Axis axis) {
+        int reflected = controller.getMinCorner().get(axis) + controller.getMaxCorner().get(axis) - pos.get(axis);
+        return switch (axis) {
+            case X -> new BlockPos(reflected, pos.getY(), pos.getZ());
+            case Y -> new BlockPos(pos.getX(), reflected, pos.getZ());
+            case Z -> new BlockPos(pos.getX(), pos.getY(), reflected);
+        };
+    }
+
+    // Clears every port stored on the structure's blocks where it can't count: on a block that can't hold one (a Gas
+    // Turbine Array's intake after the array was turned round, say) or on a face inside the structure. Such a port does
+    // nothing, but it still drew its plate, and the Wrench couldn't reach it. Returns whether any went.
+    public static boolean tidy(Level level, MultiblockController controller) {
+        boolean any = false;
+        for (BlockPos pos : BlockPos.betweenClosed(controller.getMinCorner(), controller.getMaxCorner())) {
+            PortFaces faces = faces(level, pos);
+            if (faces.isEmpty()) {
+                continue;
+            }
+            boolean holds = canHold(level, controller, pos);
+            PortFaces kept = faces;
+            boolean changed = false;
+            for (Direction face : Direction.values()) {
+                if (faces.get(face) != SideMode.NONE && (!holds || controller.isInside(pos.relative(face))) && !isLinkFace(controller, pos, face)) {
+                    kept = kept.with(face, SideMode.NONE);
+                    changed = true;
+                }
+            }
+            if (changed) {
+                PortStore.set(level, pos, kept);
+                any = true;
+            }
+        }
+        if (any) {
+            changed(level, controller);
+        }
+        return any;
     }
 
     // --- The ports of a structure ---

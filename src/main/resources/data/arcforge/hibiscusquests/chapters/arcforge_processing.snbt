@@ -643,6 +643,45 @@
             ]
         },
         {
+            id: "arcforge_furnace_array",
+            title: "Arc Furnace",
+            icon: "arcforge:arcforge_furnace_array_casing",
+            description: [
+                "Arcforge Furnace Bricks, Tungsten Heating Coils, Tempered Alloy and steel plates make four Arcforge Furnace Array Casings; 27 in a solid cube form an electric arc furnace. It runs every Arcforge Furnace recipe in three lanes at once on FE alone: the arc heats the bath to 1,600°C, and coke is only each recipe's reagent. Put worn steel, iron, gold or Arcforged gear in a lane's metal slot and it melts back into ingots and nuggets for the durability it has left (enchantments are lost).",
+                "",
+                "**Covers:** {item:arcforge:arcforge_furnace_array_casing}, {item:arcforge:steel_nugget}"
+            ],
+            x: 3d,
+            y: 6.25d,
+            shape: "hexagon",
+            size: 1.5d,
+            dependencies: ["heating_coil", "arcforge_getting_started/arcforge_furnace"],
+            tasks: [
+                {
+                    type: "criterion",
+                    criterion: {
+                        trigger: "arcforge:multiblock_formed",
+                        conditions: {
+                            multiblock: "arcforge:arcforge_furnace_array"
+                        }
+                    },
+                    title: "Form an Arcforge Furnace Array",
+                    icon: "arcforge:arcforge_furnace_array_casing"
+                }
+            ],
+            rewards: [
+                {
+                    type: "item",
+                    item: "arcforge:coal_coke_block",
+                    count: 4
+                },
+                {
+                    type: "xp_levels",
+                    levels: 8
+                }
+            ]
+        },
+        {
             id: "composite",
             title: "Arcite-Tungsten Composite",
             icon: "arcforge:arcite_tungsten_composite",

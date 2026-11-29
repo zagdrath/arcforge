@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PcP",
+    "TXT",
+    "PcP"
+  ],
+  "key": {
+    "c": "arcforge:tungsten_heating_coil",
+    "T": "arcforge:tempered_alloy",
+    "X": "arcforge:arcforge_furnace_bricks",
+    "P": "#c:plates/steel"
+  },
+  "result": {
+    "id": "arcforge:arcforge_furnace_array_casing",
+    "count": 4
+  }
+}

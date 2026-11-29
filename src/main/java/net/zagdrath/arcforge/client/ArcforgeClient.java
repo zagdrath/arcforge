@@ -248,6 +248,7 @@ public class ArcforgeClient {
         event.register(ModMenuTypes.ARC_CRUSHING_ARRAY.get(), ArcCrushingArrayScreen::new);
         event.register(ModMenuTypes.INDUCTION_FURNACE.get(), InductionFurnaceScreen::new);
         event.register(ModMenuTypes.INDUCTION_FURNACE_ARRAY.get(), InductionFurnaceArrayScreen::new);
+        event.register(ModMenuTypes.ARCFORGE_FURNACE_ARRAY.get(), net.zagdrath.arcforge.client.screen.multiblock.ArcforgeFurnaceArrayScreen::new);
         event.register(ModMenuTypes.CHEMICAL_REACTOR_ARRAY.get(), ChemicalReactorArrayScreen::new);
         event.register(ModMenuTypes.METAL_PRESS.get(), MetalPressScreen::new);
         event.register(ModMenuTypes.METAL_PRESSING_ARRAY.get(), MetalPressingArrayScreen::new);
@@ -734,6 +735,8 @@ public class ArcforgeClient {
         event.registerBlockEntityRenderer(ModBlockEntityTypes.FLUID_TANK.get(), FluidTankRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.ELECTRIC_ENCHANTER.get(), ElectricEnchanterRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.CHEMICAL_REACTOR_ARRAY.get(), ChemicalReactorArrayRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntityTypes.ARCFORGE_FURNACE_ARRAY.get(),
+                net.zagdrath.arcforge.client.renderer.blockentity.ArcforgeFurnaceArrayRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.RESERVOIR.get(), ReservoirRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.QUANTUM_TUNNEL.get(), QuantumTunnelRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.CHUNK_LOADER.get(), ChunkLoaderRenderer::new);

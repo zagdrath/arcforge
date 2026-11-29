@@ -129,6 +129,16 @@ ch.q("array_of_options", "Array of Options", "metal_pressing_array_casing",
       formed("metal_pressing_array", icon="metal_pressing_array_casing")],
      deps=["arrays"], rewards=[item("speed_upgrade", 8), xp(12)], frame="challenge")
 
+ch.q("arcforge_furnace_array", "Arc Furnace", "arcforge_furnace_array_casing",
+     "Arcforge Furnace Bricks, Tungsten Heating Coils, Tempered Alloy and steel plates make four Arcforge Furnace Array "
+     "Casings; 27 in a solid cube form an electric arc furnace. It runs every Arcforge Furnace recipe in three lanes at "
+     "once on FE alone: the arc heats the bath to 1,600°C, and coke is only each recipe's reagent. Put worn steel, iron, "
+     "gold or Arcforged gear in a lane's metal slot and it melts back into ingots and nuggets for the durability it has "
+     "left (enchantments are lost).",
+     [formed("arcforge_furnace_array", icon="arcforge_furnace_array_casing", label="Form an Arcforge Furnace Array")],
+     deps=["heating_coil", "getting_started/arcforge_furnace"], rewards=[item("coal_coke_block", 4), xp(8)], frame="goal",
+     items=["arcforge_furnace_array_casing", "steel_nugget"])
+
 ch.q("composite", "Arcite-Tungsten Composite", "arcite_tungsten_composite",
      "A Tungsten Plate and two Arcite Crystals, shapeless. It's the hard core of Arcforged Alloy and the Tungsten Drill "
      "Head (four Tungsten Plates round it) that the Arc Quarry drills with.",

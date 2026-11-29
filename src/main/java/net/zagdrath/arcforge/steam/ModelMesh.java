@@ -85,6 +85,18 @@ public abstract class ModelMesh {
         // Safety yellow's flat faces (Y_LIT, Y, Y_DARK) are plated in Steel.YELLOW's grain on both these sheets (rows
         // 376-383), and Y_RAMPS is on both.
         RED_GRAIN(52, 0),
+        // The Arcforge Furnace Array's sheet only (tools/arcforge_furnace_array_sheet_gen.py, rows 384-415): the Arcforge
+        // Furnace Bricks at 1:1 (the hearth and the roof's refractory centre), the arc's glow tones (white-hot, the #FFB02E
+        // core, hot, dim; drawn in the glow list), refractory, graphite and copper flat tones, the dark of the door's slot, and
+        // the graphite (electrodes) and warm copper (busbars, cables, arms) ramps, laid out as RAMPS. GRAPHITE and COPPER mark
+        // round parts that carry those ramps.
+        AF_BRICK(0, 384, 16, 16, Kind.MODULE), ARC_WHITE(16, 384), ARC_CORE(20, 384), ARC_HOT(24, 384), ARC_DIM(28, 384),
+        REFRACTORY(32, 384), GRAPHITE_FACE(36, 384), COPPER_FACE(40, 384), SLOT_DARK(44, 384),
+        GRAPHITE_RAMPS(0, 400, 104, 8, Kind.TILED), COPPER_RAMPS(0, 408, 104, 8, Kind.TILED),
+        GRAPHITE(0, 0, 0, 0, Kind.BANDED), COPPER(0, 0, 0, 0, Kind.BANDED),
+        // The same sheet's grained materials, plated at 1:1 with their own edges (see Steel): copper, graphite, safety
+        // yellow, FE red and soot black (the dark of an opening). Flat tones as fallbacks off a large model.
+        CU_PLAIN(40, 384), GR_PLAIN(36, 384), Y_PLAIN(52, 24), FE_PLAIN(52, 0), SOOT_PLAIN(44, 384),
         SIDING(0, 360), Y_LIT(48, 24), Y(52, 24), Y_DARK(56, 24), TEAL_LIT(60, 24), TEAL(64, 24), TEAL_DARK(68, 24), TEAL_PLAIN(64, 24),
         PLATE(0, 8, 16, 16, true, Cuts.SPLIT, Cuts.CORNERS),
         PLAIN(16, 8, 16, 16, false, Cuts.SPLIT_PLAIN, Cuts.EDGES),
@@ -500,7 +512,8 @@ public abstract class ModelMesh {
                 return;
             }
         }
-        Paint p = paint.kind == Kind.BANDED ? (paint == Paint.ENAMEL ? Paint.EN_FACE : paint == Paint.Y_ROUND ? Paint.Y : Paint.FACE) : paint;
+        Paint p = paint.kind == Kind.BANDED ? (paint == Paint.ENAMEL ? Paint.EN_FACE : paint == Paint.Y_ROUND ? Paint.Y
+                : paint == Paint.GRAPHITE ? Paint.GRAPHITE_FACE : paint == Paint.COPPER ? Paint.COPPER_FACE : Paint.FACE) : paint;
         // A large model stretches nothing: a panel not plated (the FE band) drops to its flat colour.
         while (p.kind == Kind.PANEL && (modules && !glass || w < p.least(true) || h < p.least(false) || p.riveted && Math.min(w, h) < 9.0F)) {
             p = p.fallback();
@@ -569,11 +582,26 @@ public abstract class ModelMesh {
         DEEP(8, 120, 116, 8, 125, 237, 6),
         // The Gas Turbine Array's and the HRSG's sheets: safety yellow's grain (bare). The HRSG's only: the red's grain (bare).
         YELLOW(0, 376, 116, 8, 125, 237, 6),
-        RED_FIELD(0, 368, 116, 8, 125, 237, 6);
+        RED_FIELD(0, 368, 116, 8, 125, 237, 6),
+        // The Arcforge Furnace Array's sheet only (tools/arcforge_furnace_array_sheet_gen.py): the machine steel's grain,
+        // edge columns and edge rows recoloured, one block of 64 rows each from row 416: its field (116 x 61), its edge
+        // columns beside it (x 116-118, the field's rows) and its edge rows under it (the block's last three rows). Not
+        // riveted.
+        COPPER(0, 416, 116, 61, 116, 477, 0, 416, 61),
+        GRAPHITE(0, 480, 116, 61, 116, 541, 0, 480, 61),
+        AF_YELLOW(0, 544, 116, 61, 116, 605, 0, 544, 61),
+        FE_RED(0, 608, 116, 61, 116, 669, 0, 608, 61),
+        SOOT(0, 672, 116, 61, 116, 733, 0, 672, 61);
 
         final int fieldX, fieldY, fieldW, fieldH, edgeColumn, edgeRow, rivetX;
+        // Where its edge columns start and how tall they are (EDGE_COLUMN_Y and 64 for the shared ones).
+        final int edgeColumnY, edgeColumnH;
 
         Steel(int fieldX, int fieldY, int fieldW, int fieldH, int edgeColumn, int edgeRow, int rivetX) {
+            this(fieldX, fieldY, fieldW, fieldH, edgeColumn, edgeRow, rivetX, EDGE_COLUMN_Y, 64);
+        }
+
+        Steel(int fieldX, int fieldY, int fieldW, int fieldH, int edgeColumn, int edgeRow, int rivetX, int edgeColumnY, int edgeColumnH) {
             this.fieldX = fieldX;
             this.fieldY = fieldY;
             this.fieldW = fieldW;
@@ -581,6 +609,8 @@ public abstract class ModelMesh {
             this.edgeColumn = edgeColumn;
             this.edgeRow = edgeRow;
             this.rivetX = rivetX;
+            this.edgeColumnY = edgeColumnY;
+            this.edgeColumnH = edgeColumnH;
         }
     }
 
@@ -616,6 +646,11 @@ public abstract class ModelMesh {
             case Y, Y_LIT, Y_DARK -> new Plating(Steel.YELLOW, false, false, false);
             case RED_GRAIN -> new Plating(Steel.RED_FIELD, false, false, false);
             case TEAL, TEAL_LIT, TEAL_DARK -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.TEAL, false, false) : null;
+            case CU_PLAIN -> new Plating(Steel.COPPER, false, false);
+            case GR_PLAIN -> new Plating(Steel.GRAPHITE, false, false);
+            case Y_PLAIN -> new Plating(Steel.AF_YELLOW, false, false);
+            case FE_PLAIN -> new Plating(Steel.FE_RED, false, false);
+            case SOOT_PLAIN -> new Plating(Steel.SOOT, false, false, false);
             case ENAMEL, EN_FACE -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.ENAMEL, false, false) : null;
             default -> null;
         };
@@ -652,7 +687,7 @@ public abstract class ModelMesh {
                 int fx = steel.fieldX + random.nextInt(Math.max(1, steel.fieldW - cols + 1));
                 int fy = steel.fieldY + random.nextInt(Math.max(1, steel.fieldH - rows + 1));
                 int ex = random.nextInt(Math.max(1, EDGE_LENGTH - cols + 1));
-                int ey = EDGE_COLUMN_Y + random.nextInt(Math.max(1, 64 - rows + 1));
+                int ey = steel.edgeColumnY + random.nextInt(Math.max(1, steel.edgeColumnH - rows + 1));
                 boolean seamRight = i < across - 1, seamBottom = j < down - 1;
                 boolean edgesAcross = plating.edged() && pw >= 4.0F, edgesDown = plating.edged() && ph >= 4.0F;
                 int darkCol = edgesAcross ? cols - 1 - (seamRight ? 1 : 0) : cols, darkRow = edgesDown ? rows - 1 - (seamBottom ? 1 : 0) : rows;
@@ -713,20 +748,46 @@ public abstract class ModelMesh {
     }
 
     // Where texel (c, r) of a riveted plate (its dark column and row given) falls in a rivet head ({x, y} in the 2x2
-    // head), or null: a row of heads 2 px in from each edge, one every 4 px.
+    // head), or null: a row of square heads 2 px in from each edge, a head in each corner and the rest spaced evenly
+    // between them, about 4 px apart, so the rows along the sides meet the rows along the top and bottom at the same heads.
     private static int @Nullable [] rivetAt(int c, int r, int darkCol, int darkRow) {
-        int[] rowsAt = { 2, darkRow - 3 }, colsAt = { 2, darkCol - 3 };
-        for (int y0 : rowsAt) {
-            if (r >= y0 && r < y0 + 2 && c >= 2 && c + 1 < darkCol - 1 && (c - 2) % 4 < 2 && (c - 2) / 4 * 4 + 3 < darkCol - 1) {
-                return new int[] { (c - 2) % 4, r - y0 };
+        int[] across = rivetLine(darkCol - 3), down = rivetLine(darkRow - 3);
+        for (int y0 : new int[] { 2, darkRow - 3 }) {
+            if (r >= y0 && r < y0 + 2) {
+                for (int x0 : across) {
+                    if (c >= x0 && c < x0 + 2) {
+                        return new int[] { c - x0, r - y0 };
+                    }
+                }
             }
         }
-        for (int x0 : colsAt) {
-            if (c >= x0 && c < x0 + 2 && r >= 2 && r + 1 < darkRow - 1 && (r - 2) % 4 < 2 && (r - 2) / 4 * 4 + 3 < darkRow - 1) {
-                return new int[] { c - x0, (r - 2) % 4 };
+        for (int x0 : new int[] { 2, darkCol - 3 }) {
+            if (c >= x0 && c < x0 + 2) {
+                for (int y0 : down) {
+                    if (r >= y0 && r < y0 + 2) {
+                        return new int[] { c - x0, r - y0 };
+                    }
+                }
             }
         }
         return null;
+    }
+
+    // Where the heads of a rivet row start, from 2 to last (the far corner's head): both ends, and evenly between them
+    // about every 4 px; one head when there's no room for two apart.
+    private static int[] rivetLine(int last) {
+        if (last < 2) {
+            return new int[0];
+        }
+        if (last - 2 < 3) {
+            return new int[] { 2 };
+        }
+        int gaps = Math.max(1, Math.round((last - 2) / 4.0F));
+        int[] at = new int[gaps + 1];
+        for (int k = 0; k <= gaps; k++) {
+            at[k] = 2 + Math.round(k * (last - 2) / (float) gaps);
+        }
+        return at;
     }
 
     // A plate's texel sources (u, v per texel, rows down from its top) merged into as few 1:1 rectangles as read on
@@ -1035,7 +1096,8 @@ public abstract class ModelMesh {
         // The turbine enamel has its own ramps (the Nuclear Steam Turbine's sheet), in the same places on their row, and
         // the Hardened heat-blue its own (the Gas Turbine Array's sheet).
         Paint ramps = side == Paint.ENAMEL ? Paint.EN_RAMPS : side == Paint.HARDENED ? Paint.HARD_RAMPS
-                : side == Paint.Y_ROUND ? Paint.Y_RAMPS : Paint.RAMPS;
+                : side == Paint.Y_ROUND ? Paint.Y_RAMPS : side == Paint.GRAPHITE ? Paint.GRAPHITE_RAMPS
+                : side == Paint.COPPER ? Paint.COPPER_RAMPS : Paint.RAMPS;
         boolean flipped = dot(cross(sub(p2, p0), sub(p3, p1)), out) < 0;
         if (fw >= 3.0F && length < fw) {
             // A band wider round than it is long (a flange, a ring): its width is its length, so the ramp runs across
@@ -1171,6 +1233,9 @@ public abstract class ModelMesh {
         int tone = d > 0.85F ? 5 : d > 0.55F ? 4 : d > 0.2F ? 3 : d > -0.2F ? 2 : 1;
         if (marker == Paint.Y_ROUND) {
             return tone >= 4 ? Paint.Y_LIT : tone >= 2 ? Paint.Y : Paint.Y_DARK;
+        }
+        if (marker == Paint.GRAPHITE || marker == Paint.COPPER) {
+            return marker == Paint.GRAPHITE ? Paint.GRAPHITE_FACE : Paint.COPPER_FACE;
         }
         return marker == Paint.CASING ? STRIPS[tone] : marker == Paint.HARDENED ? HARD[tone] : TONES[tone];
     }

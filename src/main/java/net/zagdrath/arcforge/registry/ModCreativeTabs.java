@@ -105,6 +105,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.ARCFORGE_FURNACE_PORT.get());
                 output.accept(ModItems.ARCFORGE_FURNACE_BRICKS.get());
                 output.accept(ModItems.ARCFORGE_FURNACE_BRICK_WALL.get());
+                output.accept(ModItems.ARCFORGE_FURNACE_ARRAY_CASING.get());
                 output.accept(ModItems.DISTILLATION_ARRAY_CONTROLLER.get());
                 output.accept(ModItems.DISTILLATION_ARRAY_CASING.get());
                 output.accept(ModItems.TRAY_LEVEL_CASING.get());
@@ -139,6 +140,7 @@ public final class ModCreativeTabs {
             .icon(() -> ModItems.STEEL_INGOT.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.STEEL_INGOT.get());
+                output.accept(ModItems.STEEL_NUGGET.get());
                 output.accept(ModItems.STEEL_BLOCK.get());
                 ModItems.ores().forEach(item -> output.accept(item.get()));
                 ModItems.alloys().forEach(item -> output.accept(item.get()));

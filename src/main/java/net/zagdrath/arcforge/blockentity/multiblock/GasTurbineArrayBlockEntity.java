@@ -42,6 +42,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.zagdrath.arcforge.advancement.ArcforgeAdvancements;
 import net.zagdrath.arcforge.block.multiblock.GasTurbineArrayCasingBlock;
+import net.zagdrath.arcforge.block.multiblock.HrsgCasingBlock;
 import net.zagdrath.arcforge.conduit.ConduitType;
 import net.zagdrath.arcforge.conduit.ConnectionMode;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
@@ -54,6 +55,7 @@ import net.zagdrath.arcforge.machine.config.SideConfig;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.menu.data.WideIntContainerData;
 import net.zagdrath.arcforge.menu.multiblock.GasTurbineArrayMenu;
+import net.zagdrath.arcforge.multiblock.FlippableMultiblock;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
 import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.registry.ModBlockEntityTypes;
@@ -80,8 +82,9 @@ import net.zagdrath.arcforge.machine.output.OutputLimited;
 // flameout, and it waits 20 ticks before it can ignite again. Burning a carbon fuel, its Carbon Dioxide (in proportion to
 // the fuel's heat, see FlueGas) travels with the exhaust gas; the share in exhaust that vents goes out of its Gas Output
 // ports (named Flue Gas) instead, if it has any. Hydrogen gives none. Turbines saved with Heat ports get Exhaust ports
-// in their place.
-public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited {
+// in their place. Which end is the intake: see chooseIntake. The Wrench in Rotate mode swaps the ends or moves the front
+// (FlippableMultiblock), and the ports on the faces that move go with them.
+public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited, FlippableMultiblock {
     public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
     // Eight blades look the same every 45°, so a turn of more than 22.5° a tick would look like it went
     // backwards; the stagger hides most of that, and full speed turns 60° a tick.
@@ -126,8 +129,12 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
     private Phase phase = Phase.OFF;
     private int ignitionLeft;
     private int reignitionDelay;
-    // Which end is the intake (chosen when the structure forms), and whether it has air in front of it.
+    // Which end is the intake (chosen when the structure forms, see chooseIntake), whether the player set it with the Wrench,
+    // and whether it has air in front of it.
     private Direction.AxisDirection intakeEnd = Direction.AxisDirection.NEGATIVE;
+    private boolean intakeSet;
+    // Whether ports left where they can't be held have been cleared since it loaded (see tidyPorts).
+    private boolean portsTidied;
     private boolean intakeOpen = true;
     private boolean intakeChecked;
     // The strongest redstone signal into any casing (-1 until read).
@@ -322,21 +329,150 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         targetsDirty = true;
     }
 
-    // The intake is the end with air in front of its middle (the negative end if both or neither do); the
-    // two end-centre casings are marked.
+    // The intake end is chosen when it forms (see chooseIntake); the two end-centre casings are marked, and if the ends
+    // swapped since it last formed, the ports on its end faces swap with them.
     @Override
     public void onFormed(@Nullable Direction facing) {
         ShellStructure.Shell shell = getShell();
         if (shell != null && level != null) {
-            boolean negativeOpen = openAt(level, shell, Direction.AxisDirection.NEGATIVE);
-            boolean positiveOpen = openAt(level, shell, Direction.AxisDirection.POSITIVE);
-            intakeEnd = positiveOpen && !negativeOpen ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE;
-            markEnd(level, shell.endCenter(intakeEnd), GasTurbineArrayCasingBlock.End.INTAKE);
-            markEnd(level, shell.endCenter(intakeEnd.opposite()), GasTurbineArrayCasingBlock.End.EXHAUST);
-            intakeOpen = intakeEnd == Direction.AxisDirection.NEGATIVE ? negativeOpen : positiveOpen;
-            intakeChecked = true;
+            boolean before = wasFormedBefore();
+            Direction.AxisDirection previous = intakeEnd;
+            intakeEnd = chooseIntake(level, shell, before);
+            endsChanged(level, shell, before && previous != intakeEnd);
         }
         super.onFormed(facing);
+        if (shell != null && level != null) {
+            recheckHrsgs(level, shell);
+        }
+    }
+
+    // Which end is the intake, in order: the end the player set with the Wrench; the end away from a Heat Recovery Steam
+    // Generator whose casing the middle of the other end touches (the exhaust meets the HRSG); the end with air in front
+    // of its middle (if only one has); the end it had, if it has formed before (so breaking and replacing a casing never
+    // turns it round); else the negative end.
+    private Direction.AxisDirection chooseIntake(Level level, ShellStructure.Shell shell, boolean before) {
+        if (intakeSet && before) {
+            return intakeEnd;
+        }
+        boolean hrsgNegative = touchesHrsg(level, shell, Direction.AxisDirection.NEGATIVE);
+        boolean hrsgPositive = touchesHrsg(level, shell, Direction.AxisDirection.POSITIVE);
+        if (hrsgNegative != hrsgPositive) {
+            return hrsgNegative ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE;
+        }
+        boolean negativeOpen = openAt(level, shell, Direction.AxisDirection.NEGATIVE);
+        boolean positiveOpen = openAt(level, shell, Direction.AxisDirection.POSITIVE);
+        if (negativeOpen != positiveOpen) {
+            return positiveOpen ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE;
+        }
+        return before ? intakeEnd : Direction.AxisDirection.NEGATIVE;
+    }
+
+    private static boolean touchesHrsg(Level level, ShellStructure.Shell shell, Direction.AxisDirection end) {
+        return level.getBlockState(shell.endCenter(end).relative(Direction.fromAxisAndDirection(shell.axis(), end))).getBlock() instanceof HrsgCasingBlock;
+    }
+
+    // After the intake end is set: marks the end casings, moves the end faces' ports if the ends swapped (swapped), clears
+    // any port left where it can't be held, and sends the change to clients (the model and the hitbox follow intakeEnd).
+    private void endsChanged(Level level, ShellStructure.Shell shell, boolean swapped) {
+        markEnd(level, shell.endCenter(intakeEnd), GasTurbineArrayCasingBlock.End.INTAKE);
+        markEnd(level, shell.endCenter(intakeEnd.opposite()), GasTurbineArrayCasingBlock.End.EXHAUST);
+        if (swapped) {
+            swapEndPorts(level, shell);
+        }
+        tidyPorts(level, shell);
+        intakeOpen = openAt(level, shell, intakeEnd);
+        intakeChecked = true;
+        setChanged();
+        sync();
+    }
+
+    // The ports on the two end faces change ends, mirrored along the length (the exhaust's goes to the new exhaust end;
+    // one that lands on the intake's middle, which holds none, is dropped). Ports on the sides stay where they are.
+    private void swapEndPorts(Level level, ShellStructure.Shell shell) {
+        Direction.Axis axis = shell.axis();
+        MultiblockPorts.move(level, this, (pos, face) -> face.getAxis() == axis, pos -> MultiblockPorts.mirror(this, pos, axis),
+                face -> face.getAxis() == axis ? face.getOpposite() : face);
+    }
+
+    // A port on the intake's middle (left there by turbines formed before ports followed the ends round) goes to the
+    // matching face of the exhaust end's middle if that has none; then every port that can't be held is cleared.
+    private void tidyPorts(Level level, ShellStructure.Shell shell) {
+        portsTidied = true;
+        BlockPos intake = shell.endCenter(intakeEnd), exhaustEnd = shell.endCenter(intakeEnd.opposite());
+        Direction out = Direction.fromAxisAndDirection(shell.axis(), intakeEnd);
+        SideMode stuck = MultiblockPorts.get(level, intake, out);
+        if (stuck != SideMode.NONE && MultiblockPorts.get(level, exhaustEnd, out.getOpposite()) == SideMode.NONE
+                && MultiblockPorts.canHold(level, this, exhaustEnd)) {
+            MultiblockPorts.set(level, this, exhaustEnd, stuck, out.getOpposite());
+        }
+        MultiblockPorts.tidy(level, this);
+    }
+
+    // Asks the Heat Recovery Steam Generator at either end, if any, to choose its hot end again.
+    private void recheckHrsgs(Level level, ShellStructure.Shell shell) {
+        for (Direction.AxisDirection end : Direction.AxisDirection.values()) {
+            BlockPos next = shell.endCenter(end).relative(Direction.fromAxisAndDirection(shell.axis(), end));
+            if (level.getBlockEntity(next) instanceof HeatRecoverySteamGeneratorBlockEntity part
+                    && part.getMaster() instanceof HeatRecoverySteamGeneratorBlockEntity hrsg) {
+                hrsg.recheckHotEnd();
+            }
+        }
+    }
+
+    // A Heat Recovery Steam Generator at one end formed or turned round: chooses the intake end again (the Wrench's
+    // choice still wins). Doesn't ask the HRSG back.
+    public void recheckIntake() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || level.isClientSide() || !isMaster()) {
+            return;
+        }
+        Direction.AxisDirection next = chooseIntake(level, shell, true);
+        if (next != intakeEnd) {
+            intakeEnd = next;
+            endsChanged(level, shell, true);
+        }
+    }
+
+    // --- The Wrench in Rotate mode (FlippableMultiblock) ---
+
+    // Swaps the intake and exhaust ends, as the player's choice.
+    @Override
+    public @Nullable Component flipEnds() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || !isMaster()) {
+            return null;
+        }
+        intakeEnd = intakeEnd.opposite();
+        intakeSet = true;
+        endsChanged(level, shell, true);
+        recheckHrsgs(level, shell);
+        return Component.translatable("message.arcforge.wrench.intake_facing", directionName(intakeFacing()));
+    }
+
+    // Moves the front (the walkway, the fuel module and the terminal box) to the opposite long side; every port is
+    // mirrored across the width with it.
+    @Override
+    public @Nullable Component flipFront() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || !isMaster()) {
+            return null;
+        }
+        Direction front = net.zagdrath.arcforge.steam.GasTurbineLayout.of(shell, intakeEnd, getFacing()).frontFace(shell).getOpposite();
+        setStructureFacing(front);
+        Direction.Axis across = shell.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        MultiblockPorts.move(level, this, (pos, face) -> true, pos -> MultiblockPorts.mirror(this, pos, across),
+                face -> face.getAxis() == across ? face.getOpposite() : face);
+        setChanged();
+        sync();
+        return Component.translatable("message.arcforge.wrench.walkway_side", directionName(front));
+    }
+
+    public static Component directionName(Direction direction) {
+        return Component.translatable("message.arcforge.wrench.direction." + direction.getSerializedName());
+    }
+
+    public boolean isIntakeSet() {
+        return intakeSet;
     }
 
     private static void markEnd(Level level, BlockPos pos, GasTurbineArrayCasingBlock.End end) {
@@ -389,6 +525,9 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         }
         if (!portsMigrated) {
             migratePorts(level);
+        }
+        if (!portsTidied) {
+            tidyPorts(level, shell);
         }
         long time = level.getGameTime();
         if (!intakeChecked || time % ArcforgeConfig.GAS_TURBINE_INTAKE_CHECK_INTERVAL.getAsInt() == 0) {
@@ -866,6 +1005,7 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         ignitionLeft = input.getIntOr("ignition_left", 0);
         reignitionDelay = input.getIntOr("reignition_delay", 0);
         intakeEnd = input.getBooleanOr("intake_positive", false) ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE;
+        intakeSet = input.getBooleanOr("intake_set", false);
         intakeOpen = input.getBooleanOr("intake_open", true);
         fuelBuffered = input.getDoubleOr("fuel_buffered", 0.0);
         lubricantUsed = input.getDoubleOr("lubricant_used", 0.0);
@@ -893,6 +1033,7 @@ public class GasTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imple
         output.putInt("ignition_left", ignitionLeft);
         output.putInt("reignition_delay", reignitionDelay);
         output.putBoolean("intake_positive", intakeEnd == Direction.AxisDirection.POSITIVE);
+        output.putBoolean("intake_set", intakeSet);
         output.putBoolean("intake_open", intakeOpen);
         output.putDouble("fuel_buffered", fuelBuffered);
         output.putDouble("lubricant_used", lubricantUsed);

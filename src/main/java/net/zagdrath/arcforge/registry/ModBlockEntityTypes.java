@@ -475,6 +475,10 @@ public final class ModBlockEntityTypes {
     public static final Supplier<BlockEntityType<ArcforgeFurnaceBlockEntity>> ARCFORGE_FURNACE = BLOCK_ENTITY_TYPES.register("arcforge_furnace",
             () -> new BlockEntityType<>(ArcforgeFurnaceBlockEntity::new, ModBlocks.ARCFORGE_FURNACE_PORT.get()));
 
+    public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity>> ARCFORGE_FURNACE_ARRAY =
+            BLOCK_ENTITY_TYPES.register("arcforge_furnace_array", () -> new BlockEntityType<>(
+                    net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::new, ModBlocks.ARCFORGE_FURNACE_ARRAY_CASING.get()));
+
     public static final Supplier<BlockEntityType<DistillationArrayBlockEntity>> DISTILLATION_ARRAY = BLOCK_ENTITY_TYPES.register("distillation_array",
             () -> new BlockEntityType<>(DistillationArrayBlockEntity::new, ModBlocks.DISTILLATION_ARRAY_CONTROLLER.get()));
 

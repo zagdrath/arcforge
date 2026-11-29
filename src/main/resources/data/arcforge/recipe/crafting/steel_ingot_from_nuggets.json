@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "#c:nuggets/steel"
+  },
+  "result": {
+    "id": "arcforge:steel_ingot",
+    "count": 1
+  }
+}

@@ -163,6 +163,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
                 new MachineCategories.Electrolyzing(gui),
                 new MachineCategories.Evaporating(gui),
                 new MachineCategories.ArcforgeSmelting(gui),
+                new MachineCategories.Recycling(gui),
                 new MachineCategories.Distilling(gui),
                 new MachineCategories.OilDeposits(gui),
                 new MachineCategories.GasWells(gui),
@@ -245,6 +246,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
         registration.addRecipes(MachineCategories.Electrolyzing.TYPE, recipes(ModRecipes.ELECTROLYZING.get()));
         registration.addRecipes(MachineCategories.Evaporating.TYPE, recipes(ModRecipes.EVAPORATING.get()));
         registration.addRecipes(MachineCategories.ArcforgeSmelting.TYPE, recipes(ModRecipes.ARCFORGE_SMELTING.get()));
+        registration.addRecipes(MachineCategories.Recycling.TYPE, recipes(ModRecipes.RECYCLING.get()));
         registration.addRecipes(MachineCategories.Distilling.TYPE, recipes(ModRecipes.DISTILLING.get()).stream()
                 .flatMap(holder -> MachineCategories.DistillingPage.of(holder).stream()).toList());
         registration.addRecipes(MachineCategories.GasWells.TYPE, List.of(new MachineCategories.GasWellPage()));
@@ -430,6 +432,11 @@ public class ArcforgeJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(InfuserScreen.class, 96, 35, ARROW_W, ARROW_H, MachineCategories.Infusing.TYPE);
         registration.addRecipeClickArea(MetalPressScreen.class, 78, 35, ARROW_W, ARROW_H, MachineCategories.Pressing.TYPE);
         registration.addRecipeClickArea(ArcforgeFurnaceScreen.class, 84, 24, ARROW_W, ARROW_H, MachineCategories.ArcforgeSmelting.TYPE);
+        for (int lane = 0; lane < net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.LANES; lane++) {
+            registration.addRecipeClickArea(net.zagdrath.arcforge.client.screen.multiblock.ArcforgeFurnaceArrayScreen.class, 88,
+                    net.zagdrath.arcforge.menu.multiblock.ArcforgeFurnaceArrayMenu.laneY(lane) + 1, ARROW_W, ARROW_H, MachineCategories.ArcforgeSmelting.TYPE,
+                    MachineCategories.Recycling.TYPE);
+        }
         registration.addRecipeClickArea(CarbonizerScreen.class, 52, 24, ARROW_W, ARROW_H, MachineCategories.Carbonizing.TYPE);
         registration.addRecipeClickArea(FuelBurnerScreen.class, 127, 52, 14, 14, MachineCategories.BurnerFuels.TYPE);
         for (int lane = 0; lane < 3; lane++) {
@@ -523,7 +530,8 @@ public class ArcforgeJeiPlugin implements IModPlugin {
         registration.addCraftingStation(MachineCategories.Evaporating.TYPE, ModBlocks.THERMAL_EVAPORATOR_CONTROLLER.get(),
                 ModBlocks.THERMAL_EVAPORATOR_CASING.get());
         registration.addCraftingStation(MachineCategories.ArcforgeSmelting.TYPE, ModBlocks.ARCFORGE_FURNACE_PORT.get(),
-                ModBlocks.ARCFORGE_FURNACE_BRICKS.get());
+                ModBlocks.ARCFORGE_FURNACE_BRICKS.get(), ModBlocks.ARCFORGE_FURNACE_ARRAY_CASING.get());
+        registration.addCraftingStation(MachineCategories.Recycling.TYPE, ModBlocks.ARCFORGE_FURNACE_ARRAY_CASING.get());
         registration.addCraftingStation(MachineCategories.Steam.TYPE, ModBlocks.STEAM_BOILER_ARRAY_CASING.get(), ModBlocks.STEAM_TURBINE_ARRAY_CASING.get());
         registration.addCraftingStation(MachineCategories.Superheating.TYPE, ModBlocks.SUPERHEATER_ARRAY_CASING.get());
         // The turbine makes the Exhaust Steam the condenser takes.

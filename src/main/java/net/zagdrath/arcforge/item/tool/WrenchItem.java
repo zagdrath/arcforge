@@ -48,6 +48,7 @@ import net.zagdrath.arcforge.machine.config.RelativeSide;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.machine.interaction.Dismantleable;
 import net.zagdrath.arcforge.machine.interaction.WrenchableMachine;
+import net.zagdrath.arcforge.multiblock.FlippableMultiblock;
 import net.zagdrath.arcforge.multiblock.MultiblockController;
 import net.zagdrath.arcforge.multiblock.MultiblockPart;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
@@ -61,10 +62,11 @@ import net.zagdrath.arcforge.block.machine.ArcQuarryBlock;
 //   Configure: a conduit side cycles through its settings (sneaking: backward); a multiblock rechecks its
 //              structure (sneaking does nothing, so it can't be broken by accident); a Vault's front locks or
 //              unlocks it.
-//   Rotate:    a machine turns clockwise (sneaking: counter-clockwise).
+//   Rotate:    a machine turns clockwise (sneaking: counter-clockwise); a formed Gas Turbine Array or Heat Recovery
+//              Steam Generator swaps its ends (sneaking: moves its front to the other long side, see FlippableMultiblock).
 //   Port:      a multiblock block on the outside of its structure says what port it is, and sneaking
-//              cycles it through the modes the structure allows (see MultiblockPorts); a machine face
-//              likewise; conduits as in Configure.
+//              cycles it through the modes the structure allows (see MultiblockPorts); sneaking on a port left
+//              where it can't be held clears it; a machine face likewise; conduits as in Configure.
 //   Dismantle: sneaking picks up a machine (keeping its contents), a conduit, or a block of a multiblock. A
 //              conduit side with a Conduit Filter gives up the filter first.
 // Runs from onItemUseFirst so it acts before the block's own interaction (such as opening a GUI); where the
@@ -109,7 +111,8 @@ public class WrenchItem extends Item {
             }
             return InteractionResult.SUCCESS;
         }
-        if (!acts(mode, target, sneaking, level.getBlockEntity(pos))) {
+        FlippableMultiblock flippable = mode == WrenchMode.ROTATE && target != Target.MACHINE ? flippable(level, pos, state) : null;
+        if (!acts(mode, target, sneaking, level.getBlockEntity(pos), flippable)) {
             return InteractionResult.PASS;
         }
         // The server does the work; the client only swings.
@@ -119,7 +122,7 @@ public class WrenchItem extends Item {
         InteractionResult result = switch (mode) {
             case CONFIGURE -> target == Target.CONDUIT ? ((ConduitBlock) state.getBlock()).useWrench(context)
                     : ((MultiblockPart) state.getBlock()).useWrench(context);
-            case ROTATE -> rotate(level, pos, state, sneaking);
+            case ROTATE -> flippable != null ? flip(flippable, player, sneaking) : rotate(level, pos, state, sneaking);
             case PORT -> switch (target) {
                 case CONDUIT -> ((ConduitBlock) state.getBlock()).useWrench(context);
                 case MACHINE -> machineSide(context, pos, state, sneaking);
@@ -150,10 +153,11 @@ public class WrenchItem extends Item {
     }
 
     // Whether this mode does something with the block (otherwise the click passes to it).
-    private static boolean acts(WrenchMode mode, Target target, boolean sneaking, @Nullable BlockEntity blockEntity) {
+    private static boolean acts(WrenchMode mode, Target target, boolean sneaking, @Nullable BlockEntity blockEntity,
+            @Nullable FlippableMultiblock flippable) {
         return switch (mode) {
             case CONFIGURE -> target == Target.CONDUIT || target == Target.MULTIBLOCK && !sneaking;
-            case ROTATE -> target == Target.MACHINE;
+            case ROTATE -> target == Target.MACHINE || flippable != null;
             case PORT -> target == Target.CONDUIT || target == Target.MULTIBLOCK || target == Target.GLASS
                     || target == Target.MACHINE && blockEntity instanceof ConfigurableMachine;
             case DISMANTLE -> sneaking && target != Target.OTHER;
@@ -161,6 +165,22 @@ public class WrenchItem extends Item {
     }
 
     // --- Rotate ---
+
+    // The formed structure the block at pos belongs to, if the Wrench can turn it round (any of its casings or windows).
+    private static @Nullable FlippableMultiblock flippable(Level level, BlockPos pos, BlockState state) {
+        MultiblockController controller = state.getBlock() instanceof MultiblockPart part ? part.findController(level, pos)
+                : state.getBlock() instanceof PressureGlassBlock ? PressureGlassBlock.findMaster(level, pos) : null;
+        return controller instanceof FlippableMultiblock flippable && controller.isFormed() ? flippable : null;
+    }
+
+    // Swaps the structure's ends, or (sneaking) moves its front, and says what it did.
+    private static InteractionResult flip(FlippableMultiblock flippable, @Nullable Player player, boolean front) {
+        Component done = front ? flippable.flipFront() : flippable.flipEnds();
+        if (done != null) {
+            tell(player, done);
+        }
+        return InteractionResult.SUCCESS;
+    }
 
     private static InteractionResult rotate(Level level, BlockPos pos, BlockState state, boolean backward) {
         // Six-way machines (the Block Breaker and Placer) cycle through every direction.
@@ -195,6 +215,17 @@ public class WrenchItem extends Item {
         MultiblockController controller = state.getBlock() instanceof MultiblockPart part ? part.findController(level, pos) : null;
         if (controller == null || !controller.isFormed() || !MultiblockPorts.canHold(level, controller, pos)
                 || controller.isInside(pos.relative(face))) {
+            // A port kept where it can't be held (it does nothing, but still shows): sneaking clears it, and only that.
+            SideMode stuck = controller != null && controller.isFormed() && controller.isInside(pos) ? MultiblockPorts.get(level, pos, face) : SideMode.NONE;
+            if (stuck != SideMode.NONE && !MultiblockPorts.isLinkFace(controller, pos, face)) {
+                if (change) {
+                    MultiblockPorts.set(level, controller, pos, SideMode.NONE, face);
+                    tell(context.getPlayer(), Component.translatable("message.arcforge.wrench.port_cleared"));
+                } else {
+                    tell(context.getPlayer(), Component.translatable("message.arcforge.wrench.stuck_port", portName(controller, stuck)));
+                }
+                return InteractionResult.SUCCESS;
+            }
             tell(context.getPlayer(), Component.translatable("message.arcforge.wrench.not_port"));
             return InteractionResult.SUCCESS;
         }

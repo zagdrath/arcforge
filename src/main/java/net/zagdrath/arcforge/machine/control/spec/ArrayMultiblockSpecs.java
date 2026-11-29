@@ -63,6 +63,36 @@ public final class ArrayMultiblockSpecs {
                 .remaining(lanesRemaining(InductionFurnaceArrayBlockEntity.LANES, be -> lane -> be.getLane(lane).getProgress(), be -> lane -> be.getLane(lane).getTotal()))
                 .build());
 
+        // Arcforge Furnace Array: per lane metal, two additives, result and slag, then the shared coke slot (a reagent, never
+        // fuel); its oxygen tank in, its banked Liquid Experience out. Readings: the bath's temperature (°C), the hottest it
+        // gets, and how many lanes are working.
+        MachineControlSpec.Builder<net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity> furnaceArray =
+                MachineControlSpec.builder(net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.class)
+                        .primary(net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::isFormed)
+                        .energy(EnergyRole.CONSUMER, net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::getEnergy,
+                                net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::getUsage)
+                        .slots(0, net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.MACHINE_SLOTS, SlotRole.OUTPUT);
+        for (int lane = 0; lane < net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.LANES; lane++) {
+            for (int which = net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.METAL;
+                    which <= net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.ADDITIVE_2; which++) {
+                furnaceArray.slot(net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.slot(lane, which), SlotRole.INPUT);
+            }
+        }
+        MachineControls.register(ModBlockEntityTypes.ARCFORGE_FURNACE_ARRAY.get(), furnaceArray
+                .slot(net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.COKE_SLOT, SlotRole.INPUT)
+                .items(net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::getItems, be -> be.getItemHandler(null))
+                .tank(SlotRole.INPUT, net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::getOxygen)
+                .tank(SlotRole.OUTPUT, be -> be.getBank().getTank())
+                .fluidAutomation(be -> be.getFluidHandler(null))
+                .reading("temperature", net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::getHeat)
+                .reading("max_temperature", be -> net.zagdrath.arcforge.config.ArcforgeConfig.FURNACE_ARRAY_MAX_HEAT.getAsInt())
+                .reading("working_lanes", net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::workingLanes)
+                .progress(lanes(net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.LANES, be -> lane -> be.getProgress(lane),
+                        be -> lane -> be.getTotal(lane)))
+                .remaining(lanesRemaining(net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.LANES, be -> lane -> be.getProgress(lane),
+                        be -> lane -> be.getTotal(lane)))
+                .build());
+
         // Item inputs go to the lane holding the fewest, fluid inputs through the router, as from input ports.
         MachineControls.register(ModBlockEntityTypes.CHEMICAL_REACTOR_ARRAY.get(), MachineControlSpec.builder(ChemicalReactorArrayBlockEntity.class)
                 .primary(ChemicalReactorArrayBlockEntity::isFormed)

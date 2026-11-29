@@ -1,0 +1,13 @@
+{
+  "type": "arcforge:recycling",
+  "ingredient": "minecraft:shears",
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "count": 2,
+  "nugget": {
+    "id": "minecraft:iron_nugget"
+  },
+  "min_temp": 1200,
+  "time": 220
+}

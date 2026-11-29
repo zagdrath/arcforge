@@ -301,12 +301,20 @@ returns `REJECTED` for any other value). They are fixed-point, as below:
 | Cryogenic Plant, Tritium Plant | `size` | Blocks inside the box (its rate scales with it) |
 | Cryogenic Distillation Column | `size` | Stages: the blocks of its inside's height |
 | Remote Handling Arm | `parts_replaced` | Parts it has fitted |
+| Arcforge Furnace Array | `temperature` | The bath, °C (20 cold) |
+| Arcforge Furnace Array | `max_temperature` | The hottest it gets, °C (its `maxHeat`) |
+| Arcforge Furnace Array | `working_lanes` | Lanes smelting or recycling now (0 to 3) |
 
 The Fusion Reactor's tanks are, in order, Water or Helium (input), Hot Coolant or Hot Helium (output), Lead-Lithium (input), Hot Lead-Lithium
 (output), Liquid Helium and Liquid Nitrogen (inputs). The Cryogenic Plant has its gas in and its liquid out, the
 Cryogenic Distillation Column its feed in and three products out, and the Tritium Plant its Fusion Exhaust in and
 Deuterium, Tritium, Helium-3 and Helium out, in that order. The Helium Gas Turbine (`arcforge:helium_gas_turbine`) is a
 generator with Hot Helium in and Helium out.
+
+The Arcforge Furnace Array (`arcforge:arcforge_furnace_array`) reports its three lanes' progress as one. Its slots run lane
+by lane (metal, two additives, result, slag: the first three inputs, the last two outputs), then the shared coke slot (an
+input: coke is only ever a reagent there). Its tanks are its Oxygen (input) and its banked Liquid Experience
+(output).
 
 ### `MachineStatistics` (`api.machine.status`)
 

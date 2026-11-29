@@ -164,6 +164,30 @@ tanks, cylinders and the portables are crafted from their tier's alloy, and each
 Crushing coal ore (2 carbon dust + a chance of a third) and carbonizing the dust is the high-yield coke route.
 Carbon Fiber comes from the Distillation Array's pitch, so the top tier needs distillation.
 
+**Arcforge Furnace Array.** A solid 3x3x3 cube of Arcforge Furnace Array Casings (crafted from Arcforge Furnace Bricks,
+steel plates, Tungsten Heating Coils and Tempered Alloy, 4 at a time) forms an electric arc furnace that runs every
+`arcforge:arcforge_smelting` recipe by the same rules, in three lanes at once, on FE alone:
+
+- **Heat:** the arc heats the bath toward 1,600°C at 4°C a tick, drawing 512 FE/t while it heats; it holds there while it
+  has work, and cools 2°C a tick with no FE or no work. A lane smelts only above its recipe's minimum.
+- **Coke** is only a reagent: one shared coke slot gives each recipe its coke (a block counts as nine). It never burns.
+- **Lanes:** each has a metal slot, two additive slots, a result slot and a slag slot, and runs at half the recipe's time
+  for 256 FE/t. Input ports route items as the furnace's do, across the lanes. Speed and Energy upgrades fit.
+- **Oxygen** (or Oxy-Acetylene) boosts each smelt as in the furnace, and the recipes' experience is banked as Liquid
+  Experience, given out of Experience ports.
+- **Recycling** (`arcforge:recycling`, the array only): worn steel, iron, gold and Arcforged tools, weapons and armour,
+  Foundry armour, chainmail and horse armour melt back into their metal, scaled by the durability left (`count` ×
+  remaining ÷ max: whole ingots, the rest as nuggets where `nugget` is set; nothing left gives 1 Slag). Enchantments are
+  lost. Fields: `ingredient`, `result`, `count`, optional `nugget`, `min_temp`, `time`, optional `byproduct`.
+- **Model:** formed, it's drawn as a compact, blocky electric arc furnace on a plinth: a chamfered vessel (refractory
+  brick below, riveted panels above), a stepped roof with three graphite electrodes clamped to a beam, the transformer
+  and its copper busbar, the slag door, charging chute, tapping spout over a ladle, oxygen valve and a square fume duct.
+  While it runs only the slag door's slot glows; the casings give off no light. Its ports start on those spots: Input at the chute, Output
+  at the spout, By-product at the slag door, Energy at the transformer's terminal box.
+
+Steel through it costs 1 coke and 51,200 FE an ingot (plus the warm-up), against the coke furnace's 1 coke reagent and about
+half a coke of fuel; it makes 18 a minute to the furnace's 3.
+
 ### Steel tools and armour
 
 Steel sits between iron and diamond, and mines at iron level (obsidian, ancient debris and Arcite still need
@@ -435,9 +459,12 @@ sections, a 7x7x21 114.3).
   exhaust collector (Exhaust), the fuel module (fuel input) and the generator terminals (energy), on the front's bottom
   row.
 
-- **Intake and exhaust.** The end with air in front of its middle is the intake (the west or north end if
-  both are open); the other is the exhaust. Block the intake and it shuts down. The intake's middle can't
-  hold a port.
+- **Intake and exhaust.** When it forms, the end against a Heat Recovery Steam Generator's casing is the exhaust;
+  else the end with air in front of its middle is the intake; else it keeps the ends it had (the west or north end
+  is the intake of a new one). Block the intake and it shuts down. The intake's middle can't hold a port.
+- **Turning it round.** The Wrench in Rotate mode swaps the ends (sneak: moves the walkway to the other long side).
+  It's kept as your choice when the turbine forms again, and the ports on the end faces (for the front, all of them)
+  move with it.
 - **Fuel.** Any `arcforge:burner_fuels` fuel not marked `"gas_turbine": false`: Naphtha, Light Oil, Kerosene,
   Diesel, Ethanol, Hydrogen, Refinery Gas and Natural Gas (Heavy Oil, Creosote and the sour fuels are refused). 32,000 mB of tank per section, one fuel at a time;
   liquids through fluid conduits, Hydrogen through Pressurized Conduits.
@@ -467,7 +494,9 @@ sections, a 7x7x21 114.3).
 
 **Heat Recovery Steam Generator** (Hardened). A box of HRSG Casings 3-7 wide, 3-7 tall and 7-21 long along either
 horizontal axis, filled with HRSG Tube Banks (Duct Burners and air also allowed inside); no windows. Its hot end is the
-end a Gas Turbine Array stands against when it forms.
+end a Gas Turbine Array stands against when it forms (else the end with an Exhaust port, else the end it had). Built in
+either order, the turbine and the HRSG turn to meet. The Wrench in Rotate mode swaps its ends (sneak: moves its ladder
+to the other long side), and the end faces' ports go with them.
 
 - **Recovery.** Each tube bank takes up to 400 HU/t from the gas, which it cools to the 120°C stack: the heat above
   260°C boils High-Pressure Steam (6 HU a mB; Superheated at 9.33 from gas at 900°C or hotter), the heat below it Steam
@@ -1652,7 +1681,8 @@ by the colour of its grip). Where a mode does nothing with a block, the click go
 - **Configure**: use on a conduit side facing a machine to cycle Auto, Input, Output, Disabled (sneak to
   cycle backwards); on a joint between two conduits it disconnects or reconnects them. Use on a
   multiblock to check its structure (sneaking does nothing).
-- **Rotate**: use on a machine to turn it clockwise, sneak-use to turn it back.
+- **Rotate**: use on a machine to turn it clockwise, sneak-use to turn it back. On a formed Gas Turbine Array or Heat
+  Recovery Steam Generator it swaps the ends (sneak-use: moves the front to the other long side).
 - **Port**: use on a multiblock's block or a machine's face to see its port or side mode, sneak-use to
   cycle it. Conduits work as in Configure.
 - **Dismantle**: sneak-use to pick up a machine (its fluid, energy, settings and upgrades kept; the other items

@@ -2645,6 +2645,60 @@ public class ArcforgeConfig {
     }
 
     static {
+        BUILDER.comment("Arcforge Furnace Array: a solid 3x3x3 electric arc furnace that runs every Arcforge Furnace recipe in three lanes",
+                "at once, and recycles worn metal gear (arcforge:recycling). It runs on FE alone: coal coke is only ever a recipe's",
+                "reagent, never burned for heat.")
+                .push("arcforgeFurnaceArray");
+    }
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_ENERGY_CAPACITY = BUILDER
+            .comment("Internal FE buffer size.")
+            .defineInRange("energyCapacity", 200_000, 1_000, 1_000_000_000);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_MAX_INPUT = BUILDER
+            .comment("Most FE/t it takes in.")
+            .defineInRange("maxEnergyInput", 4_096, 1, 1_000_000_000);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_HEATING_ENERGY = BUILDER
+            .comment("FE/t the arc draws to heat the bath, while it's below maxHeat and has work (before Energy upgrades). Held at",
+                    "maxHeat it draws nothing for heat.")
+            .defineInRange("heatingEnergyPerTick", 512, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_ENERGY_PER_TICK = BUILDER
+            .comment("FE/t per working lane, on top of the heating draw (before upgrades).")
+            .defineInRange("energyPerTick", 256, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_HEAT_GAIN = BUILDER
+            .comment("°C a tick it heats by while the arc is drawing (the coke Arcforge Furnace: 2).")
+            .defineInRange("heatGainPerTick", 4, 1, 1_000);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_HEAT_LOSS = BUILDER
+            .comment("°C a tick it cools by with no FE or no work, down to 20 °C.")
+            .defineInRange("heatLossPerTick", 2, 0, 1_000);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_MAX_HEAT = BUILDER
+            .comment("Hottest it gets, in °C. A smelt progresses only at or above its recipe's min_temp.")
+            .defineInRange("maxHeat", 1_600, 100, 10_000);
+
+    public static final ModConfigSpec.DoubleValue FURNACE_ARRAY_TIME_MULTIPLIER = BUILDER
+            .comment("Multiplier on each recipe's time (0.5: twice as fast as the Arcforge Furnace, in each of three lanes).")
+            .defineInRange("timeMultiplier", 0.5, 0.01, 10.0);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_OXYGEN_CAPACITY = BUILDER
+            .comment("Size of its Oxygen tank, in mB. A smelt that starts with the Arcforge Furnace's oxygenPerSmelt in the tank uses",
+                    "it and runs at that furnace's oxygenSpeedMultiplier (oxyAcetyleneSpeedMultiplier with Oxy-Acetylene).")
+            .defineInRange("oxygenTankCapacity", 16_000, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue FURNACE_ARRAY_EXPERIENCE_TANK = BUILDER
+            .comment("Size in mB of the tank its smelting experience is banked in as Liquid Experience (20 mB a point), drained through",
+                    "Experience faces. A full tank stops banking until it's drained.")
+            .defineInRange("experienceTankCapacity", 32_000, 0, 1_000_000);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
         BUILDER.comment("Distillation Array: a refinery column 2x2 or 3x3 across and 4 to 16 tall that splits creosote and Crude Oil",
                 "into fractions with heat. Recipes are data-driven (arcforge:distilling) and set what each height makes. The feed rate,",
                 "heat buffer and tanks scale with the column: the rate and heat buffer by its cross-section (a 3x3 x2.25) and height",

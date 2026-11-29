@@ -57,6 +57,11 @@ public final class MachineRecipes {
         return arcforgeSmelting(level, metal, additive, ItemStack.EMPTY);
     }
 
+    // The Arcforge Furnace Array's recycling recipe for a worn item in a lane's metal slot.
+    public static Optional<RecipeHolder<RecyclingRecipe>> recycling(ServerLevel level, ItemStack item) {
+        return level.recipeAccess().getRecipeFor(ModRecipes.RECYCLING.get(), new SingleRecipeInput(item), level);
+    }
+
     public static Optional<RecipeHolder<CrushingRecipe>> crushing(ServerLevel level, ItemStack input) {
         return level.recipeAccess().getRecipeFor(ModRecipes.CRUSHING.get(), new SingleRecipeInput(input), level);
     }
@@ -322,6 +327,18 @@ public final class MachineRecipes {
     public static boolean isArcforgeMetal(@Nullable Level level, ItemStack stack) {
         return recipes(level).byType(ModRecipes.ARCFORGE_SMELTING.get()).stream()
                 .anyMatch(holder -> holder.value().metal().is(stack));
+    }
+
+    // Whether some Arcforge Furnace recipe makes something of this metal with this additive.
+    public static boolean arcforgeMakesWith(@Nullable Level level, ItemStack metal, ItemStack additive) {
+        return recipes(level).byType(ModRecipes.ARCFORGE_SMELTING.get()).stream()
+                .anyMatch(holder -> holder.value().metal().is(metal) && holder.value().isAdditive(additive));
+    }
+
+    // Something the Arcforge Furnace Array recycles (see RecyclingRecipe): its metal slots take it too.
+    public static boolean isRecyclable(@Nullable Level level, ItemStack stack) {
+        return recipes(level).byType(ModRecipes.RECYCLING.get()).stream()
+                .anyMatch(holder -> holder.value().ingredient().test(stack));
     }
 
     // An additive (either one) of some Arcforge Furnace recipe: what its additive slots take.
