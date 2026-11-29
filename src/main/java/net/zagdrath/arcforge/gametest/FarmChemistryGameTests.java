@@ -278,10 +278,10 @@ public final class FarmChemistryGameTests {
                 .thenSucceed();
     }
 
-    // Biodiesel burns in the Fuel Burner but not the turbine; Biogas in both. The new gases are gases; the liquids aren't.
+    // Biodiesel and Biogas burn in the Fuel Burner and the Gas Turbine Array. The new gases are gases; the liquids aren't.
     static void fuelsAndGases(GameTestHelper helper) {
         BurnerFuel biodiesel = BurnerFuel.of(ModFluids.BIODIESEL.get());
-        helper.assertTrue(biodiesel != null && biodiesel.huPerMb() == 320 && biodiesel.burnTemperature(1_600) == 1_000 && !biodiesel.gasTurbine(),
+        helper.assertTrue(biodiesel != null && biodiesel.huPerMb() == 320 && biodiesel.burnTemperature(1_600) == 1_000 && biodiesel.gasTurbine(),
                 "Biodiesel's fuel value is " + biodiesel);
         BurnerFuel biogas = BurnerFuel.of(ModFluids.BIOGAS.get());
         helper.assertTrue(biogas != null && biogas.huPerMb() == 45 && biogas.burnTemperature(1_600) == 1_100 && biogas.gasTurbine(),

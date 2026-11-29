@@ -4,7 +4,7 @@
   "water": 25,
   "result": {
     "id": "arcforge:biogas",
-    "amount": 15
+    "amount": 60
   },
   "byproduct": {
     "id": "arcforge:digestate",

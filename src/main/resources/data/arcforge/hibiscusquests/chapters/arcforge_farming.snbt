@@ -489,7 +489,7 @@
             title: "Sorghum",
             icon: "arcforge:sorghum_stalks",
             description: [
-                "Two-tall Sorghum gives Sorghum Stalks: the best ethanol crop (80 mB in the Fermenter), dried in a Grain Dryer to Dried Sorghum that ferments in half the time.",
+                "Two-tall Sorghum gives Sorghum Stalks: the best ethanol crop (160 mB in the Fermenter), dried in a Grain Dryer to Dried Sorghum that ferments in half the time.",
                 "",
                 "**Covers:** {item:arcforge:sorghum_stalks}"
             ],

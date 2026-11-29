@@ -68,10 +68,11 @@ public class FuelRodItem extends Item {
         return rod != null && rod.burnup() > 0.0F;
     }
 
-    // Burnup fills it, green to red.
+    // What's left of the fuel, as a durability bar reads: full and green when fresh, shrinking to red as it burns up
+    // (it used to grow with burnup, so a nearly fresh rod showed the short bar of a nearly used-up item).
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * FuelRod.of(stack).burnup());
+        return Math.round(13.0F * (1.0F - FuelRod.of(stack).burnup()));
     }
 
     @Override

@@ -335,8 +335,10 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         status = controlState.isEnabled() && redstoneMode.canRun(powered) ? pump(level) : stoppedStatus();
         setRunning(status == MachineStatus.PUMPING);
         BucketSlots.fill(items, SLOT_BUCKET_IN, SLOT_BUCKET_OUT, crude);
-        if (level.getGameTime() % ArcforgeConfig.MULTIBLOCK_PUSH_INTERVAL.getAsInt() == 0) {
-            MultiblockAutomation.pushOutputs(level, this, true);
+        // Its whole tank at a push (a bucket a port every few ticks held a sped-up Pumpjack's oil, and a gas cap's flow,
+        // far under what it makes), and every tick while the tank is half full.
+        if (level.getGameTime() % ArcforgeConfig.MULTIBLOCK_PUSH_INTERVAL.getAsInt() == 0 || crude.getAmount() * 2 >= crude.getCapacity()) {
+            MultiblockAutomation.pushOutputs(level, this, true, crude.getCapacity());
         }
         float shown = running ? share : 0.0F;
         if (Math.abs(shown - syncedShare) >= SPEED_STEP || shown == 0.0F && syncedShare != 0.0F) {

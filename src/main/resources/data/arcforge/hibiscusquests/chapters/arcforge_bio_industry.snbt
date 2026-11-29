@@ -12,7 +12,7 @@
             title: "Fermenter",
             icon: "arcforge:fermenter",
             description: [
-                "Tempered Alloy, plastic, glass, a cauldron and steel plates. A crop and 100 mB of water ferment into Ethanol (20 to 80 mB; Sorghum is best) for 10 FE/t, giving off Carbon Dioxide. Slimeball, sugar and kelp make a slime culture. Ethanol burns at 900°C, runs the Gas Turbine, makes Biodiesel and Ethylene.",
+                "Tempered Alloy, plastic, glass, a cauldron and steel plates. A crop and 100 mB of water ferment into Ethanol (40 to 160 mB; Sorghum is best) for 10 FE/t, giving off Carbon Dioxide. Slimeball, sugar and kelp make a slime culture. Ethanol burns at 900°C, runs the Gas Turbine, makes Biodiesel and Ethylene.",
                 "",
                 "**Covers:** {item:arcforge:fermenter}, {item:arcforge:ethanol_bucket}"
             ],
@@ -163,7 +163,7 @@
             title: "Biodiesel",
             icon: "arcforge:biodiesel_bucket",
             description: [
-                "100 Seed Oil and 25 Ethanol give 100 Biodiesel; add 10 mB of Lye and get 150. It burns at 1,000°C and runs the Diesel Generator at 340 FE/mB (not the Gas Turbine).",
+                "100 Seed Oil and 25 Ethanol give 100 Biodiesel; add 10 mB of Lye and get 150. It burns at 1,000°C and runs the Diesel Generator at 340 FE/mB, and the Gas Turbine.",
                 "",
                 "**Covers:** {item:arcforge:biodiesel_bucket}"
             ],

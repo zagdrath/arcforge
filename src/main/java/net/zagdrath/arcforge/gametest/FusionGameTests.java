@@ -273,6 +273,11 @@ public final class FusionGameTests {
                         CrushingGameTests.charge(plant.getEnergy(), 1_000_000);
                     }
                     columnLadder(helper, helper.getBlockEntity(column, FusionPlantBlockEntity.class));
+                    // A new column waits for a feed: its air intake starts off, and its button turns it on.
+                    FusionPlantBlockEntity distiller = helper.getBlockEntity(column, FusionPlantBlockEntity.class);
+                    helper.assertFalse(distiller.isAirIntake(), "A new column's air intake is on");
+                    distiller.toggleAirIntake();
+                    helper.assertTrue(distiller.isAirIntake(), "The air intake didn't turn on");
                     FusionPlantBlockEntity plant = helper.getBlockEntity(cold, FusionPlantBlockEntity.class);
                     helper.assertTrue(fill(plant.getInput(), FluidResource.of(ModFluids.NITROGEN.get()), 4_000) > 0, "The Cryogenic Plant refused Nitrogen");
                     FusionPlantBlockEntity separator = helper.getBlockEntity(tritium, FusionPlantBlockEntity.class);

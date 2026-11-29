@@ -94,7 +94,12 @@ public final class ConfigMigration {
             // what saved caps have given against the gasPerBlock they were saved with).
             new DefaultChange("multiblocks.pumpjack.pumpPerTick", 30, 60),
             new DefaultChange("machines.chemistry.gasWellhead.flowPerTick", 200, 500),
-            new DefaultChange("world.oilDeposits.gasPerBlock", 2_000, 5_000));
+            new DefaultChange("world.oilDeposits.gasPerBlock", 2_000, 5_000),
+            // Gas turbine balance (2.12.0): gas wells four times as fast and gas caps 25 times as big, so a few wells run a
+            // 7x7x21 Gas Turbine Array for an hour or more (after the 2.11.0 changes above, so 200 and 2,000 come up too).
+            new DefaultChange("machines.chemistry.gasWellhead.flowPerTick", 500, 2_000),
+            new DefaultChange("machines.chemistry.gasWellhead.outputRate", 1_000, 4_000),
+            new DefaultChange("world.oilDeposits.gasPerBlock", 5_000, 125_000));
 
     private ConfigMigration() {}
 

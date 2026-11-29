@@ -2139,8 +2139,9 @@ public class ArcforgeConfig {
     }
 
     public static final ModConfigSpec.IntValue GAS_WELLHEAD_RATE = BUILDER
-            .comment("Natural Gas it flows from a full gas cap, in mB/t (500 since the fuel balance pass; it was 200).")
-            .defineInRange("flowPerTick", 500, 1, 1_000_000);
+            .comment("Natural Gas it flows from a full gas cap, in mB/t (2,000 since the gas turbine balance pass, so about three full wells",
+                    "feed a 7x7x21 Gas Turbine Array; it was 500, and 200 before that). A Pumpjack on a gas cap flows the same.")
+            .defineInRange("flowPerTick", 2_000, 1, 1_000_000);
 
     public static final ModConfigSpec.DoubleValue GAS_WELLHEAD_MIN_SHARE = BUILDER
             .comment("The share of that rate it still flows from a cap that's nearly spent (it slows in a straight line from full to",
@@ -2156,8 +2157,8 @@ public class ArcforgeConfig {
             .defineInRange("tankCapacity", 8_000, 100, 1_000_000);
 
     public static final ModConfigSpec.IntValue GAS_WELLHEAD_OUTPUT_RATE = BUILDER
-            .comment("Most mB/t it pushes out of its flow line.")
-            .defineInRange("outputRate", 1_000, 1, 1_000_000);
+            .comment("Most mB/t it pushes out of its flow line (4,000: at least what it flows).")
+            .defineInRange("outputRate", 4_000, 1, 1_000_000);
 
     static {
         BUILDER.pop();
@@ -4331,9 +4332,10 @@ public class ArcforgeConfig {
             .defineInRange("heliumRichChance", 0.25, 0.0, 1.0);
 
     public static final ModConfigSpec.IntValue OIL_GAS_PER_BLOCK = BUILDER
-            .comment("Natural Gas a gas cap holds per block of its dome, in mB (times amountMultiplier). 5,000 since the fuel",
-                    "balance pass (it was 2,000); saved worlds keep each gas cap's share left when this changes (see OilDeposits).")
-            .defineInRange("gasPerBlock", 5_000, 1, 1_000_000);
+            .comment("Natural Gas a gas cap holds per block of its dome, in mB (times amountMultiplier). 125,000 since the gas turbine",
+                    "balance pass (it was 5,000, and 2,000 before that), so a cap runs a big Gas Turbine Array for an hour or more; saved",
+                    "worlds keep each gas cap's share left when this changes (see OilDeposits).")
+            .defineInRange("gasPerBlock", 125_000, 1, 1_000_000);
 
     public static final ModConfigSpec.DoubleValue OIL_SEEP_CHANCE = BUILDER
             .comment("Chance that an Oil Seep or Oil Pocket under a desert or badlands shows itself at the surface with a small",

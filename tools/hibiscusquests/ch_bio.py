@@ -5,8 +5,8 @@ ch = Chapter("bio_industry", "Bio-Industry", "fermenter",
              "and vulcanised rubber, and the automated farms up to the Greenhouse Array.")
 
 ch.q("fermenter", "Fermenter", "fermenter",
-     "Tempered Alloy, plastic, glass, a cauldron and steel plates. A crop and 100 mB of water ferment into Ethanol (20 to "
-     "80 mB; Sorghum is best) for 10 FE/t, giving off Carbon Dioxide. Slimeball, sugar and kelp make a slime culture. "
+     "Tempered Alloy, plastic, glass, a cauldron and steel plates. A crop and 100 mB of water ferment into Ethanol (40 to "
+     "160 mB; Sorghum is best) for 10 FE/t, giving off Carbon Dioxide. Slimeball, sugar and kelp make a slime culture. "
      "Ethanol burns at 900°C, runs the Gas Turbine, makes Biodiesel and Ethylene.",
      [produced(fluid="ethanol", icon="ethanol_bucket", label="Ferment Ethanol")], rewards=[item("sorghum_seeds", 16), xp(5)],
      frame="goal", items=["fermenter", "ethanol_bucket"])
@@ -32,7 +32,7 @@ ch.q("npk", "NPK Fertilizer", "npk_fertilizer",
 
 ch.q("biodiesel", "Biodiesel", "biodiesel_bucket",
      "100 Seed Oil and 25 Ethanol give 100 Biodiesel; add 10 mB of Lye and get 150. It burns at 1,000°C and runs the Diesel "
-     "Generator at 340 FE/mB (not the Gas Turbine).",
+     "Generator at 340 FE/mB, and the Gas Turbine.",
      [produced(fluid="biodiesel", icon="biodiesel_bucket", label="Make Biodiesel")], deps=["fermenter"],
      rewards=[item("biodiesel_bucket", 2), xp(6)], items=["biodiesel_bucket"])
 

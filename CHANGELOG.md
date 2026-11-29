@@ -26,6 +26,9 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Added
 
+- **The Cryogenic Distillation Column's air intake is a switch**: a button under its feed tank. On, it distils the air
+  round it when it has no feed, as before; off, it only distils its feed. A new column starts with it off; columns
+  already built keep it on.
 - **Conduit Filters follow redstone.** A new button beside Direction sets a filter to Ignore (as before), Open when
   powered or Open when unpowered, by any signal into the conduit block. Closed, its connection does nothing in the
   direction(s) the filter covers, so a closed Insert filter still lets the network extract there. A filter with no
@@ -55,6 +58,16 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
   Seismic Survey Tool's chat line keeps the full gas-first explanation).
 - The Chemical Reactor says **Missing fluid** instead of Idle when its input tanks hold fluid but not all of a
   recipe's fluids (Depleted Uranium Hexafluoride waiting for its Hydrogen and Steam, say).
+- **Biofuels can run a Gas Turbine Array.** The Fermenter makes twice the Ethanol in half the time (a crop of wheat is
+  100 mB in 5 s; Sorghum 160 mB), so about four Fermenters with Speed upgrades run a 3x3x7 Gas Turbine Array. Biogas
+  Digester recipes give four times the Biogas (crops 240 mB, Press Cake 320), about five Digesters with Speed upgrades
+  per 3x3x7. **Biodiesel** now burns in the Gas Turbine Array too (about 1,867 FE a mB). The Handbook, README and
+  quests list every turbine fuel (Syngas, Acetylene and Gasoline were missing).
+- **Gas wells feed a big Gas Turbine Array.** A gas well (a Gas Wellhead, or a Pumpjack on a gas cap) flows 2,000 mB/t
+  from a full cap (was 500; `flowPerTick`), still slowing to 15% as it empties, and pushes up to 4,000 mB/t out
+  (`outputRate`). Gas caps hold 125,000 mB a dome block (was 5,000; `gasPerBlock`): an Oil Field's cap is now about
+  400,000 buckets, an hour or more of a 7x7x21 Gas Turbine Array, which about three full wells (five as the cap drains)
+  keep fed. A saved config still on the old defaults gets the new ones, and saved caps keep their share left.
 - **Gas first, then oil.** A deposit's gas cap no longer makes some wells gas wells and others oil wells by where they
   were drilled: while the cap holds gas, every well on the deposit gives the gas and no oil. A Pumpjack round any well
   flows it under the cap's own pressure, as a Gas Wellhead does (500 mB/t from a full cap, falling to 15%), with its beam
@@ -72,6 +85,12 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Fixed
 
+- A Fuel Rod's bar now shows the fuel left, as a durability bar does (full and green when fresh, shrinking to red as it
+  burns up). It grew with burnup, so a nearly fresh rod showed the short bar of a nearly used-up item.
+- A Pumpjack pushed at most 1,000 mB per Output port every 10 ticks (100 mB/t), under a sped-up Pumpjack's 240 mB/t of
+  oil: it now pushes its whole tank each time, and every tick while the tank is half full.
+- The Cryogenic Distillation Column's fourth tank (Helium) showed `gui.arcforge.cryogenic_column.output_3` instead of
+  its name.
 - **Speed upgrades no longer starve the Electrolyzing Array and the Arcforge Furnace Array.** Their Energy bays only
   took in `maxEnergyInput` (32,768 and 4,096 FE/t), less than Speed upgrades make them draw (393,216 and 12,800 FE/t
   with 8), so on a full conduit they sat on "No power" with their buffers rising and falling. Each now takes in at least

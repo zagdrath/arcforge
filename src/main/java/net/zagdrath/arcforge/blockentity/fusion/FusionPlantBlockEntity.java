@@ -193,6 +193,7 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
                     case FusionPlantMenu.DATA_TIME -> currentTime();
                     case FusionPlantMenu.DATA_LAST_MADE -> lastMade;
                     case FusionPlantMenu.DATA_ENERGY_USE -> lastUse;
+                    case FusionPlantMenu.DATA_AIR -> airIntake ? 1 : 0;
                     default -> 0;
                 };
             }
@@ -288,8 +289,25 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
         return recipe != null ? recipe.value().time() : 0;
     }
 
+    // The Cryogenic Distillation Column's air intake: with no feed it distils the air round it only while this is on. A new
+    // column starts with it off, so it waits for its feed; one saved before the switch existed keeps distilling the air.
+    private boolean airIntake;
+
+    public boolean isAirIntake() {
+        return airIntake;
+    }
+
+    public void toggleAirIntake() {
+        airIntake = !airIntake;
+        progress = 0;
+        setChanged();
+    }
+
     private @Nullable RecipeHolder<CryogenicDistillingRecipe> column() {
         FluidResource feed = input.getAmount() > 0 ? input.getResource(0) : FluidResource.EMPTY;
+        if (feed.isEmpty() && !airIntake) {
+            return null;
+        }
         return MachineRecipes.cryogenicDistilling(level, feed).orElse(null);
     }
 
@@ -548,6 +566,7 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
         progress = in.getIntOr("progress", 0);
         credit = in.getIntOr("credit", 0);
         decayed = in.getDoubleOr("decayed", 0.0);
+        airIntake = in.getBooleanOr("air_intake", true);
         energy.deserialize(in.childOrEmpty("energy"));
         input.deserialize(in.childOrEmpty("input"));
         for (int i = 0; i < outputs.length; i++) {
@@ -562,6 +581,7 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
         out.putInt("progress", progress);
         out.putInt("credit", credit);
         out.putDouble("decayed", decayed);
+        out.putBoolean("air_intake", airIntake);
         energy.serialize(out.child("energy"));
         input.serialize(out.child("input"));
         for (int i = 0; i < outputs.length; i++) {

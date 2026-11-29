@@ -466,7 +466,7 @@ sections, a 7x7x21 114.3).
   It's kept as your choice when the turbine forms again, and the ports on the end faces (for the front, all of them)
   move with it.
 - **Fuel.** Any `arcforge:burner_fuels` fuel not marked `"gas_turbine": false`: Naphtha, Light Oil, Kerosene,
-  Diesel, Ethanol, Hydrogen, Refinery Gas and Natural Gas (Heavy Oil, Creosote and the sour fuels are refused). 32,000 mB of tank per section, one fuel at a time;
+  Diesel, Gasoline, Ethanol, Biodiesel, Hydrogen, Refinery Gas, Biogas, Syngas, Acetylene and Natural Gas (Helium-Rich too); Heavy Oil, Creosote and the sour fuels are refused. 32,000 mB of tank per section, one fuel at a time;
   liquids through fluid conduits, Hydrogen through Pressurized Conduits.
 - **Output.** It burns up to 2,500 HU/t per section, at 7 FE per HU (a real gas turbine's 35-40%) times the
   fuel's burn temperature over 1,200°C (at most 1). Its output cap is its full-throttle lubricated output, and its FE
@@ -585,12 +585,12 @@ world seed, so existing worlds have them too, and every well over a deposit draw
 never runs dry: each Pumpjack on it still gets a trickle (`multiblocks.pumpjack.tricklePerSecond`, 40 mB a second).
 
 **Gas caps.** Some deposits (`world.oilDeposits.gasCapChance`) have a gas cap: the dome at the top of the cavern holds
-5,000 mB of Natural Gas a block (`gasPerBlock`). The gas comes first: while the cap holds gas,
+125,000 mB of Natural Gas a block (`gasPerBlock`). The gas comes first: while the cap holds gas,
 every well on the deposit gives the gas and no oil, wherever it was drilled. A **Gas Wellhead** on a well (or a
-Pumpjack round it, beam still and using no FE) flows it under the cap's own pressure: 500 mB/t from a full cap (`multiblocks.gasWellhead.flowPerTick`),
+Pumpjack round it, beam still and using no FE) flows it under the cap's own pressure: 2,000 mB/t from a full cap (`multiblocks.gasWellhead.flowPerTick`),
 slowing in a straight line to 15% of that as it empties. Once the cap is spent a Pumpjack pumps the oil (a Gas Wellhead
 keeps a trickle of 40 mB a second). Don't want the gas? Send it to a Flare Stack (1,000 mB/t) to get to the oil sooner. The
-Seismic Survey Tool and Jade on a Well Head say when the gas comes first, and how much is left. About ten full wells feed a
+Seismic Survey Tool and Jade on a Well Head say when the gas comes first, and how much is left. About three full wells (five as the cap drains) feed a
 7×7×21 Gas Turbine Array (285,833 HU/t at 55 HU a mB).
 
 **Seismic Survey Tool.** Use it on the ground: it tells you whether there's oil under the chunk, its kind, roughly how
@@ -1168,8 +1168,8 @@ chapter, and its quest chapter opens after Nuclear Power.
 - **Lithium-6**: the **Lithium Isotope Separator** enriches Lithium Fluoride a step at a time. Lead and Lithium-6
   Fluoride make **Lead-Lithium**.
 - **Helium**: some gas caps are helium-rich (`world.oilDeposits.heliumRichChance`), and the **Cryogenic Distillation
-  Column** (always 3×3, 6–16 tall) separates it from their gas. With no feed, the column distils air into Nitrogen,
-  Oxygen and Argon instead.
+  Column** (always 3×3, 6–16 tall) separates it from their gas. With no feed and its air intake on (the button
+  under its feed tank; a new column starts with it off), the column distils air into Nitrogen, Oxygen and Argon instead.
 
 **Cryogenics.** The **Cryogenic Plant** (a cold box 3–7 across) liquefies Nitrogen and Helium; the bigger its inside,
 the faster it runs. Liquid Nitrogen and Liquid Helium boil off out of any tank except a **Cryogenic Tank**
@@ -1247,7 +1247,7 @@ Damage, quench damage and contamination can each be switched off under `fusion.r
 
 ### Fermenting
 
-**Fermenter** (Tempered). Ferments a crop with 100 mB of water into 50 mB of **Ethanol** in 10 seconds at 10
+**Fermenter** (Tempered). Ferments a crop with 100 mB of water into 100 mB of **Ethanol** in 5 seconds at 10
 FE/t, with a 10% chance of bone meal (wheat, potatoes, carrots, beetroot, sugar cane, melon slices and sweet
 berries; recipes are data-driven, `arcforge:fermenting`). Crops go in on top, bone meal comes out the bottom,
 energy at the back; 8,000 mB tanks of water and ethanol; Speed and Energy upgrades. Ethanol burns in the Fuel
@@ -1278,7 +1278,7 @@ The **Chemical Reactor** (now with three item slots) makes **NPK Fertilizer** (B
 of Ammonia make two; so do 3 Bone Meal, Wood Ash or Potash and 100 mB of Ammonia; 4 Digestate and 50 mB of Ammonia make
 one; +15 nutrients, and crops on the enriched Loam Farmland grow twice as fast until those run out), **Nutrient
 Solution** (one NPK Fertilizer in 4,000 mB of water makes 4,000 mB, for the Hydroponic Cell and Greenhouse) and
-**Biodiesel** (Seed Oil and Ethanol; a Fuel Burner fuel, 320 HU per mB up to 1,000°C).
+**Biodiesel** (Seed Oil and Ethanol; a Fuel Burner and Gas Turbine Array fuel, 320 HU per mB up to 1,000°C).
 
 **Biogas Digester.** A solid 3×3×3 of Biogas Digester Casings with a controller in the middle of one side. Plant matter (crops,
 seeds, leaves, Press Cake, Compost) and water go in through ports, four items digesting at once, and come out as

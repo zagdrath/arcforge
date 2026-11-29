@@ -7,12 +7,12 @@
   },
   "result": {
     "id": "arcforge:ethanol",
-    "amount": 80
+    "amount": 160
   },
   "byproduct": {
     "id": "minecraft:bone_meal",
     "count": 1
   },
   "byproduct_chance": 0.1,
-  "time": 200
+  "time": 100
 }

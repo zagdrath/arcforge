@@ -41,8 +41,8 @@ public final class FermenterGameTests {
 
     private FermenterGameTests() {}
 
-    // 10 wheat and 1,000 mB water make 500 mB Ethanol, using all the water, with 0-10 bone meal. (Four Speed
-    // upgrades make each batch 50 ticks; the FE per batch stays 2,000.)
+    // 10 wheat and 1,000 mB water make 1,000 mB Ethanol, using all the water, with 0-10 bone meal. (Four Speed
+    // upgrades make each batch 25 ticks; the FE per batch stays 1,000.)
     static void makesEthanol(GameTestHelper helper) {
         BlockPos pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, ModBlocks.FERMENTER.get());
@@ -57,7 +57,7 @@ public final class FermenterGameTests {
                 .thenExecute(() -> helper.assertTrue(fermenter.getStatus() == MachineStatus.FERMENTING, "The fermenter is " + fermenter.getStatus()))
                 .thenWaitUntil(() -> helper.assertTrue(fermenter.getItems().getStack(FermenterBlockEntity.SLOT_INPUT).isEmpty(), "Wheat left"))
                 .thenExecute(() -> {
-                    helper.assertTrue(fermenter.getEthanol().getAmount() == 500, "Made " + fermenter.getEthanol().getAmount() + " mB Ethanol, not 500");
+                    helper.assertTrue(fermenter.getEthanol().getAmount() == 1_000, "Made " + fermenter.getEthanol().getAmount() + " mB Ethanol, not 1,000");
                     helper.assertTrue(fermenter.getWater().getAmount() == 0, fermenter.getWater().getAmount() + " mB water left");
                     int boneMeal = fermenter.getItems().getStack(FermenterBlockEntity.SLOT_BYPRODUCT).getCount();
                     helper.assertTrue(boneMeal >= 0 && boneMeal <= 10, boneMeal + " bone meal");

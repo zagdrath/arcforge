@@ -196,7 +196,7 @@ public final class ProcessingGameTests {
                 .thenSucceed();
     }
 
-    // With Dried Hops, a wheat makes 60 mB of Ethanol instead of 50, leaving 3 boosted operations; it gives off 60 mB of
+    // With Dried Hops, a wheat makes 120 mB of Ethanol instead of 100, leaving 3 boosted operations; it gives off 120 mB of
     // Carbon Dioxide, a gas, which a Gas Output face gives out.
     static void fermenterHopsAndCarbonDioxide(GameTestHelper helper) {
         helper.setBlock(POS, ModBlocks.FERMENTER.get());
@@ -209,10 +209,10 @@ public final class ProcessingGameTests {
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(fermenter.getItems().getStack(FermenterBlockEntity.SLOT_INPUT).isEmpty(), "Wheat left"))
                 .thenExecute(() -> {
-                    helper.assertTrue(fermenter.getEthanol().getAmount() == 60, "Made " + fermenter.getEthanol().getAmount() + " mB Ethanol, not 60");
+                    helper.assertTrue(fermenter.getEthanol().getAmount() == 120, "Made " + fermenter.getEthanol().getAmount() + " mB Ethanol, not 120");
                     helper.assertTrue(fermenter.getItems().getStack(FermenterBlockEntity.SLOT_ADDITIVE).isEmpty(), "The Dried Hops weren't taken");
                     helper.assertTrue(fermenter.getAdditiveLeft() == 3, fermenter.getAdditiveLeft() + " boosted operations left, not 3");
-                    helper.assertTrue(fermenter.getCarbonDioxide().getAmount() == 60, "Gave off " + fermenter.getCarbonDioxide().getAmount() + " mB CO2, not 60");
+                    helper.assertTrue(fermenter.getCarbonDioxide().getAmount() == 120, "Gave off " + fermenter.getCarbonDioxide().getAmount() + " mB CO2, not 120");
                     fermenter.setSideMode(RelativeSide.LEFT, SideMode.GAS_OUTPUT);
                     Direction left = RelativeSide.LEFT.toDirection(fermenter.getFacing());
                     var gas = fermenter.getFluidHandler(left);

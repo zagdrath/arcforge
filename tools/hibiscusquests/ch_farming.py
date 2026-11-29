@@ -76,7 +76,7 @@ ch.q("flax", "Flax and Linen", "linen",
      items=["flax_fibre", "linen"])
 
 ch.q("sorghum", "Sorghum", "sorghum_stalks",
-     "Two-tall Sorghum gives Sorghum Stalks: the best ethanol crop (80 mB in the Fermenter), dried in a Grain Dryer to "
+     "Two-tall Sorghum gives Sorghum Stalks: the best ethanol crop (160 mB in the Fermenter), dried in a Grain Dryer to "
      "Dried Sorghum that ferments in half the time.",
      [have("sorghum_stalks")], deps=["new_crops"], rewards=[item("sorghum_seeds", 8), xp(3)], items=["sorghum_stalks"])
 

@@ -40,6 +40,8 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
     private final Identifier liquidFill = sprite("liquid_fill");
     private final Identifier gasFill = sprite("gas_fill");
     private final Identifier progressBar = sprite("progress");
+    // The Cryogenic Distillation Column's air-intake button, under its feed tank (where the Chemical Reactor has its vents).
+    private static final int AIR_X = INPUT_X, AIR_Y = 71;
     private final int[] outputX;
     private final int right;
 
@@ -53,6 +55,26 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
         };
         // The screen's inside ends 2 short of the first output tank's inset (its text 1 inside that).
         this.right = outputX[0] - 7;
+    }
+
+    private boolean isColumn() {
+        return menu.kind() == FusionPlantBlockEntity.Kind.CRYOGENIC_COLUMN;
+    }
+
+    // The column's button sits where the inventory label would.
+    @Override
+    protected boolean showInventoryLabel() {
+        return !isColumn();
+    }
+
+    @Override
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        if (isColumn() && ArcforgeGui.isPress(event) && menu.getCarried().isEmpty() && isHovering(AIR_X, AIR_Y, VENT_SIZE, VENT_SIZE, event.x(), event.y())) {
+            sendButton(FusionPlantMenu.BUTTON_AIR);
+            ArcforgeGui.playClickSound();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
     }
 
     private String key() {
@@ -118,6 +140,9 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, progressBar, PROGRESS_W, 4, 0, 0, x + LEFT, y + PROGRESS_Y, width, 4);
         }
         drawLed(graphics, x, y, LEFT, TANK_Y + 4 * ROW + 1);
+        if (isColumn()) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(menu.airIntake() ? "air_on" : "air_off"), x + AIR_X, y + AIR_Y, VENT_SIZE, VENT_SIZE);
+        }
     }
 
     @Override
@@ -137,6 +162,12 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
     @Override
     protected void addTooltip(List<Component> lines, int mouseX, int mouseY) {
         int capacity = menu.get(FusionPlantMenu.DATA_CAPACITY);
+        if (isColumn() && isHovering(AIR_X, AIR_Y, VENT_SIZE, VENT_SIZE, mouseX, mouseY)) {
+            lines.add(Component.translatable("gui.arcforge.cryogenic_column.air_intake"));
+            lines.add(Component.translatable(menu.airIntake() ? "gui.arcforge.cryogenic_column.air_intake.on" : "gui.arcforge.cryogenic_column.air_intake.off")
+                    .withStyle(ChatFormatting.GRAY));
+            return;
+        }
         if (isHovering(ENERGY_X - 1, TANK_Y - 1, GAUGE_W + 2, TANK_H + 2, mouseX, mouseY)) {
             lines.add(Component.translatable("gui.arcforge.fe_stored", ArcforgeGui.grouped(menu.get(FusionPlantMenu.DATA_ENERGY)),
                     ArcforgeGui.grouped(menu.get(FusionPlantMenu.DATA_ENERGY_CAPACITY))).withStyle(ChatFormatting.GRAY));
@@ -146,8 +177,9 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
         }
         if (isHovering(INPUT_X - 1, TANK_Y - 1, TANK_W + 2, TANK_H + 2, mouseX, mouseY)) {
             addFluidTooltip(lines, input(), Component.translatable(key() + ".input"), menu.get(FusionPlantMenu.DATA_INPUT), capacity);
-            if (menu.kind() == FusionPlantBlockEntity.Kind.CRYOGENIC_COLUMN && input() == Fluids.EMPTY) {
-                lines.add(Component.translatable("gui.arcforge.cryogenic_column.air_hint").withStyle(ChatFormatting.GRAY));
+            if (isColumn() && input() == Fluids.EMPTY) {
+                lines.add(Component.translatable(menu.airIntake() ? "gui.arcforge.cryogenic_column.air_hint" : "gui.arcforge.cryogenic_column.air_hint_off")
+                        .withStyle(ChatFormatting.GRAY));
             }
             return;
         }

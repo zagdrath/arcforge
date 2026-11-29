@@ -35,8 +35,7 @@
     "arcforge:biodiesel": {
       "hu_per_mb": 320,
       "mb_per_tick": 0.5,
-      "burn_temperature": 1000,
-      "gas_turbine": false
+      "burn_temperature": 1000
     },
     "arcforge:biogas": {
       "hu_per_mb": 45,

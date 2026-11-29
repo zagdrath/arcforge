@@ -320,8 +320,9 @@ final class CavernGameTests {
                     helper.assertTrue(pumpjack.isFormed(), "A pumpjack didn't form on the well");
                     // The gas first, with no FE (it has none): the cap's Natural Gas, and no oil taken.
                     helper.assertTrue(pumpjack.getEnergy().getAmountAsInt() == 0, "The pumpjack has FE");
-                    helper.assertTrue(pumpjack.getStatus() == net.zagdrath.arcforge.machine.MachineStatus.FLOWING_GAS,
-                            "Over a full cap it shows " + pumpjack.getStatus());
+                    // With no Output port its tank fills within a few ticks at the cap's flow, so Tank full counts too.
+                    helper.assertTrue(pumpjack.getStatus() == net.zagdrath.arcforge.machine.MachineStatus.FLOWING_GAS
+                            || pumpjack.getStatus() == net.zagdrath.arcforge.machine.MachineStatus.TANK_FULL, "Over a full cap it shows " + pumpjack.getStatus());
                     helper.assertTrue(pumpjack.getCrude().getAmount() > 0 && pumpjack.getCrude().getResource(0).is(ModFluids.NATURAL_GAS.get()),
                             "It holds " + pumpjack.getCrude().getAmount() + " mB of " + pumpjack.getCrude().getResource(0));
                     OilDeposits deposits = OilDeposits.get(level.getServer());

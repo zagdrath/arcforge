@@ -55,7 +55,7 @@ ch.q("sour_crude", "Sour Crude", "sour_crude_oil_bucket",
 
 ch.q("gas_well", "Natural Gas", "gas_wellhead",
      "A deposit with a gas cap gives its gas first, from any well drilled into it. A Gas Wellhead (comparator, Steel "
-     "Pipes, steel gear and plate) on the Well Head gives 500 mB/t of Natural Gas for no FE at all, straight into "
+     "Pipes, steel gear and plate) on the Well Head gives 2,000 mB/t of Natural Gas for no FE at all, straight into "
      "Pressurized Conduits. It burns in the Gas Turbine and the Firebox Array, feeds the Steam Methane Reformer and the "
      "Steam Cracker.",
      [produced(category="gas_well", icon="gas_wellhead", label="Produce Natural Gas")], deps=["struck_oil"],
