@@ -22,10 +22,14 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, renewable amethyst, the Arcforge Furnace Array with gear recycling, and the Electrolyzing Array).
+Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, renewable amethyst, the Arcforge Furnace Array with gear recycling, the Electrolyzing Array, and the Pipette).
 
 ### Added
 
+- **Pipette**: a tool that empties a machine's tank. On the cursor in any machine or multiblock GUI, a click on a tank
+  gauge destroys that tank's contents (the gauge lights up and its tooltip warns first), inputs and gases included:
+  for clearing a leftover feed, a wrong fluid or a backed-up product. Crafted from a glass pane, an iron nugget and Raw
+  Rubber or Rubber.
 - **Electrolyzing Array**: a solid 3x3x3 of the new Electrolyzing Array Casings (Hardened; four from copper plates,
   glass, Hardened Alloy and an Electrolyzer) that does the Electrolyzer's work in bulk. It runs every
   `arcforge:electrolyzing` recipe in three lanes sharing one input tank, one Hydrogen tank, one tank for the second gas

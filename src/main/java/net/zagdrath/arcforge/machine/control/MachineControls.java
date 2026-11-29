@@ -151,6 +151,47 @@ public final class MachineControls {
         return control;
     }
 
+    // The Pipette: empties one of a machine's tanks, its fluid destroyed. The tank is one holding fluid (the one holding
+    // exactly amount mB, what the GUI showed, if several do), whatever its role: an input tank empties too. Returns the
+    // mB emptied, 0 if no tank of the machine's spec holds that fluid.
+    public static int emptyTank(BlockEntity blockEntity, net.minecraft.world.level.material.Fluid fluid, int amount) {
+        MachineControlSpec<?> spec = SPECS.get(blockEntity.getType());
+        return spec != null && test(spec, blockEntity) ? emptyTank(spec, blockEntity, fluid, amount) : 0;
+    }
+
+    private static <T extends BlockEntity> int emptyTank(MachineControlSpec<T> spec, BlockEntity blockEntity, net.minecraft.world.level.material.Fluid fluid,
+            int amount) {
+        T machine = spec.type.cast(blockEntity);
+        net.neoforged.neoforge.transfer.ResourceHandler<net.neoforged.neoforge.transfer.fluid.FluidResource> handler = null;
+        int index = -1;
+        for (MachineControlSpec.Tank<T> tank : spec.tanks) {
+            var tanks = tank.handler().apply(machine);
+            if (tanks == null || tank.index() >= tanks.size()) {
+                continue;
+            }
+            var resource = tanks.getResource(tank.index());
+            if (resource.isEmpty() || resource.getFluid() != fluid) {
+                continue;
+            }
+            boolean exact = tanks.getAmountAsLong(tank.index()) == amount;
+            if (handler == null || exact) {
+                handler = tanks;
+                index = tank.index();
+                if (exact) {
+                    break;
+                }
+            }
+        }
+        if (handler == null) {
+            return 0;
+        }
+        var found = handler;
+        int slot = index;
+        var resource = found.getResource(slot);
+        int all = (int) Math.min(Integer.MAX_VALUE, found.getAmountAsLong(slot));
+        return net.zagdrath.arcforge.transfer.Transactions.transact(false, tx -> found.extract(slot, resource, all, tx));
+    }
+
     // A machine's gas tanks for the gas API (GasCapabilities.BLOCK), from its own block entity; null if it has none.
     public static @Nullable GasHandler gases(BlockEntity machine) {
         return of(machine) instanceof SpecMachineControl<?> control ? control.gases() : null;

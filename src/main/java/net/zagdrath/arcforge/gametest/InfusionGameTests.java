@@ -148,4 +148,29 @@ public final class InfusionGameTests {
         helper.assertTrue(new ItemStack(ModBlocks.STRIPPED_TREATED_LOG.get()).is(ItemTags.LOGS), "Stripped treated logs are not #logs");
         helper.succeed();
     }
+
+    // The Pipette: with it on the cursor in the Infuser's GUI, a click on the tank (PipettePayload) empties its Creosote,
+    // an input tank though it is; without it, or for another menu or fluid, nothing happens.
+    static void pipetteEmptiesTank(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, ModBlocks.INFUSER.get());
+        InfuserBlockEntity infuser = helper.getBlockEntity(pos, InfuserBlockEntity.class);
+        helper.assertTrue(SteamGameTests.fill(infuser.getTank(), CREOSOTE, 700) == 700, "The tank didn't take 700 mB of Creosote");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 2.5)));
+        player.containerMenu = infuser.createMenu(7, player.getInventory(), player);
+        var creosote = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(ModFluids.CREOSOTE.get());
+        var payload = new net.zagdrath.arcforge.network.PipettePayload(7, creosote, 700);
+        helper.assertTrue(net.zagdrath.arcforge.network.PipettePayload.apply(player, payload) == 0, "It emptied without the Pipette");
+        player.containerMenu.setCarried(new ItemStack(ModItems.PIPETTE.get()));
+        helper.assertTrue(net.zagdrath.arcforge.network.PipettePayload.apply(player, new net.zagdrath.arcforge.network.PipettePayload(8, creosote, 700)) == 0,
+                "It emptied through another menu's id");
+        var water = net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(net.minecraft.world.level.material.Fluids.WATER);
+        helper.assertTrue(net.zagdrath.arcforge.network.PipettePayload.apply(player, new net.zagdrath.arcforge.network.PipettePayload(7, water, 700)) == 0,
+                "It emptied a tank of another fluid");
+        int emptied = net.zagdrath.arcforge.network.PipettePayload.apply(player, payload);
+        helper.assertTrue(emptied == 700, "The Pipette emptied " + emptied + " mB, not 700");
+        helper.assertTrue(infuser.getTank().getAmount() == 0, "The tank still holds " + infuser.getTank().getAmount() + " mB");
+        helper.succeed();
+    }
 }

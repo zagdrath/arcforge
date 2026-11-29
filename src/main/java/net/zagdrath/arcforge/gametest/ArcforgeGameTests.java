@@ -158,6 +158,7 @@ public final class ArcforgeGameTests {
         TESTS.put("thermoelectric_bonus", FiberGameTests::thermoelectricBonus);
         TESTS.put("infuser_accepts_vanilla_wood", InfusionGameTests::infuserAcceptsVanillaWood);
         TESTS.put("fuel_burner_burns_creosote", InfusionGameTests::fuelBurnerBurnsCreosote);
+        TESTS.put("pipette_empties_tank", InfusionGameTests::pipetteEmptiesTank);
         TESTS.put("treated_wood_strips_and_resists_fire", InfusionGameTests::treatedWoodStripsAndResistsFire);
         TESTS.put("upgrade_slots", CrushingGameTests::upgradeSlots);
         TESTS.put("unsided_slots_once", CrushingGameTests::unsidedSlotsOnce);

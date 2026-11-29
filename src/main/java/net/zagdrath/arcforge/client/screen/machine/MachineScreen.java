@@ -219,7 +219,13 @@ public abstract class MachineScreen<M extends MachineMenu> extends AbstractConta
             graphics.blit(RenderPipelines.GUI_TEXTURED, background, leftPos, topPos + gapY + gap, 0.0F, gapY,
                     imageWidth, imageHeight - gapY - gap, textureWidth(), textureHeight());
         }
+        tankAreas.clear();
         drawContents(graphics, leftPos, topPos);
+        // The Pipette on the cursor lights the tank it would empty.
+        TankArea pipetted = pipetteTankAt(mouseX, mouseY);
+        if (pipetted != null) {
+            graphics.fill(pipetted.x(), pipetted.y(), pipetted.x() + pipetted.w(), pipetted.y() + pipetted.h(), 0x40FFFFFF);
+        }
         for (GasVent vent : gasVents()) {
             if (!showVent(vent)) continue;
             int vx = vent.x() + VENT_INSET;
@@ -303,6 +309,9 @@ public abstract class MachineScreen<M extends MachineMenu> extends AbstractConta
             }
         }
         if (lines.isEmpty()) addTooltip(lines, mouseX, mouseY);
+        if (!lines.isEmpty() && pipetteTankAt(mouseX, mouseY) != null) {
+            lines.add(Component.translatable("gui.arcforge.pipette.empty").withStyle(ChatFormatting.RED));
+        }
         if (lines.isEmpty()) {
             tabs.addTooltip(lines, mouseX, mouseY);
         }
@@ -387,6 +396,29 @@ public abstract class MachineScreen<M extends MachineMenu> extends AbstractConta
         int bottom = y + tankY + tankH;
         ArcforgeGui.drawFluid(graphics, fluid, fill, fallback, left, bottom, tankW, tankH);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, gauge, left, y + tankY, tankW, tankH);
+        if (amount > 0 && fluid != Fluids.EMPTY) {
+            tankAreas.add(new TankArea(left, y + tankY, tankW, tankH, fluid, amount));
+        }
+    }
+
+    // --- The Pipette: carried on the cursor, a click on a tank gauge empties that tank (PipettePayload) ---
+
+    // A tank gauge drawn this frame, in screen coordinates, with what it showed.
+    private record TankArea(int x, int y, int w, int h, Fluid fluid, int amount) {}
+
+    private final List<TankArea> tankAreas = new ArrayList<>();
+
+    // The tank under the mouse when the Pipette is on the cursor, else null.
+    private @org.jspecify.annotations.Nullable TankArea pipetteTankAt(double mouseX, double mouseY) {
+        if (!menu.getCarried().is(net.zagdrath.arcforge.registry.ModItems.PIPETTE.get())) {
+            return null;
+        }
+        for (TankArea tank : tankAreas) {
+            if (mouseX >= tank.x() && mouseX < tank.x() + tank.w() && mouseY >= tank.y() && mouseY < tank.y() + tank.h()) {
+                return tank;
+            }
+        }
+        return null;
     }
 
     // A tank's tooltip: the fluid (or what it's for when empty) and how much there is.
@@ -449,6 +481,12 @@ public abstract class MachineScreen<M extends MachineMenu> extends AbstractConta
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        TankArea pipetted = ArcforgeGui.isPress(event) ? pipetteTankAt(event.x(), event.y()) : null;
+        if (pipetted != null) {
+            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new net.zagdrath.arcforge.network.PipettePayload(menu.containerId,
+                    net.minecraft.core.registries.BuiltInRegistries.FLUID.getKey(pipetted.fluid()), pipetted.amount()));
+            return true;
+        }
         if (ArcforgeGui.isPress(event) && menu.getCarried().isEmpty()) {
             for (GasVent vent : gasVents()) {
                 if (showVent(vent) && isHovering(vent.x() + VENT_INSET, vent.y(), VENT_SIZE, VENT_SIZE, event.x(), event.y())) {

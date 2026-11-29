@@ -290,6 +290,7 @@ public final class ModCreativeTabs {
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.ENGINEERS_HANDBOOK.get());
                 output.accept(ModItems.WRENCH.get());
+                output.accept(ModItems.PIPETTE.get());
                 output.accept(ModItems.SEISMIC_SURVEY_TOOL.get());
                 output.accept(ModItems.SURVEY_RECORD.get());
                 output.accept(ModItems.THROTTLE_LEVER.get());

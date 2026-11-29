@@ -1470,6 +1470,13 @@ Speed, Energy, Heat, Thermoelectric Efficiency and Range upgrade cards go in a m
 | Thermoelectric Efficiency | FE per HU x (1 + 0.0625 n) (+50% at 8), on top of Heat upgrades | Thermoelectric Plant |
 | Range | Area radius + n (5×5 becomes 21×21 at 8) | Tree Cutter |
 
+### Pipette
+
+A Pipette (a glass pane, an iron nugget and Raw Rubber or Rubber, on a diagonal) empties a machine's tank. Pick it up
+in the machine's GUI and hover a tank gauge: it lights up and its tooltip says "Click to empty". A click destroys
+everything in that tank, input or output, gas or liquid. It works on every machine and multiblock GUI with tank gauges,
+not on Fluid Tanks or Reservoirs.
+
 ## Logistics
 
 ### Conduits

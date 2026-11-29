@@ -153,6 +153,8 @@ public final class ModItems {
 
     public static final DeferredItem<SettingsCardItem> SETTINGS_CARD = ITEMS.registerItem("settings_card", SettingsCardItem::new);
     public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem("wrench", WrenchItem::new, p -> p.stacksTo(1));
+    // Carried on the cursor in a machine GUI, a click on a tank gauge empties that tank (see MachineScreen, PipettePayload).
+    public static final DeferredItem<Item> PIPETTE = ITEMS.registerSimpleItem("pipette", p -> p.stacksTo(1));
     public static final DeferredItem<ConduitFilterItem> CONDUIT_FILTER = ITEMS.registerItem("conduit_filter", ConduitFilterItem::new, p -> p.stacksTo(16));
     // Covers one side of a conduit (right-click it); ConduitBlock handles mounting it and dressing it in a block.
     public static final DeferredItem<net.zagdrath.arcforge.item.conduit.ConduitFacadeItem> CONDUIT_FACADE = ITEMS.registerItem("conduit_facade",

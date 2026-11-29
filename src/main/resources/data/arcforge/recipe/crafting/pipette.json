@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  R",
+    " N ",
+    "G  "
+  ],
+  "key": {
+    "R": [
+      "arcforge:raw_rubber",
+      "arcforge:rubber"
+    ],
+    "N": "#c:nuggets/iron",
+    "G": "#c:glass_panes"
+  },
+  "result": {
+    "id": "arcforge:pipette",
+    "count": 1
+  }
+}
