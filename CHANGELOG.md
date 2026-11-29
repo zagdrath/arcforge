@@ -85,6 +85,9 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Fixed
 
+- The Redstone Link drew as a missing texture (item and block): its models' texture coordinates were in its 32x32
+  texture's pixels, not the 0-16 every block model uses. The Conduit Filter's redstone pip had the same slip with its
+  4x4 texture, so it never showed lit or dark properly.
 - A Fuel Rod's bar now shows the fuel left, as a durability bar does (full and green when fresh, shrinking to red as it
   burns up). It grew with burnup, so a nearly fresh rod showed the short bar of a nearly used-up item.
 - A Pumpjack pushed at most 1,000 mB per Output port every 10 ticks (100 mB/t), under a sped-up Pumpjack's 240 mB/t of
