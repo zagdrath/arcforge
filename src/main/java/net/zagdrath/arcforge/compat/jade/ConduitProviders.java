@@ -144,10 +144,13 @@ public final class ConduitProviders {
             if (accessor.getBlock() instanceof ConduitBlock conduit) {
                 tooltip.add(Component.translatable("jade.arcforge.conduit_rate", conduit.getTier().getDisplayName(),
                         conduit.getTier().describeThroughput(conduit.getConduitType())));
-                NetworkTier.INSTANCE.decodeFromData(accessor).ifPresent(ordinal -> {
-                    if (ordinal >= 0 && ordinal < net.zagdrath.arcforge.conduit.ConduitTier.values().length) {
-                        net.zagdrath.arcforge.conduit.ConduitTier tier = net.zagdrath.arcforge.conduit.ConduitTier.values()[ordinal];
+                NetworkTier.INSTANCE.decodeFromData(accessor).ifPresent(limit -> {
+                    if (limit.tier() >= 0 && limit.tier() < net.zagdrath.arcforge.conduit.ConduitTier.values().length) {
+                        net.zagdrath.arcforge.conduit.ConduitTier tier = net.zagdrath.arcforge.conduit.ConduitTier.values()[limit.tier()];
                         tooltip.add(Component.translatable("jade.arcforge.conduit_network_limited", tier.getDisplayName())
+                                .withStyle(net.minecraft.ChatFormatting.RED));
+                        net.minecraft.core.BlockPos at = limit.at();
+                        tooltip.add(Component.translatable("jade.arcforge.conduit_network_limited_at", at.getX(), at.getY(), at.getZ())
                                 .withStyle(net.minecraft.ChatFormatting.RED));
                     }
                 });
@@ -160,22 +163,38 @@ public final class ConduitProviders {
         }
     }
 
-    // Info's server half: the tier the conduit's network runs at (its lowest conduit's), sent only when it's below the
-    // conduit's own tier.
-    public enum NetworkTier implements snownee.jade.api.StreamServerDataProvider<BlockAccessor, Integer> {
+    // Info's server half: when a lower-tier conduit holds the conduit's network to its rate, that tier and where the
+    // nearest conduit of it is (so it can be found: the network takes every conduit joined to it, on any branch).
+    public record Limit(int tier, net.minecraft.core.BlockPos at) {
+        static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Limit> CODEC =
+                net.minecraft.network.codec.StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Limit::tier,
+                        net.minecraft.core.BlockPos.STREAM_CODEC, Limit::at, Limit::new);
+    }
+
+    public enum NetworkTier implements snownee.jade.api.StreamServerDataProvider<BlockAccessor, Limit> {
         INSTANCE;
 
         @Override
-        public @Nullable Integer streamData(BlockAccessor accessor) {
-            if (!(accessor.getBlock() instanceof ConduitBlock conduit) || !(network(accessor) instanceof ConduitNetwork<?> network)) {
+        public @Nullable Limit streamData(BlockAccessor accessor) {
+            if (!(accessor.getBlock() instanceof ConduitBlock conduit) || !(network(accessor) instanceof ConduitNetwork<?> network)
+                    || network.getTier().ordinal() >= conduit.getTier().ordinal()) {
                 return null;
             }
-            return network.getTier().ordinal() < conduit.getTier().ordinal() ? network.getTier().ordinal() : null;
+            net.minecraft.core.BlockPos looked = accessor.getPosition(), nearest = null;
+            double best = Double.MAX_VALUE;
+            for (net.minecraft.core.BlockPos member : network.getMembers()) {
+                if (accessor.getLevel().getBlockState(member).getBlock() instanceof ConduitBlock other && other.getTier() == network.getTier()
+                        && member.distSqr(looked) < best) {
+                    best = member.distSqr(looked);
+                    nearest = member;
+                }
+            }
+            return nearest == null ? null : new Limit(network.getTier().ordinal(), nearest);
         }
 
         @Override
-        public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Integer> streamCodec() {
-            return net.minecraft.network.codec.ByteBufCodecs.VAR_INT.cast();
+        public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Limit> streamCodec() {
+            return Limit.CODEC;
         }
 
         @Override

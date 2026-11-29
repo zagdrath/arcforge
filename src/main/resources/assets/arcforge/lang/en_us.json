@@ -897,6 +897,7 @@
   "jade.arcforge.heat": "%s°C · %s / %s HU",
   "jade.arcforge.conduit_rate": "%s · %s",
   "jade.arcforge.conduit_network_limited": "Held to the %s tier's rate by a connected conduit",
+  "jade.arcforge.conduit_network_limited_at": "Nearest one: %s, %s, %s",
   "jade.arcforge.conduit_filter": "Filter %s: %s · %s (%s)",
   "jade.arcforge.conduit_filter.redstone": "  %s: %s",
   "jade.arcforge.conduit_filter.open": "open",

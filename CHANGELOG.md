@@ -99,8 +99,8 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
   short, running slower instead of stopping.
 - **Jade says when a conduit network is held back by a lower tier.** A network runs at its lowest conduit's rate, but
   Jade on an Arcforged conduit only showed the Arcforged rate, so one Tempered conduit joined to the line quietly held
-  every machine on it to 1,024 FE/t. Jade now adds, in red, the rate the whole network really runs at and that a
-  lower-tier conduit is connected.
+  every machine on it to 1,024 FE/t. Jade now adds, in red, the tier the whole network is held to and where the
+  nearest conduit of that tier is ("Nearest one: x, y, z"), on whatever branch of the network it sits.
 
 ## [2.11.0] - 2026-11-29
 
