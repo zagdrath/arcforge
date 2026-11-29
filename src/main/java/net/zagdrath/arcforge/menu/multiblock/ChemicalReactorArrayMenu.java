@@ -68,6 +68,11 @@ public class ChemicalReactorArrayMenu extends MachineMenu {
     }
 
     @Override
+    protected int guiWidth() {
+        return WIDTH;
+    }
+
+    @Override
     protected int statusIndex() {
         return DATA_STATUS;
     }

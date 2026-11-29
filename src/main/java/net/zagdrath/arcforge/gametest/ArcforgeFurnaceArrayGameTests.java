@@ -29,9 +29,9 @@ import net.zagdrath.arcforge.steam.ArcforgeFurnaceArrayLayout;
 import net.zagdrath.arcforge.steam.ArcforgeFurnaceArrayMesh;
 import net.zagdrath.arcforge.steam.ModelMesh;
 
-// The Arcforge Furnace Array: it forms with its ports on the model's spots, makes steel on FE alone with only the recipe's
-// coke, runs three lanes at once, won't turn a mixed-up lane into steel, recycles worn gear by its durability, is sped up
-// by oxygen, and its model stays inside its 48 px cube.
+// The Arcforge Furnace Array: it forms with its ports on the model's spots, makes steel on FE alone with only the
+// recipe's coke, runs three lanes at once, won't turn a mixed-up lane into steel, routes inputs to lanes a recipe can
+// use them in, recycles worn gear by its durability, is sped up by oxygen, and its model stays inside its 48 px cube.
 public final class ArcforgeFurnaceArrayGameTests {
     private static final BlockPos CENTER = new BlockPos(1, 2, 1);
 
@@ -196,6 +196,28 @@ public final class ArcforgeFurnaceArrayGameTests {
                             + slot(array, 0, ArcforgeFurnaceArrayBlockEntity.RESULT));
                     helper.assertTrue(slot(array, 0, ArcforgeFurnaceArrayBlockEntity.METAL).is(Items.IRON_INGOT), "The iron was used");
                     helper.assertTrue(array.cokeCount() == 4, "Coke was used: " + array.cokeCount() + " left");
+                })
+                .thenSucceed();
+    }
+
+    // Inputs go where a recipe can use them: amethyst joins the steel (never twice in one lane) and leaves the Hardened
+    // Alloy alone, which leaves the steel's second additive slot for its nickel plate.
+    static void routesByRecipe(GameTestHelper helper) {
+        build(helper);
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    put(array, 0, ArcforgeFurnaceArrayBlockEntity.METAL, new ItemStack(ModItems.HARDENED_ALLOY.get(), 4));
+                    put(array, 1, ArcforgeFurnaceArrayBlockEntity.METAL, new ItemStack(ModItems.STEEL_INGOT.get(), 4));
+                    CrushingGameTests.insert(array.getItemHandler(null), Items.AMETHYST_SHARD, 4);
+                    CrushingGameTests.insert(array.getItemHandler(null), Items.AMETHYST_SHARD, 4);
+                    CrushingGameTests.insert(array.getItemHandler(null), ModItems.NICKEL_PLATE.get(), 2);
+                    helper.assertTrue(slot(array, 0, ArcforgeFurnaceArrayBlockEntity.ADDITIVE).isEmpty()
+                            && slot(array, 0, ArcforgeFurnaceArrayBlockEntity.ADDITIVE_2).isEmpty(), "The Hardened Alloy took an additive");
+                    ItemStack a = slot(array, 1, ArcforgeFurnaceArrayBlockEntity.ADDITIVE), b = slot(array, 1, ArcforgeFurnaceArrayBlockEntity.ADDITIVE_2);
+                    helper.assertTrue(a.is(Items.AMETHYST_SHARD) && a.getCount() == 8 && b.is(ModItems.NICKEL_PLATE.get()) && b.getCount() == 2,
+                            "The steel lane holds " + a + " and " + b);
                 })
                 .thenSucceed();
     }

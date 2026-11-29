@@ -377,10 +377,9 @@ public class FissionReactorMenu extends MachineMenu {
         return packed < 0 ? 0.0 : (packed & 0xFFFF) / 1000.0;
     }
 
-    // The Upgrades tab hangs off this GUI's own right edge.
     @Override
-    protected int upgradeSlotX() {
-        return WIDTH - 4 + UPGRADE_SLOT_X - 172;
+    protected int guiWidth() {
+        return WIDTH;
     }
 
     public static int packMapSize(int nx, int ny, int nz) {

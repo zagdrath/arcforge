@@ -178,6 +178,12 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Fixed
 
+- The Arcforge Furnace Array put inputs where no recipe could use them: an additive into any lane holding a metal
+  (amethyst under Hardened Alloy), and the same additive into both of a lane's slots, leaving no room for its second
+  (the steel's nickel plate). Each item now goes only to a lane where some recipe uses it with what the lane holds;
+  what's already misplaced has to be taken out by hand.
+- The Arcforge Furnace Array, Chemical Reactor Array and Distillation Array showed their upgrade slots inside the GUI
+  (over the first row) instead of in the Upgrades tab: the slots of every GUI wider than usual now follow its right edge.
 - A Gas Turbine Array re-formed the other way round kept its old Exhaust port on what had become the intake's middle:
   the port did nothing (the exhaust vented), still drew its plate, and the Wrench called it "Not a port position".
   Ports on the end faces now follow the ends round; a saved turbine with the stuck port moves it to the exhaust end

@@ -202,12 +202,13 @@ public class ArcforgeFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity {
 
     // --- Input routing ---
 
-    // Where an item put in through an input face goes, as the Arcforge Furnace routes it, across three lanes: coal coke to
-    // the coke slot (and what doesn't fit there to a metal slot already baking it into Graphite); a metal (or worn gear) to
-    // the lane already holding it, else the emptiest lane with its metal slot free; an additive to the lane already
-    // holding it, else a free additive slot of a lane whose metal some recipe makes with it, else of a lane with metal,
-    // else of the emptiest lane. An item that's both (Silica Dust) is a metal in a lane already holding it as one, an
-    // additive in a lane holding another metal, else a metal. -1: nowhere.
+    // Where an item put in through an input face goes, across three lanes, never where no recipe could use it with what
+    // the lane holds: coal coke to the coke slot (and what doesn't fit there to a metal slot already baking it into
+    // Graphite); first onto the stacks already holding it; then a metal to the emptiest lane whose additives wait for it,
+    // an additive to a lane whose metal (and other additive) some recipe makes with it, never twice in one lane; then a
+    // metal to the emptiest empty lane, an additive no lane holds yet to the emptiest lane without a metal. An item that's
+    // both (Silica Dust) is a metal in a lane already holding it as one, an additive in a lane holding another metal,
+    // else a metal. Empty: nowhere.
     private int[] routeSlots(ItemResource resource) {
         ItemStack stack = resource.toStack(1);
         if (isCoke(stack)) {
@@ -222,63 +223,77 @@ public class ArcforgeFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity {
         boolean metal = MachineRecipes.isArcforgeMetal(level, stack) || MachineRecipes.isRecyclable(level, stack);
         boolean additive = MachineRecipes.isArcforgeAdditive(level, stack);
         List<Integer> slots = new ArrayList<>();
-        if (metal) {
-            for (int lane = 0; lane < LANES; lane++) {
-                if (ItemStack.isSameItemSameComponents(items.getStack(slot(lane, METAL)), stack)) {
-                    slots.add(slot(lane, METAL));
+        boolean heldAsAdditive = false;
+        // Topping up: the stacks already holding it.
+        for (int lane = 0; lane < LANES; lane++) {
+            if (metal && ItemStack.isSameItemSameComponents(items.getStack(slot(lane, METAL)), stack)) {
+                slots.add(slot(lane, METAL));
+            }
+            for (int which : new int[] { ADDITIVE, ADDITIVE_2 }) {
+                if (additive && ItemStack.isSameItemSameComponents(items.getStack(slot(lane, which)), stack)) {
+                    slots.add(slot(lane, which));
+                    heldAsAdditive = true;
                 }
             }
         }
+        // A lane waiting for it: an additive for its metal, a metal for its additives.
         if (additive) {
             for (int lane = 0; lane < LANES; lane++) {
-                for (int which : new int[] { ADDITIVE, ADDITIVE_2 }) {
-                    if (ItemStack.isSameItemSameComponents(items.getStack(slot(lane, which)), stack)) {
-                        slots.add(slot(lane, which));
-                    }
-                }
-            }
-            // Another metal waiting for it.
-            for (int pass = 0; pass < 2; pass++) {
-                for (int lane = 0; lane < LANES; lane++) {
-                    ItemStack held = items.getStack(slot(lane, METAL));
-                    if (held.isEmpty() || ItemStack.isSameItemSameComponents(held, stack)) {
-                        continue;
-                    }
-                    if (pass == 0 && !makesWith(held, stack)) {
-                        continue;
-                    }
-                    for (int which : new int[] { ADDITIVE, ADDITIVE_2 }) {
-                        if (items.getStack(slot(lane, which)).isEmpty() && !slots.contains(slot(lane, which))) {
-                            slots.add(slot(lane, which));
-                            break;
-                        }
-                    }
+                ItemStack held = items.getStack(slot(lane, METAL));
+                int free = freeAdditiveSlot(lane, stack);
+                if (!held.isEmpty() && !ItemStack.isSameItemSameComponents(held, stack) && free >= 0 && !slots.contains(free)) {
+                    slots.add(free);
                 }
             }
         }
         if (metal) {
             for (int lane : emptiestLanes()) {
-                if (items.getStack(slot(lane, METAL)).isEmpty()) {
+                ItemStack a = items.getStack(slot(lane, ADDITIVE)), b = items.getStack(slot(lane, ADDITIVE_2));
+                if (items.getStack(slot(lane, METAL)).isEmpty() && !(a.isEmpty() && b.isEmpty())
+                        && MachineRecipes.arcforgeCouldMake(level, stack, a, b)) {
+                    slots.add(slot(lane, METAL));
+                }
+            }
+            // Else a lane of its own.
+            for (int lane : emptiestLanes()) {
+                if (isEmptyLane(lane)) {
                     slots.add(slot(lane, METAL));
                 }
             }
         }
-        if (additive && !metal) {
+        if (additive && !metal && !heldAsAdditive) {
             for (int lane : emptiestLanes()) {
-                for (int which : new int[] { ADDITIVE, ADDITIVE_2 }) {
-                    if (items.getStack(slot(lane, which)).isEmpty() && !slots.contains(slot(lane, which))) {
-                        slots.add(slot(lane, which));
-                        break;
-                    }
+                int free = freeAdditiveSlot(lane, stack);
+                if (items.getStack(slot(lane, METAL)).isEmpty() && free >= 0 && !slots.contains(free)) {
+                    slots.add(free);
+                    break;
                 }
             }
         }
         return slots.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    // Whether some recipe makes something of this metal with this additive.
-    private boolean makesWith(ItemStack metal, ItemStack additive) {
-        return MachineRecipes.arcforgeMakesWith(level, metal, additive);
+    // A free additive slot of the lane that could take this additive (some recipe makes the lane's metal, if any, with it
+    // and its other additive, if any), or -1.
+    private int freeAdditiveSlot(int lane, ItemStack stack) {
+        ItemStack metal = items.getStack(slot(lane, METAL));
+        ItemStack a = items.getStack(slot(lane, ADDITIVE)), b = items.getStack(slot(lane, ADDITIVE_2));
+        if (a.isEmpty() && MachineRecipes.arcforgeCouldMake(level, metal, stack, b)) {
+            return slot(lane, ADDITIVE);
+        }
+        if (b.isEmpty() && MachineRecipes.arcforgeCouldMake(level, metal, a, stack)) {
+            return slot(lane, ADDITIVE_2);
+        }
+        return -1;
+    }
+
+    private boolean isEmptyLane(int lane) {
+        for (int which = METAL; which <= ADDITIVE_2; which++) {
+            if (!items.getStack(slot(lane, which)).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // The lanes, those holding the fewest items first.

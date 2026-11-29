@@ -597,6 +597,7 @@ public final class ArcforgeGameTests {
         LONG_TESTS.put("arcforge_furnace_array_steel_on_fe", ArcforgeFurnaceArrayGameTests::steelOnFeAlone);
         LONG_TESTS.put("arcforge_furnace_array_three_lanes", ArcforgeFurnaceArrayGameTests::threeLanes);
         LONG_TESTS.put("arcforge_furnace_array_additive_mix_up", ArcforgeFurnaceArrayGameTests::additiveMixUp);
+        LONG_TESTS.put("arcforge_furnace_array_routes_by_recipe", ArcforgeFurnaceArrayGameTests::routesByRecipe);
         LONG_TESTS.put("arcforge_furnace_array_recycles_pickaxes", ArcforgeFurnaceArrayGameTests::recyclesPickaxes);
         LONG_TESTS.put("arcforge_furnace_array_oxygen_boost", ArcforgeFurnaceArrayGameTests::oxygenBoost);
         LONG_TESTS.put("fiberizer_needs_heat", FiberGameTests::fiberizerNeedsHeat);

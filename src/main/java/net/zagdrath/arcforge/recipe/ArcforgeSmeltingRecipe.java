@@ -131,6 +131,16 @@ public record ArcforgeSmeltingRecipe(Counted metal, Optional<Counted> additive, 
         return needed.map(counted -> counted.test(slot)).orElse(slot.isEmpty());
     }
 
+    // Whether two additive slots (either may be empty) could be on their way to this recipe: each holds a different one of
+    // its additives, either way round, however many.
+    public boolean couldTake(ItemStack a, ItemStack b) {
+        return could(additive, a) && could(additive2, b) || could(additive, b) && could(additive2, a);
+    }
+
+    private static boolean could(Optional<Counted> needed, ItemStack slot) {
+        return slot.isEmpty() || needed.map(counted -> counted.is(slot)).orElse(false);
+    }
+
     // Whether the stack is either of the recipe's additives.
     public boolean isAdditive(ItemStack stack) {
         return additive.map(counted -> counted.is(stack)).orElse(false) || additive2.map(counted -> counted.is(stack)).orElse(false);

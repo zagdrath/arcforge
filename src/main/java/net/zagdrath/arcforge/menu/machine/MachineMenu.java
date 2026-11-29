@@ -120,10 +120,15 @@ public abstract class MachineMenu extends AbstractContainerMenu implements Secur
         finish(inventory, 8, inventoryY);
     }
 
+    // The GUI's width (the screen's imageWidth): wider GUIs override it so the Upgrades tab's slots follow their edge.
+    protected int guiWidth() {
+        return 176;
+    }
+
     // Where the first upgrade slot sits: in the Upgrades tab, which hangs 4 px inside the GUI's right edge (a wider GUI
     // moves it out with its edge).
     protected int upgradeSlotX() {
-        return UPGRADE_SLOT_X;
+        return UPGRADE_SLOT_X + guiWidth() - 176;
     }
 
     // For wider GUIs too: the player inventory's left edge at inventoryX (8 on a 176-wide GUI).

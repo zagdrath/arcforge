@@ -329,10 +329,14 @@ public final class MachineRecipes {
                 .anyMatch(holder -> holder.value().metal().is(stack));
     }
 
-    // Whether some Arcforge Furnace recipe makes something of this metal with this additive.
-    public static boolean arcforgeMakesWith(@Nullable Level level, ItemStack metal, ItemStack additive) {
+    // Whether a lane holding this metal (empty: none yet) and these additives could be on its way to some Arcforge Furnace
+    // recipe, or recycles the metal with no additives.
+    public static boolean arcforgeCouldMake(@Nullable Level level, ItemStack metal, ItemStack additive, ItemStack additive2) {
+        if (!metal.isEmpty() && additive.isEmpty() && additive2.isEmpty() && isRecyclable(level, metal)) {
+            return true;
+        }
         return recipes(level).byType(ModRecipes.ARCFORGE_SMELTING.get()).stream()
-                .anyMatch(holder -> holder.value().metal().is(metal) && holder.value().isAdditive(additive));
+                .anyMatch(holder -> (metal.isEmpty() || holder.value().metal().is(metal)) && holder.value().couldTake(additive, additive2));
     }
 
     // Something the Arcforge Furnace Array recycles (see RecyclingRecipe): its metal slots take it too.
