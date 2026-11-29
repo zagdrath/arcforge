@@ -51,6 +51,10 @@ public enum OilfieldProvider implements StreamServerDataProvider<BlockAccessor, 
         }
         List<Component> lines = new ArrayList<>();
         if (accessor.getBlock() instanceof WellHeadBlock) {
+            // What it takes: a gas well a Gas Wellhead, an oil well a Pumpjack.
+            lines.add(WellHeadBlock.isGasWell(accessor.getBlockState())
+                    ? Component.translatable("jade.arcforge.well_head.gas").withStyle(ChatFormatting.AQUA)
+                    : Component.translatable("jade.arcforge.well_head.oil").withStyle(ChatFormatting.GOLD));
             deposit(lines, level, accessor);
             return lines;
         }

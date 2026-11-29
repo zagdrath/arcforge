@@ -145,8 +145,10 @@ public class OilfieldControllerBlock extends BaseEntityBlock implements Oilfield
         controller.checkNow();
         Player player = context.getPlayer();
         if (player != null) {
-            player.sendOverlayMessage(Component.translatable(controller.isFormed()
-                    ? "message.arcforge.oilfield.formed" : "message.arcforge.oilfield.incomplete"));
+            boolean gasWell = !controller.isFormed() && controller instanceof net.zagdrath.arcforge.blockentity.multiblock.PumpjackBlockEntity
+                    && OilfieldStructures.gasWellFor(level, pos) != null;
+            player.sendOverlayMessage(Component.translatable(controller.isFormed() ? "message.arcforge.oilfield.formed"
+                    : gasWell ? "message.arcforge.pumpjack.gas_well" : "message.arcforge.oilfield.incomplete"));
         }
         return InteractionResult.SUCCESS;
     }

@@ -319,7 +319,8 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         usage = 0;
         rate = 0;
         if (unit == null) {
-            status = MachineStatus.NOT_FORMED;
+            // Built round a gas well, it says so: that takes a Gas Wellhead.
+            status = OilfieldStructures.gasWellFor(level, worldPosition) != null ? MachineStatus.GAS_WELL : MachineStatus.NOT_FORMED;
             setRunning(false);
             return;
         }

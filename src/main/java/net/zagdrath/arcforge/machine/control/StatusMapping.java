@@ -33,7 +33,7 @@ public final class StatusMapping {
                     NO_LAPIS, NO_EXPERIENCE, NO_ROD -> MachineStatus.NO_INPUT;
             case FULL, OUTPUT_FULL, TANK_FULL, STEAM_FULL, FRONT_BLOCKED, ASSAY_MISMATCH -> MachineStatus.OUTPUT_BLOCKED;
             case DISABLED, STOPPED, NO_SIGNAL, SWITCHED_OFF -> MachineStatus.DISABLED;
-            case NOT_FORMED -> MachineStatus.NOT_FORMED;
+            case NOT_FORMED, GAS_WELL -> MachineStatus.NOT_FORMED;
             case TOO_HOT, CANNOT_BREAK, CANT_GROW, NO_SKY, FLAMEOUT, INTAKE_SHUT, WAITING_CHUNK,
                     TOO_SHORT, FEED_TOO_RICH, FEED_TOO_LEAN, SCRAMMED, CORE_DAMAGED, WRONG_MODE, ROD_TOO_HOT, DESTROYED, TRIPPED -> MachineStatus.FAULT;
         };

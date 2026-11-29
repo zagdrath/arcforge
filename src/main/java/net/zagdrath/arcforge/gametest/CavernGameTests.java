@@ -234,6 +234,10 @@ final class CavernGameTests {
         Runnable release = OilGameTests.forceChunks(helper, new BlockPos(16, 0, 16));
         OilCaverns.markGenerated(level, bore);
         helper.assertTrue(!test.cavern().holdsOil(test.cavern().topAt(bore.getX(), bore.getZ())), "The top under the bore isn't in the dome");
+        // The Seismic Survey Tool says so before it's drilled.
+        net.minecraft.network.chat.Component well = net.zagdrath.arcforge.item.tool.SeismicSurveyToolItem.wellHere(level, bore);
+        helper.assertTrue(well != null && well.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().equals("message.arcforge.survey.strikes_gas"), "The survey doesn't say it strikes gas here: " + well);
         BlockPos min = bore.offset(-1, 0, -1);
         net.zagdrath.arcforge.multiblock.OilfieldStructures.Rig rig = new net.zagdrath.arcforge.multiblock.OilfieldStructures.Rig(min, Direction.NORTH);
         for (BlockPos part : rig.parts()) {

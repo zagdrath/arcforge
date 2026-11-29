@@ -276,7 +276,7 @@ public class OilDerrickBlockEntity extends MachineBlockEntity implements ShapedP
         boolean gas = false;
         if (top != Integer.MIN_VALUE && top < bore.getY()) {
             target = Math.max(1, bore.getY() - top);
-            gas = deposit.gasCap() && !cavern.holdsOil(top) && OilDeposits.get(level.getServer()).gasRemaining(deposit, level.getSeed()) > 0;
+            gas = OilCaverns.strikesGas(level, deposit, cavern, bore.getX(), bore.getZ());
         } else {
             target = Math.max(1, bore.getY() - deposit.y());
         }

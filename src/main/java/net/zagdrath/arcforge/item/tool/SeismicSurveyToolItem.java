@@ -52,6 +52,10 @@ public class SeismicSurveyToolItem extends Item {
         BlockPos pos = context.getClickedPos();
         SurveyRecord survey = survey(level, pos);
         player.sendSystemMessage(report(survey));
+        Component well = wellHere(level, pos);
+        if (well != null) {
+            player.sendSystemMessage(well);
+        }
         recordOnPaper(player, survey);
         level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 0.35F, 0.5F);
         int cooldown = ArcforgeConfig.SURVEY_COOLDOWN.getAsInt();
@@ -95,6 +99,19 @@ public class SeismicSurveyToolItem extends Item {
         int y = top != Integer.MIN_VALUE ? top : deposit.y();
         return new SurveyRecord(dimension, pos.getX(), pos.getZ(), Optional.of(deposit.kind()), left > 0 ? OilDeposits.roughBuckets(left) : 0L, y,
                 caverns && deposit.sour(), caverns && deposit.gasCap(), caverns && deposit.gasCap() && deposit.heliumRich());
+    }
+
+    // Over a deposit with a gas cap (where the chunk has caverns), what a derrick drilled at this spot strikes: the gas
+    // cap (a gas well, for a Gas Wellhead) or oil (for a Pumpjack). Null elsewhere: there it can only be oil.
+    public static @org.jspecify.annotations.Nullable Component wellHere(ServerLevel level, BlockPos pos) {
+        OilDeposits.Deposit deposit = OilDeposits.at(level, pos);
+        OilCavern cavern = deposit != null ? OilCaverns.cavernAt(level, deposit, pos) : null;
+        if (cavern == null || !deposit.gasCap()) {
+            return null;
+        }
+        return OilCaverns.strikesGas(level, deposit, cavern, pos.getX(), pos.getZ())
+                ? Component.translatable("message.arcforge.survey.strikes_gas").withStyle(ChatFormatting.AQUA)
+                : Component.translatable("message.arcforge.survey.strikes_oil").withStyle(ChatFormatting.GOLD);
     }
 
     // The survey as a chat line.

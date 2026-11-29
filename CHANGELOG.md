@@ -140,6 +140,11 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Changed
 
+- **Gas wells say so.** Over a deposit with a gas cap, the Seismic Survey Tool adds whether a derrick drilled at that
+  spot strikes the gas cap (a gas well, for a Gas Wellhead) or oil (for a Pumpjack): the deposit's "gas cap" trait alone
+  didn't say. A Pumpjack built round a gas well, which it can't form on, shows "Gas well: fit a Gas Wellhead instead" in
+  its GUI and Jade (the Wrench says so too) instead of a silent "Not formed", and Jade on a Well Head says whether it's
+  a gas or an oil well.
 - The Wrench in Rotate mode turns more formed structures round, their ports going with them: the **Steam Turbine
   Array**, **Nuclear Steam Turbine** and **Helium Gas Turbine** swap their ends (the generator to the other end; sneak:
   the walkway to the other long side), as the Gas Turbine Array and HRSG do, and the **cube arrays** (the Arcforge

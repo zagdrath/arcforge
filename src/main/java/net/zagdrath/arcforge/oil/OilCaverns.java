@@ -112,6 +112,16 @@ public final class OilCaverns {
         return OilDeposits.generatedWithCaverns(level, pos) ? cavern(deposit, level.getSeed()) : null;
     }
 
+    // Whether a bore at x, z drilled down to the top of the cavern under it ends in the gas cap's dome while the cap still
+    // holds gas, making a gas well (else it strikes oil). The Oil Derrick and the Seismic Survey Tool both ask this.
+    public static boolean strikesGas(ServerLevel level, OilDeposits.Deposit deposit, @Nullable OilCavern cavern, int x, int z) {
+        if (cavern == null || !deposit.gasCap()) {
+            return false;
+        }
+        int top = cavern.topAt(x, z);
+        return top != Integer.MIN_VALUE && !cavern.holdsOil(top) && OilDeposits.get(level.getServer()).gasRemaining(deposit, level.getSeed()) > 0;
+    }
+
     private static Fluid oil(OilDeposits.Deposit deposit) {
         return deposit.sour() ? ModFluids.SOUR_CRUDE_OIL.get() : ModFluids.CRUDE_OIL.get();
     }

@@ -195,6 +195,28 @@ final class OilGameTests {
         return unit;
     }
 
+    // A Pumpjack built round a gas well doesn't form, and says why (GAS_WELL, not NOT_FORMED); round an oil well it forms.
+    static void pumpjackRefusesGasWell(GameTestHelper helper) {
+        BlockPos gas = new BlockPos(3, 1, 6), oil = new BlockPos(19, 1, 6);
+        Runnable release = forceChunks(helper, gas.offset(-1, 0, -4), gas.offset(1, 0, 4), oil.offset(-1, 0, -4), oil.offset(1, 0, 4));
+        OilfieldStructures.Unit gasUnit = buildPumpjack(helper, gas);
+        place(helper, gasUnit.well(), ModBlocks.WELL_HEAD.get().defaultBlockState().setValue(net.zagdrath.arcforge.block.multiblock.WellHeadBlock.GAS, true));
+        OilfieldStructures.Unit oilUnit = buildPumpjack(helper, oil);
+        helper.startSequence()
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    PumpjackBlockEntity onGas = at(helper, gasUnit.controller(), PumpjackBlockEntity.class);
+                    PumpjackBlockEntity onOil = at(helper, oilUnit.controller(), PumpjackBlockEntity.class);
+                    helper.assertFalse(onGas.isFormed(), "A Pumpjack formed on a gas well");
+                    helper.assertTrue(onGas.getStatus() == net.zagdrath.arcforge.machine.MachineStatus.GAS_WELL,
+                            "On a gas well it shows " + onGas.getStatus() + ", not GAS_WELL");
+                    helper.assertTrue(onOil.isFormed(), "The Pumpjack on the oil well didn't form");
+                    helper.assertTrue(onOil.getStatus() != net.zagdrath.arcforge.machine.MachineStatus.GAS_WELL, "The oil well's Pumpjack shows GAS_WELL");
+                    release.run();
+                })
+                .thenSucceed();
+    }
+
     // Speed upgrades multiply a Pumpjack's rate and FE/t by 1 + speedUpgradeBonus x n: none pumps pumpPerTick (60 mB/t)
     // for energyPerTick, all 8 four times both (240 mB/t for 240 FE/t by default), from a full deposit.
     static void pumpjackSpeedUpgrades(GameTestHelper helper) {
