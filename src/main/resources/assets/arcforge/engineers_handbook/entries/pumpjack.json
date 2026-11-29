@@ -10,7 +10,7 @@
   "pages": [
     {
       "type": "text",
-      "text": "Pumps Crude Oil (or Sour Crude Oil, from a sour deposit) out of the deposit under a Well Head. It can't be built on a gas well.\n# Building\nA skid of Pumpjack Casings 3 wide and 5 long round the Well Head, which is the middle of one end; the Pumpjack Controller in the middle of the other end, facing away from the well; and three more Pumpjack Casings stacked on the middle of the skid as the Samson post. Formed, it becomes a pumpjack: the walking beam nods on its post, the horse head working the well and the cranks turning at the far end."
+      "text": "Pumps Crude Oil (or Sour Crude Oil, from a sour deposit) out of the deposit under a Well Head. Over a deposit with a gas cap it gives the cap's gas first, flowing under its own pressure with no FE and the beam still; the oil comes once the cap is spent.\n# Building\nA skid of Pumpjack Casings 3 wide and 5 long round the Well Head, which is the middle of one end; the Pumpjack Controller in the middle of the other end, facing away from the well; and three more Pumpjack Casings stacked on the middle of the skid as the Samson post. Formed, it becomes a pumpjack: the walking beam nods on its post, the horse head working the well and the cranks turning at the far end."
     },
     {
       "type": "text",
@@ -18,7 +18,7 @@
     },
     {
       "type": "text",
-      "text": "# Ports\nA new pumpjack has no ports: set them with the Wrench in Port mode.\n- Output: Crude Oil (or Sour Crude Oil) out (it pushes it out on its own).\n- Energy: FE in.\nIt also fills buckets put in its bucket slot."
+      "text": "# Ports\nA new pumpjack has no ports: set them with the Wrench in Port mode.\n- Output: the gas cap's gas, then Crude Oil (or Sour Crude Oil), out (it pushes it out on its own: use a Pressurized Conduit or a Flare Stack for the gas).\n- Energy: FE in.\nIt also fills buckets put in its bucket slot."
     },
     {
       "type": "multiblock",

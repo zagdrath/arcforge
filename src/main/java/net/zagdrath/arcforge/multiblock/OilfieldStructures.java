@@ -198,22 +198,9 @@ public final class OilfieldStructures {
         return null;
     }
 
-    // A gas well where a pumpjack controlled from controller would stand (the middle of the skid's far end, any way
-    // round), or null: a Pumpjack won't form on one, so its controller says so (MachineStatus.GAS_WELL).
-    public static @Nullable BlockPos gasWellFor(Level level, BlockPos controller) {
-        for (Direction back : candidates(level, controller)) {
-            BlockPos well = controller.relative(back.getOpposite(), UNIT_LENGTH - 1);
-            if (level.isLoaded(well) && net.zagdrath.arcforge.block.multiblock.WellHeadBlock.isGasWell(level.getBlockState(well))) {
-                return well;
-            }
-        }
-        return null;
-    }
-
     private static boolean isValid(Level level, Unit unit, BlockPos controller, @Nullable Unit current) {
-        // A gas well takes a Gas Wellhead, not a Pumpjack.
-        if (!level.isLoaded(unit.well()) || !level.getBlockState(unit.well()).is(ModBlocks.WELL_HEAD.get())
-                || net.zagdrath.arcforge.block.multiblock.WellHeadBlock.isGasWell(level.getBlockState(unit.well()))) {
+        // Any well: over a gas cap it flows the gas first (see PumpjackBlockEntity).
+        if (!level.isLoaded(unit.well()) || !level.getBlockState(unit.well()).is(ModBlocks.WELL_HEAD.get())) {
             return false;
         }
         for (BlockPos pos : unit.parts()) {

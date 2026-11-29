@@ -267,21 +267,19 @@ public class OilDerrickBlockEntity extends MachineBlockEntity implements ShapedP
             target = 0;
             return MachineStatus.NO_OIL;
         }
-        // Over a cavern (in chunks generated with them), down to the top of the cavern under the bore: into the gas cap's
-        // dome when it reaches the bore and still holds gas, which makes a gas well. Elsewhere, down to the deposit's
-        // depth, as it always was.
+        // Over a cavern (in chunks generated with them), down to the top of the cavern under the bore; elsewhere, down to
+        // the deposit's depth, as it always was. Every well is the same: over a gas cap that still holds gas, the gas comes
+        // first (OilDeposits.gasFirst), wherever it was drilled.
         BlockPos bore = rig.bore();
         OilCavern cavern = OilCaverns.cavernAt(level, deposit, bore);
         int top = cavern != null ? cavern.topAt(bore.getX(), bore.getZ()) : Integer.MIN_VALUE;
-        boolean gas = false;
         if (top != Integer.MIN_VALUE && top < bore.getY()) {
             target = Math.max(1, bore.getY() - top);
-            gas = OilCaverns.strikesGas(level, deposit, cavern, bore.getX(), bore.getZ());
         } else {
             target = Math.max(1, bore.getY() - deposit.y());
         }
         if (depth >= target) {
-            strike(level, gas);
+            strike(level, OilDeposits.gasFirst(level, deposit, bore));
             return MachineStatus.FINISHED;
         }
         if (!controlState.isEnabled() || !redstoneMode.canRun(powered)) {
@@ -356,8 +354,7 @@ public class OilDerrickBlockEntity extends MachineBlockEntity implements ShapedP
         handedBack.add(new ItemStack(ModItems.DERRICK_CASING.get(), casings));
         handedBack.add(new ItemStack(ModItems.DERRICK_FRAME.get(), frames));
         handedBack.add(new ItemStack(ModItems.OIL_DERRICK_CONTROLLER.get()));
-        level.setBlock(bore, ModBlocks.WELL_HEAD.get().defaultBlockState().setValue(net.zagdrath.arcforge.block.multiblock.WellHeadBlock.GAS, gas),
-                Block.UPDATE_ALL);
+        level.setBlock(bore, ModBlocks.WELL_HEAD.get().defaultBlockState(), Block.UPDATE_ALL);
         for (ItemStack stack : handedBack) {
             if (!stack.isEmpty()) {
                 Block.popResource(level, bore.above(), stack);

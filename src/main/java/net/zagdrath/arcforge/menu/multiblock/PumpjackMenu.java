@@ -36,8 +36,15 @@ public class PumpjackMenu extends MachineMenu {
     public static final int DATA_STATUS = 9;
     public static final int DATA_REDSTONE_MODE = 10;
     public static final int DATA_SIDE_CONFIG = 11;
-    // 1 when its tank holds (or, empty, its deposit gives) Sour Crude Oil.
+    // What its tank holds (or, empty, its well gives): see fluidCode.
     public static final int DATA_SOUR = 12;
+
+    // 0 Crude Oil, 1 Sour Crude Oil, 2 Natural Gas, 3 Helium-Rich Natural Gas (the gas cap's, flowing first).
+    public static int fluidCode(net.minecraft.world.level.material.Fluid fluid) {
+        return fluid == net.zagdrath.arcforge.registry.ModFluids.SOUR_CRUDE_OIL.get() ? 1
+                : fluid == net.zagdrath.arcforge.registry.ModFluids.NATURAL_GAS.get() ? 2
+                : fluid == net.zagdrath.arcforge.registry.ModFluids.HELIUM_RICH_NATURAL_GAS.get() ? 3 : 0;
+    }
     public static final int DATA_VALUES = 13;
 
     // Slot positions as the Electric Pump's.
@@ -97,7 +104,12 @@ public class PumpjackMenu extends MachineMenu {
 
     // What it pumps: Crude Oil or Sour Crude Oil.
     public net.minecraft.world.level.material.Fluid getOil() {
-        return value(DATA_SOUR) != 0 ? net.zagdrath.arcforge.registry.ModFluids.SOUR_CRUDE_OIL.get() : net.zagdrath.arcforge.registry.ModFluids.CRUDE_OIL.get();
+        return switch (value(DATA_SOUR)) {
+            case 1 -> net.zagdrath.arcforge.registry.ModFluids.SOUR_CRUDE_OIL.get();
+            case 2 -> net.zagdrath.arcforge.registry.ModFluids.NATURAL_GAS.get();
+            case 3 -> net.zagdrath.arcforge.registry.ModFluids.HELIUM_RICH_NATURAL_GAS.get();
+            default -> net.zagdrath.arcforge.registry.ModFluids.CRUDE_OIL.get();
+        };
     }
 
     public double getRate() {

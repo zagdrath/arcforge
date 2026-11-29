@@ -22,7 +22,24 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.1** (patch: the arrays' Energy bays keep up with Speed upgrades, and Jade shows a conduit network held back by a lower tier).
+Suggested version: **2.12.0** (minor: gas caps give their gas first, from any well; plus the arrays' Energy bays keeping up with Speed upgrades and Jade showing a conduit network held back by a lower tier).
+
+### Changed
+
+- **Gas first, then oil.** A deposit's gas cap no longer makes some wells gas wells and others oil wells by where they
+  were drilled: while the cap holds gas, every well on the deposit gives the gas and no oil. A Pumpjack round any well
+  flows it under the cap's own pressure, as a Gas Wellhead does (500 mB/t from a full cap, falling to 15%), with its beam
+  still and no FE ("Flowing gas cap"); once the cap is spent it pumps the oil as before. Its Output port now takes
+  Pressurized Conduits. Don't want the gas? Flare it (a Flare Stack burns 1,000 mB/t) to get to the oil sooner. The Gas
+  Wellhead fits on any Well Head and flows a cap's gas as before, and a Pumpjack now forms on a Well Head that was a gas
+  well. The Seismic Survey Tool and Jade on a Well Head say when the gas comes first and roughly how much is left, and an
+  Oil Derrick striking such a deposit says so.
+
+### Upgrading
+
+- A Pumpjack already pumping oil from a deposit whose gas cap still holds gas switches to the gas when this loads, and
+  stops when its tank fills with gas if its Output port only feeds liquid pipes. Give it a Pressurized Conduit or a
+  Flare Stack, or let a Gas Wellhead on another well empty the cap.
 
 ### Fixed
 

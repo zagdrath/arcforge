@@ -208,9 +208,9 @@ public enum MachineStatus {
     WAITING_SHUTDOWN("waiting_shutdown", "led_idle"),
     // The Electron Beam Accelerator at work.
     IRRADIATING("irradiating", "led_running"),
-    // A Pumpjack built round a gas well, which takes a Gas Wellhead instead: it won't form. (Last: the Arc Quarry
-    // saves its status by ordinal.)
-    GAS_WELL("gas_well", "led_blocked");
+    // A Pumpjack over a deposit whose gas cap still holds gas: it flows the gas first, under the cap's pressure and with
+    // no FE, before any oil. (Last: the Arc Quarry saves its status by ordinal.)
+    FLOWING_GAS("flowing_gas", "led_running");
 
     private final String name;
     private final String led;

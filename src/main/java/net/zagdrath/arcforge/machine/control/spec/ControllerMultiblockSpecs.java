@@ -230,7 +230,7 @@ public final class ControllerMultiblockSpecs {
                 .slot(PumpjackBlockEntity.SLOT_BUCKET_IN, SlotRole.INPUT)
                 .slot(PumpjackBlockEntity.SLOT_BUCKET_OUT, SlotRole.OUTPUT)
                 .items(PumpjackBlockEntity::getItems, be -> be.getItemHandler(null))
-                .liquidTank(SlotRole.OUTPUT, PumpjackBlockEntity::getCrude)
+                .tank(SlotRole.OUTPUT, PumpjackBlockEntity::getCrude)
                 .build());
 
         // A plain block entity: its status is the one it works out each tick. Its heat is a bare °C with no heat

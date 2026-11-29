@@ -542,7 +542,6 @@ public final class ArcforgeGameTests {
         OIL_TESTS.put("oil_derrick_strikes_oil", OilGameTests::derrickStrikesOil);
         OIL_TESTS.put("oil_pumpjack_pumps", OilGameTests::pumpjackPumps);
         OIL_TESTS.put("oil_pumpjack_speed_upgrades", OilGameTests::pumpjackSpeedUpgrades);
-        OIL_TESTS.put("oil_pumpjack_refuses_gas_well", OilGameTests::pumpjackRefusesGasWell);
         TESTS.put("oil_crude_oil_fluids", OilGameTests::crudeOilFluids);
         TESTS.put("oil_cavern_shape", CavernGameTests::cavernShape);
         TESTS.put("oil_deposit_traits", CavernGameTests::depositTraits);

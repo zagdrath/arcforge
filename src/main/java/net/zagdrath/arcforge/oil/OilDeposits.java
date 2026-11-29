@@ -588,6 +588,29 @@ public final class OilDeposits extends SavedData {
         return Math.max(0L, gasAmount(deposit, seed) - gasExtracted(deposit));
     }
 
+    // Whether the deposit under pos shows a gas cap there (it has one, and the chunk was generated with caverns).
+    public static boolean hasGasCap(ServerLevel level, Deposit deposit, BlockPos pos) {
+        return deposit.gasCap() && generatedWithCaverns(level, pos);
+    }
+
+    // Gas first, then oil: while the deposit's gas cap still holds gas, every well on the deposit gives that gas (a
+    // Pumpjack flows it under the cap's pressure, as a Gas Wellhead does) and no oil; once the cap is spent, the oil.
+    public static boolean gasFirst(ServerLevel level, Deposit deposit, BlockPos pos) {
+        return hasGasCap(level, deposit, pos) && get(level.getServer()).gasRemaining(deposit, level.getSeed()) > 0;
+    }
+
+    // mB/t a gas cap flows out of one well under its own pressure: gasWellhead.flowPerTick from a full cap, slowing in a
+    // straight line to minShare of that as it empties; tricklePerSecond / 20 once it's spent.
+    public double gasFlowRate(Deposit deposit, long seed) {
+        long full = gasAmount(deposit, seed), left = gasRemaining(deposit, seed);
+        double trickle = ArcforgeConfig.GAS_WELLHEAD_TRICKLE.getAsInt() / 20.0;
+        if (left <= 0 || full <= 0) {
+            return trickle;
+        }
+        double minShare = ArcforgeConfig.GAS_WELLHEAD_MIN_SHARE.getAsDouble();
+        return Math.max(trickle, ArcforgeConfig.GAS_WELLHEAD_RATE.getAsInt() * (minShare + (1.0 - minShare) * left / (double) full));
+    }
+
     // Takes up to amount mB of gas out of the deposit's cap, and gives how much it had.
     public long takeGas(Deposit deposit, long seed, long amount) {
         long taken = Math.min(amount, gasRemaining(deposit, seed));

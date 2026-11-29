@@ -585,9 +585,12 @@ world seed, so existing worlds have them too, and every well over a deposit draw
 never runs dry: each Pumpjack on it still gets a trickle (`multiblocks.pumpjack.tricklePerSecond`, 40 mB a second).
 
 **Gas caps.** Some deposits (`world.oilDeposits.gasCapChance`) have a gas cap: the dome at the top of the cavern holds
-5,000 mB of Natural Gas a block (`gasPerBlock`). Drilled into the dome, the Oil Derrick makes a gas well, and a **Gas
-Wellhead** on it flows Natural Gas with no FE: 500 mB/t from a full cap (`multiblocks.gasWellhead.flowPerTick`),
-slowing in a straight line to 15% of that as it empties, then 40 mB a second for good. About ten full wells feed a
+5,000 mB of Natural Gas a block (`gasPerBlock`). The gas comes first: while the cap holds gas,
+every well on the deposit gives the gas and no oil, wherever it was drilled. A **Gas Wellhead** on a well (or a
+Pumpjack round it, beam still and using no FE) flows it under the cap's own pressure: 500 mB/t from a full cap (`multiblocks.gasWellhead.flowPerTick`),
+slowing in a straight line to 15% of that as it empties. Once the cap is spent a Pumpjack pumps the oil (a Gas Wellhead
+keeps a trickle of 40 mB a second). Don't want the gas? Send it to a Flare Stack (1,000 mB/t) to get to the oil sooner. The
+Seismic Survey Tool and Jade on a Well Head say when the gas comes first, and how much is left. About ten full wells feed a
 7×7×21 Gas Turbine Array (285,833 HU/t at 55 HU a mB).
 
 **Seismic Survey Tool.** Use it on the ground: it tells you whether there's oil under the chunk, its kind, roughly how

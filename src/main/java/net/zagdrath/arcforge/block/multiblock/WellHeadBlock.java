@@ -21,9 +21,10 @@ import net.zagdrath.arcforge.multiblock.OilfieldStructures;
 
 // The Well Head: what an Oil Derrick leaves capping the hole when it strikes oil (a flanged casing head, a valve tree
 // with a stuffing box on top, and a side outlet with a valve and handwheel). A Pumpjack is built round it. It can't be
-// carried off: broken, it's gone, and so is the hole. Drilled into a deposit's gas cap, it's a gas well (GAS): a Gas
-// Wellhead goes on top of it instead of a Pumpjack round it.
+// carried off: broken, it's gone, and so is the hole. Every well is the same: over a deposit with a gas cap it gives the
+// cap's gas first, then oil (OilDeposits.gasFirst), to a Pumpjack round it or a Gas Wellhead on top.
 public class WellHeadBlock extends Block {
+    // Kept so worlds from before gas-first load as they were: a derrick no longer sets it, and nothing reads it.
     public static final BooleanProperty GAS = BooleanProperty.create("gas");
 
     // Its shape follows the model (tools/WellHeadModelGen.java): the casing head, the valve tree and stuffing box, the
@@ -41,8 +42,8 @@ public class WellHeadBlock extends Block {
         builder.add(GAS);
     }
 
-    public static boolean isGasWell(BlockState state) {
-        return state.getBlock() instanceof WellHeadBlock && state.getValue(GAS);
+    public static boolean isWell(BlockState state) {
+        return state.getBlock() instanceof WellHeadBlock;
     }
 
     @Override

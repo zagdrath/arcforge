@@ -32,9 +32,10 @@ import net.zagdrath.arcforge.registry.ModFluids;
 import net.zagdrath.arcforge.transfer.AutomationResourceHandler;
 import net.zagdrath.arcforge.transfer.fluid.FilteredFluidTank;
 
-// The Gas Wellhead: on a gas well, it flows Natural Gas out of the deposit's gas cap under the cap's own pressure, with
-// no FE: gasWellhead.flowPerTick mB/t from a full cap, slowing in a straight line to minShare of that as it empties,
-// and tricklePerSecond mB/s once it's spent, for good (as a Pumpjack's oil). Several on one cap share it. The gas goes
+// The Gas Wellhead: on any well over a deposit with a gas cap, it flows Natural Gas out of the cap under the cap's own
+// pressure, with no FE (OilDeposits.gasFlowRate): gasWellhead.flowPerTick mB/t from a full cap, slowing in a straight
+// line to minShare of that as it empties, and tricklePerSecond mB/s once it's spent, for good (swap in a Pumpjack then
+// for the oil). Several on one cap share it, with any Pumpjacks flowing it. The gas goes
 // into its tank and out of its flow line (the face it faces) into whatever takes it there; nothing goes in.
 public class GasWellheadBlockEntity extends BlockEntity implements ConduitConnectable {
     private final FilteredFluidTank tank;
@@ -55,8 +56,12 @@ public class GasWellheadBlockEntity extends BlockEntity implements ConduitConnec
     public void serverTick(ServerLevel level) {
         rate = 0.0;
         BlockPos well = worldPosition.below();
-        onWell = WellHeadBlock.isGasWell(level.getBlockState(well));
-        OilDeposits.Deposit deposit = onWell ? OilDeposits.at(level, well) : null;
+        // Any well over a deposit with a gas cap (see OilDeposits.gasFirst); spent, it keeps the trickle.
+        OilDeposits.Deposit deposit = WellHeadBlock.isWell(level.getBlockState(well)) ? OilDeposits.at(level, well) : null;
+        onWell = deposit != null && OilDeposits.hasGasCap(level, deposit, well);
+        if (!onWell) {
+            deposit = null;
+        }
         if (deposit != null && tank.getSpace() > 0) {
             flow(level, deposit, well);
         }
@@ -68,16 +73,9 @@ public class GasWellheadBlockEntity extends BlockEntity implements ConduitConnec
 
     private void flow(ServerLevel level, OilDeposits.Deposit deposit, BlockPos well) {
         OilDeposits deposits = OilDeposits.get(level.getServer());
-        long full = OilDeposits.gasAmount(deposit, level.getSeed());
         long left = deposits.gasRemaining(deposit, level.getSeed());
-        double max = ArcforgeConfig.GAS_WELLHEAD_RATE.getAsInt();
         double trickle = ArcforgeConfig.GAS_WELLHEAD_TRICKLE.getAsInt() / 20.0;
-        if (left > 0 && full > 0) {
-            double minShare = ArcforgeConfig.GAS_WELLHEAD_MIN_SHARE.getAsDouble();
-            rate = Math.max(trickle, max * (minShare + (1.0 - minShare) * left / (double) full));
-        } else {
-            rate = trickle;
-        }
+        rate = deposits.gasFlowRate(deposit, level.getSeed());
         pending = Math.min(pending + rate, rate + 1.0);
         int whole = (int) Math.min(tank.getSpace(), Math.floor(pending));
         if (whole <= 0) {

@@ -224,8 +224,9 @@ final class CavernGameTests {
         helper.succeed();
     }
 
-    // Drilled into a gas cap's dome, the Oil Derrick makes a gas well; a Gas Wellhead on it flows Natural Gas with no FE
-    // and a Pumpjack can't be built there.
+    // Gas first: drilled over a deposit whose gas cap holds gas, the Oil Derrick leaves a plain well; a Gas Wellhead on it
+    // flows the cap's Natural Gas with no FE, and so does a Pumpjack round it (beam still, no FE) until the cap is spent,
+    // when the Pumpjack pumps oil.
     static void gasWell(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         // The cavern's top cell (in the dome) is three blocks under the rig floor, its dome big enough not to run dry here.
@@ -234,10 +235,10 @@ final class CavernGameTests {
         Runnable release = OilGameTests.forceChunks(helper, new BlockPos(16, 0, 16));
         OilCaverns.markGenerated(level, bore);
         helper.assertTrue(!test.cavern().holdsOil(test.cavern().topAt(bore.getX(), bore.getZ())), "The top under the bore isn't in the dome");
-        // The Seismic Survey Tool says so before it's drilled.
+        // The Seismic Survey Tool says the gas comes first.
         net.minecraft.network.chat.Component well = net.zagdrath.arcforge.item.tool.SeismicSurveyToolItem.wellHere(level, bore);
         helper.assertTrue(well != null && well.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
-                && t.getKey().equals("message.arcforge.survey.strikes_gas"), "The survey doesn't say it strikes gas here: " + well);
+                && t.getKey().equals("message.arcforge.survey.gas_first"), "The survey doesn't say the gas comes first: " + well);
         BlockPos min = bore.offset(-1, 0, -1);
         net.zagdrath.arcforge.multiblock.OilfieldStructures.Rig rig = new net.zagdrath.arcforge.multiblock.OilfieldStructures.Rig(min, Direction.NORTH);
         for (BlockPos part : rig.parts()) {
@@ -258,7 +259,8 @@ final class CavernGameTests {
                 })
                 .thenIdle(ticks * 3 + 10)
                 .thenExecute(() -> {
-                    helper.assertTrue(WellHeadBlock.isGasWell(level.getBlockState(bore)), "It didn't strike gas: " + level.getBlockState(bore));
+                    helper.assertTrue(WellHeadBlock.isWell(level.getBlockState(bore)) && !level.getBlockState(bore).getValue(WellHeadBlock.GAS),
+                            "It didn't leave a plain well: " + level.getBlockState(bore));
                     level.setBlock(bore.above(), ModBlocks.GAS_WELLHEAD.get().defaultBlockState().setValue(GasWellheadBlock.FACING, Direction.EAST),
                             Block.UPDATE_ALL);
                 })
@@ -299,7 +301,8 @@ final class CavernGameTests {
                     double trickle = ArcforgeConfig.GAS_WELLHEAD_TRICKLE.getAsInt() / 20.0;
                     helper.assertTrue(Math.abs(wellhead.getRate() - trickle) < 1.0E-6, "A spent cap flows " + wellhead.getRate() + " mB/t");
                     level.setBlock(bore.above(), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    // A pumpjack round a gas well doesn't form.
+                    // A full cap again, and a Pumpjack round the same well.
+                    OilDeposits.get(level.getServer()).setGasExtracted(test.deposit(), 0);
                     net.zagdrath.arcforge.multiblock.OilfieldStructures.Unit unit = new net.zagdrath.arcforge.multiblock.OilfieldStructures.Unit(bore,
                             Direction.SOUTH);
                     for (BlockPos part : unit.parts()) {
@@ -309,11 +312,32 @@ final class CavernGameTests {
                                 : ModBlocks.PUMPJACK_CASING.get().defaultBlockState(), Block.UPDATE_ALL);
                     }
                 })
-                .thenIdle(3)
+                .thenIdle(20)
                 .thenExecute(() -> {
                     BlockPos controller = new net.zagdrath.arcforge.multiblock.OilfieldStructures.Unit(bore, Direction.SOUTH).controller();
-                    helper.assertTrue(level.getBlockEntity(controller) instanceof PumpjackBlockEntity pumpjack && !pumpjack.isFormed(),
-                            "A pumpjack formed on a gas well");
+                    helper.assertTrue(level.getBlockEntity(controller) instanceof PumpjackBlockEntity, "No pumpjack controller");
+                    PumpjackBlockEntity pumpjack = (PumpjackBlockEntity) level.getBlockEntity(controller);
+                    helper.assertTrue(pumpjack.isFormed(), "A pumpjack didn't form on the well");
+                    // The gas first, with no FE (it has none): the cap's Natural Gas, and no oil taken.
+                    helper.assertTrue(pumpjack.getEnergy().getAmountAsInt() == 0, "The pumpjack has FE");
+                    helper.assertTrue(pumpjack.getStatus() == net.zagdrath.arcforge.machine.MachineStatus.FLOWING_GAS,
+                            "Over a full cap it shows " + pumpjack.getStatus());
+                    helper.assertTrue(pumpjack.getCrude().getAmount() > 0 && pumpjack.getCrude().getResource(0).is(ModFluids.NATURAL_GAS.get()),
+                            "It holds " + pumpjack.getCrude().getAmount() + " mB of " + pumpjack.getCrude().getResource(0));
+                    OilDeposits deposits = OilDeposits.get(level.getServer());
+                    helper.assertTrue(deposits.remaining(test.deposit()) == test.deposit().amount(), "Oil came out while the cap held gas");
+                    // The cap spent: with its gas gone out and FE in, it pumps oil.
+                    deposits.setGasExtracted(test.deposit(), OilDeposits.gasAmount(test.deposit(), level.getSeed()));
+                    pumpjack.getCrude().set(0, FluidResource.EMPTY, 0);
+                    pumpjack.getEnergy().set(pumpjack.getEnergy().getCapacityAsInt());
+                })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    BlockPos controller = new net.zagdrath.arcforge.multiblock.OilfieldStructures.Unit(bore, Direction.SOUTH).controller();
+                    PumpjackBlockEntity pumpjack = (PumpjackBlockEntity) level.getBlockEntity(controller);
+                    helper.assertTrue(pumpjack.getStatus() == net.zagdrath.arcforge.machine.MachineStatus.PUMPING, "With the cap spent it shows " + pumpjack.getStatus());
+                    helper.assertTrue(pumpjack.getCrude().getAmount() > 0 && pumpjack.getCrude().getResource(0).is(ModFluids.CRUDE_OIL.get()),
+                            "It holds " + pumpjack.getCrude().getAmount() + " mB of " + pumpjack.getCrude().getResource(0));
                     clear(helper, test);
                     release.run();
                 })

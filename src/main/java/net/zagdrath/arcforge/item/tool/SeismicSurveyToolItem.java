@@ -101,17 +101,16 @@ public class SeismicSurveyToolItem extends Item {
                 caverns && deposit.sour(), caverns && deposit.gasCap(), caverns && deposit.gasCap() && deposit.heliumRich());
     }
 
-    // Over a deposit with a gas cap (where the chunk has caverns), what a derrick drilled at this spot strikes: the gas
-    // cap (a gas well, for a Gas Wellhead) or oil (for a Pumpjack). Null elsewhere: there it can only be oil.
+    // Over a deposit whose gas cap still holds gas (OilDeposits.gasFirst), that every well on it gives that gas first,
+    // and roughly how much. Null elsewhere: a well there gives oil from the start. Jade shows it on a Well Head too.
     public static @org.jspecify.annotations.Nullable Component wellHere(ServerLevel level, BlockPos pos) {
         OilDeposits.Deposit deposit = OilDeposits.at(level, pos);
-        OilCavern cavern = deposit != null ? OilCaverns.cavernAt(level, deposit, pos) : null;
-        if (cavern == null || !deposit.gasCap()) {
+        if (deposit == null || !OilDeposits.gasFirst(level, deposit, pos)) {
             return null;
         }
-        return OilCaverns.strikesGas(level, deposit, cavern, pos.getX(), pos.getZ())
-                ? Component.translatable("message.arcforge.survey.strikes_gas").withStyle(ChatFormatting.AQUA)
-                : Component.translatable("message.arcforge.survey.strikes_oil").withStyle(ChatFormatting.GOLD);
+        long left = OilDeposits.get(level.getServer()).gasRemaining(deposit, level.getSeed());
+        return Component.translatable("message.arcforge.survey.gas_first", String.format(Locale.ROOT, "%,d", OilDeposits.roughBuckets(left)))
+                .withStyle(ChatFormatting.AQUA);
     }
 
     // The survey as a chat line.

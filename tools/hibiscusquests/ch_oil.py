@@ -54,7 +54,7 @@ ch.q("sour_crude", "Sour Crude", "sour_crude_oil_bucket",
      rewards=[item("sulfur_dust", 8), xp(5)], items=["sour_crude_oil_bucket"])
 
 ch.q("gas_well", "Natural Gas", "gas_wellhead",
-     "Drill a deposit with a gas cap (or a pure gas deposit) and the derrick strikes gas. A Gas Wellhead (comparator, Steel "
+     "A deposit with a gas cap gives its gas first, from any well drilled into it. A Gas Wellhead (comparator, Steel "
      "Pipes, steel gear and plate) on the Well Head gives 500 mB/t of Natural Gas for no FE at all, straight into "
      "Pressurized Conduits. It burns in the Gas Turbine and the Firebox Array, feeds the Steam Methane Reformer and the "
      "Steam Cracker.",

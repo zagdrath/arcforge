@@ -65,7 +65,10 @@ import net.zagdrath.arcforge.transfer.fluid.FilteredFluidTank;
 import net.zagdrath.arcforge.transfer.item.MachineItemHandler;
 import net.zagdrath.arcforge.upgrade.UpgradeType;
 
-// The Pumpjack (see OilfieldStructures.Unit), run by its controller. Built on a Well Head (not a gas well), it pumps
+// The Pumpjack (see OilfieldStructures.Unit), run by its controller. Built on a Well Head over a deposit whose gas cap
+// still holds gas (OilDeposits.gasFirst), it first flows that gas (Natural Gas, or Helium-Rich) under the cap's own
+// pressure, as a Gas Wellhead does, with no FE and the beam still (FLOWING_GAS): flare it if it isn't wanted. Once the
+// cap is spent (and the gas has left its tank), it pumps
 // Crude Oil (Sour Crude Oil from a sour deposit, in chunks generated with caverns) out of the deposit under it (see
 // OilDeposits): from the whole deposit, so from all of a cavern, whose oil level falls to match (see OilCaverns). It
 // takes pumpjack.energyPerTick FE/t: pumpPerTick mB/t from a full deposit, slowing in a straight line to minShare of
@@ -112,7 +115,9 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
                 new SideConfig(SideMode.NONE, SideMode.NONE, SideMode.NONE, SideMode.NONE, SideMode.NONE, SideMode.NONE), SIDE_MODES);
         this.energy = new ConsumerEnergyHandler(ArcforgeConfig.PUMPJACK_ENERGY_CAPACITY.getAsInt(), ArcforgeConfig.PUMPJACK_MAX_INPUT.getAsInt(),
                 this::setChanged);
-        this.crude = new FilteredFluidTank(ArcforgeConfig.PUMPJACK_TANK_CAPACITY.getAsInt(), resource -> resource.is(ModFluids.CRUDE_OIL.get()) || resource.is(ModFluids.SOUR_CRUDE_OIL.get()),
+        // One tank for what the well gives: the gas cap's gas first, then oil.
+        this.crude = new FilteredFluidTank(ArcforgeConfig.PUMPJACK_TANK_CAPACITY.getAsInt(), resource -> resource.is(ModFluids.CRUDE_OIL.get())
+                || resource.is(ModFluids.SOUR_CRUDE_OIL.get()) || resource.is(ModFluids.NATURAL_GAS.get()) || resource.is(ModFluids.HELIUM_RICH_NATURAL_GAS.get()),
                 this::setChanged);
         this.crudeOutput = new AutomationResourceHandler<>(crude, index -> false, index -> true);
         this.bucketAutomation = new AutomationResourceHandler<>(items, slot -> slot == SLOT_BUCKET_IN, slot -> slot == SLOT_BUCKET_OUT);
@@ -132,7 +137,7 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
                     case PumpjackMenu.DATA_STATUS -> status.ordinal();
                     case PumpjackMenu.DATA_REDSTONE_MODE -> redstoneMode.ordinal();
                     case PumpjackMenu.DATA_SIDE_CONFIG -> packedSides();
-                    case PumpjackMenu.DATA_SOUR -> oil() == ModFluids.SOUR_CRUDE_OIL.get() ? 1 : 0;
+                    case PumpjackMenu.DATA_SOUR -> PumpjackMenu.fluidCode(oil());
                     default -> 0;
                 };
             }
@@ -148,8 +153,8 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         return new MachineItemHandler(MACHINE_SLOTS, PumpjackBlockEntity::isItemValid, UPGRADES, () -> {});
     }
 
-    // What it pumps (or has in its tank): Sour Crude Oil from a sour deposit in chunks generated with caverns, else
-    // Crude Oil.
+    // What it gives (or has in its tank): the gas cap's gas while it lasts, then Sour Crude Oil from a sour deposit in
+    // chunks generated with caverns, else Crude Oil.
     private net.minecraft.world.level.material.Fluid oil() {
         if (crude.getAmount() > 0) {
             return crude.getResource(0).getFluid();
@@ -157,7 +162,7 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         if (level instanceof ServerLevel serverLevel && unit != null) {
             OilDeposits.Deposit deposit = OilDeposits.at(serverLevel, unit.well());
             if (deposit != null) {
-                return OilDeposits.oilAt(serverLevel, deposit, unit.well());
+                return OilDeposits.gasFirst(serverLevel, deposit, unit.well()) ? deposit.gas() : OilDeposits.oilAt(serverLevel, deposit, unit.well());
             }
         }
         return ModFluids.CRUDE_OIL.get();
@@ -319,8 +324,7 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         usage = 0;
         rate = 0;
         if (unit == null) {
-            // Built round a gas well, it says so: that takes a Gas Wellhead.
-            status = OilfieldStructures.gasWellFor(level, worldPosition) != null ? MachineStatus.GAS_WELL : MachineStatus.NOT_FORMED;
+            status = MachineStatus.NOT_FORMED;
             setRunning(false);
             return;
         }
@@ -347,6 +351,14 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
             return MachineStatus.NO_OIL;
         }
         if (crude.getSpace() <= 0) {
+            return MachineStatus.TANK_FULL;
+        }
+        if (OilDeposits.gasFirst(level, deposit, unit.well())) {
+            return flowGas(level, deposit);
+        }
+        net.minecraft.world.level.material.Fluid oil = OilDeposits.oilAt(level, deposit, unit.well());
+        if (crude.getAmount() > 0 && crude.getResource(0).getFluid() != oil) {
+            // The cap's last gas is still in the tank: the oil waits until it's gone out.
             return MachineStatus.TANK_FULL;
         }
         double speed = pumpSpeed(upgrades(UpgradeType.SPEED));
@@ -377,7 +389,6 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
                 long taken = deposits.take(deposit, whole);
                 whole = (int) Math.max(taken, Math.min(whole, Math.round(trickle)));
             }
-            net.minecraft.world.level.material.Fluid oil = OilDeposits.oilAt(level, deposit, unit.well());
             try (Transaction tx = Transaction.openRoot()) {
                 whole = crude.insert(0, FluidResource.of(oil), whole, tx);
                 tx.commit();
@@ -387,6 +398,34 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
         }
         setChanged();
         return MachineStatus.PUMPING;
+    }
+
+    // The gas cap's gas, flowing under its own pressure (OilDeposits.gasFlowRate, shared with the Gas Wellhead): no FE,
+    // and the beam stays still. What doesn't fit the tank stays in the cap.
+    private MachineStatus flowGas(ServerLevel level, OilDeposits.Deposit deposit) {
+        net.minecraft.world.level.material.Fluid gas = deposit.gas();
+        if (crude.getAmount() > 0 && crude.getResource(0).getFluid() != gas) {
+            return MachineStatus.TANK_FULL;
+        }
+        OilDeposits deposits = OilDeposits.get(level.getServer());
+        rate = deposits.gasFlowRate(deposit, level.getSeed());
+        share = 0.0F;
+        pending = Math.min(pending + rate, rate + 1.0);
+        int whole = (int) Math.min(crude.getSpace(), Math.floor(pending));
+        if (whole > 0) {
+            pending -= whole;
+            whole = (int) deposits.takeGas(deposit, level.getSeed(), whole);
+            try (Transaction tx = Transaction.openRoot()) {
+                whole = crude.insert(0, FluidResource.of(gas), whole, tx);
+                tx.commit();
+            }
+            controlState.completed(List.of(), List.of(new FluidStack(gas, whole)), 0, 0);
+            if (level.getGameTime() % 20 == 0) {
+                ArcforgeAdvancements.produced(this, ItemStack.EMPTY, gas, "gas_well");
+            }
+        }
+        setChanged();
+        return MachineStatus.FLOWING_GAS;
     }
 
     // The pumping rate's (and FE/t's) multiplier with this many Speed upgrades: 1 + speedUpgradeBonus x n.
@@ -477,7 +516,8 @@ public class PumpjackBlockEntity extends MachineBlockEntity implements ShapedPla
     @Override
     public ConnectionMode getConduitConnection(SideMode mode, ConduitType type) {
         return switch (type) {
-            case FLUID -> mode == SideMode.OUTPUT ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
+            // Pressurized Conduits too, for the gas cap's gas.
+            case FLUID, GAS -> mode == SideMode.OUTPUT ? ConnectionMode.OUTPUT : ConnectionMode.NONE;
             case ENERGY -> mode == SideMode.ENERGY ? ConnectionMode.INPUT : ConnectionMode.NONE;
             default -> ConnectionMode.NONE;
         };

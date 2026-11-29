@@ -80,10 +80,10 @@ public class GasWellheadBlock extends BaseEntityBlock {
         builder.add(FACING);
     }
 
-    // Only on a gas well, its flow line facing away from the player.
+    // Only on a well (it flows only over a gas cap: see GasWellheadBlockEntity), its flow line facing away from the player.
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        if (!WellHeadBlock.isGasWell(context.getLevel().getBlockState(context.getClickedPos().below()))) {
+        if (!WellHeadBlock.isWell(context.getLevel().getBlockState(context.getClickedPos().below()))) {
             return null;
         }
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection());

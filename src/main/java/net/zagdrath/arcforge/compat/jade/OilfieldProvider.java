@@ -51,11 +51,12 @@ public enum OilfieldProvider implements StreamServerDataProvider<BlockAccessor, 
         }
         List<Component> lines = new ArrayList<>();
         if (accessor.getBlock() instanceof WellHeadBlock) {
-            // What it takes: a gas well a Gas Wellhead, an oil well a Pumpjack.
-            lines.add(WellHeadBlock.isGasWell(accessor.getBlockState())
-                    ? Component.translatable("jade.arcforge.well_head.gas").withStyle(ChatFormatting.AQUA)
-                    : Component.translatable("jade.arcforge.well_head.oil").withStyle(ChatFormatting.GOLD));
             deposit(lines, level, accessor);
+            // Over a gas cap that still holds gas: that it comes first.
+            Component gasFirst = net.zagdrath.arcforge.item.tool.SeismicSurveyToolItem.wellHere(level, accessor.getPosition());
+            if (gasFirst != null) {
+                lines.add(gasFirst);
+            }
             return lines;
         }
         Object controller = accessor.getBlockEntity();
