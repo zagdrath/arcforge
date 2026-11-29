@@ -35,7 +35,11 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 ### Changed
 
 - **Spent Fuel Racks take the pool's water in on their own**: a dry rack with a water source over it (or two beside it)
-  becomes waterlogged, so racks placed before the pool was filled no longer read "Too shallow".
+  becomes waterlogged, so racks placed before the pool was filled no longer read "Too shallow". The pool's depth now
+  counts flowing water and Seawater too (Seawater also waterlogs a rack), and Jade says how deep it is ("Too shallow: 1
+  of 3 blocks of water above it").
+- Jade's lines for a Well Head over a gas cap and a conduit network held back by a lower tier are shorter (the
+  Seismic Survey Tool's chat line keeps the full gas-first explanation).
 - The Chemical Reactor says **Missing fluid** instead of Idle when its input tanks hold fluid but not all of a
   recipe's fluids (Depleted Uranium Hexafluoride waiting for its Hydrogen and Steam, say).
 - **Gas first, then oil.** A deposit's gas cap no longer makes some wells gas wells and others oil wells by where they

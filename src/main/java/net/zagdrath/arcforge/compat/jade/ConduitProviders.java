@@ -146,8 +146,8 @@ public final class ConduitProviders {
                 NetworkTier.INSTANCE.decodeFromData(accessor).ifPresent(ordinal -> {
                     if (ordinal >= 0 && ordinal < net.zagdrath.arcforge.conduit.ConduitTier.values().length) {
                         net.zagdrath.arcforge.conduit.ConduitTier tier = net.zagdrath.arcforge.conduit.ConduitTier.values()[ordinal];
-                        tooltip.add(Component.translatable("jade.arcforge.conduit_network_limited", tier.getDisplayName(),
-                                tier.describeThroughput(conduit.getConduitType())).withStyle(net.minecraft.ChatFormatting.RED));
+                        tooltip.add(Component.translatable("jade.arcforge.conduit_network_limited", tier.getDisplayName())
+                                .withStyle(net.minecraft.ChatFormatting.RED));
                     }
                 });
             }

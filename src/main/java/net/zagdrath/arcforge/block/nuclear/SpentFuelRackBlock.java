@@ -61,15 +61,20 @@ public class SpentFuelRackBlock extends NuclearEntityBlock implements SimpleWate
         return defaultBlockState().setValue(WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER) || underWater(level, pos));
     }
 
-    // Whether a dry rack takes the pool's water in: a water source over it, or two beside it (vanilla's infinite-water
+    // A source block of what fills a pool: water or Seawater (see SpentFuelRackBlockEntity.isPoolWater).
+    private static boolean poolSource(FluidState fluid) {
+        return fluid.isSource() && net.zagdrath.arcforge.blockentity.nuclear.SpentFuelRackBlockEntity.isPoolWater(fluid);
+    }
+
+    // Whether a dry rack takes the pool's water in: a water (or Seawater) source over it, or two beside it (vanilla's infinite-water
     // rule, so it never makes water that the pool couldn't). So a pool filled after its racks were placed waterlogs them.
     public static boolean underWater(LevelReader level, BlockPos pos) {
-        if (level.getFluidState(pos.above()).isSourceOfType(Fluids.WATER)) {
+        if (poolSource(level.getFluidState(pos.above()))) {
             return true;
         }
         int sources = 0;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (level.getFluidState(pos.relative(side)).isSourceOfType(Fluids.WATER) && ++sources >= 2) {
+            if (poolSource(level.getFluidState(pos.relative(side))) && ++sources >= 2) {
                 return true;
             }
         }

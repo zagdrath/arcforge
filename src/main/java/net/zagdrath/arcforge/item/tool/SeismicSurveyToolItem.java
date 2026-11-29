@@ -104,13 +104,19 @@ public class SeismicSurveyToolItem extends Item {
     // Over a deposit whose gas cap still holds gas (OilDeposits.gasFirst), that every well on it gives that gas first,
     // and roughly how much. Null elsewhere: a well there gives oil from the start. Jade shows it on a Well Head too.
     public static @org.jspecify.annotations.Nullable Component wellHere(ServerLevel level, BlockPos pos) {
+        String buckets = gasFirstBuckets(level, pos);
+        return buckets == null ? null : Component.translatable("message.arcforge.survey.gas_first", buckets).withStyle(ChatFormatting.AQUA);
+    }
+
+    // Roughly how many buckets of gas come first from a well at pos ("16,000"), or null when it gives oil from the start.
+    // Jade's Well Head line (short, as a tooltip must be) uses it too.
+    public static @org.jspecify.annotations.Nullable String gasFirstBuckets(ServerLevel level, BlockPos pos) {
         OilDeposits.Deposit deposit = OilDeposits.at(level, pos);
         if (deposit == null || !OilDeposits.gasFirst(level, deposit, pos)) {
             return null;
         }
         long left = OilDeposits.get(level.getServer()).gasRemaining(deposit, level.getSeed());
-        return Component.translatable("message.arcforge.survey.gas_first", String.format(Locale.ROOT, "%,d", OilDeposits.roughBuckets(left)))
-                .withStyle(ChatFormatting.AQUA);
+        return String.format(Locale.ROOT, "%,d", OilDeposits.roughBuckets(left));
     }
 
     // The survey as a chat line.

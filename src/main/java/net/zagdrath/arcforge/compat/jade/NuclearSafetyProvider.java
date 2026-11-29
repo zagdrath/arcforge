@@ -71,8 +71,10 @@ public enum NuclearSafetyProvider implements StreamServerDataProvider<BlockAcces
                 lines.add(Component.translatable("jade.arcforge.spent_fuel_rack.rods", rack.count(), SpentFuelRackBlockEntity.SLOTS,
                         number("%.1f", rack.decayHeat(now)), number("%.0f", rack.getTemperature())).withStyle(ChatFormatting.GRAY));
                 int depth = SpentFuelRackBlockEntity.waterDepth(level, accessor.getPosition(), accessor.getBlockState());
-                String pool = !rack.isUnderwater() ? "dry" : depth < ArcforgeConfig.POOL_DEPTH.getAsInt() ? "shallow" : "deep";
-                lines.add(Component.translatable("jade.arcforge.spent_fuel_rack." + pool).withStyle(pool.equals("deep") ? ChatFormatting.AQUA
+                int need = ArcforgeConfig.POOL_DEPTH.getAsInt();
+                String pool = !rack.isUnderwater() ? "dry" : depth < need ? "shallow" : "deep";
+                // Too shallow says how deep it is: "1 of 3 blocks".
+                lines.add(Component.translatable("jade.arcforge.spent_fuel_rack." + pool, depth, need).withStyle(pool.equals("deep") ? ChatFormatting.AQUA
                         : ChatFormatting.GOLD));
             }
             case DryCaskBlockEntity cask -> lines.add(Component.translatable("jade.arcforge.dry_cask.rods", cask.count(), DryCaskBlockEntity.SLOTS)

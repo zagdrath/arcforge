@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -169,7 +168,8 @@ public class SpentFuelRackBlockEntity extends NuclearBlockEntity implements Radi
         return heat;
     }
 
-    // How many blocks of water stand over it, counting its own (up to the depth it needs and one more).
+    // How many blocks of water stand over it, up to the depth it needs and one more: any water, flowing too (it shields
+    // as well as a source; RadiationField traces through either), and waterlogged blocks.
     public static int waterDepth(Level level, BlockPos pos, BlockState state) {
         if (!state.hasProperty(BlockStateProperties.WATERLOGGED) || !state.getValue(BlockStateProperties.WATERLOGGED)) {
             return 0;
@@ -177,12 +177,20 @@ public class SpentFuelRackBlockEntity extends NuclearBlockEntity implements Radi
         int depth = 0;
         int need = ArcforgeConfig.POOL_DEPTH.getAsInt();
         for (int up = 1; up <= need + 1; up++) {
-            if (!level.getFluidState(pos.above(up)).is(Fluids.WATER)) {
+            if (!isPoolWater(level.getFluidState(pos.above(up)))) {
                 break;
             }
             depth++;
         }
         return depth;
+    }
+
+    // What fills a pool: water (any, flowing too) or Seawater.
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid> SEAWATER = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.FLUID, net.minecraft.resources.Identifier.fromNamespaceAndPath("c", "seawater"));
+
+    public static boolean isPoolWater(net.minecraft.world.level.material.FluidState fluid) {
+        return fluid.is(net.minecraft.tags.FluidTags.WATER) || fluid.is(SEAWATER);
     }
 
     public boolean isUnderwater() {
