@@ -37,7 +37,7 @@ import net.zagdrath.arcforge.steam.TurbineLayout;
 public final class HeliumTurbineHitbox {
     private static final int CACHE_LIMIT = 16;
 
-    private record Key(int length, boolean frontHigh, boolean alongX) {}
+    private record Key(int length, boolean frontHigh, boolean turned, boolean alongX) {}
 
     private static final class Built {
         final NuclearTurbineShapes frame;
@@ -87,13 +87,14 @@ public final class HeliumTurbineHitbox {
     }
 
     private static Built built(ShellStructure.Shell shell, HeliumGasTurbineBlockEntity master) {
-        Key key = new Key(shell.length(), TurbineLayout.frontIsHigh(shell.axis(), master.getFacing()), shell.axis() == Direction.Axis.X);
+        boolean turned = master.isGeneratorLow();
+        Key key = new Key(shell.length(), TurbineLayout.frontIsHigh(shell.axis(), master.getFacing()) != turned, turned, shell.axis() == Direction.Axis.X);
         Built built = CACHE.get(key);
         if (built == null) {
             if (CACHE.size() >= CACHE_LIMIT) {
                 CACHE.clear();
             }
-            built = CACHE.computeIfAbsent(key, k -> new Built(NuclearTurbineShapes.of(HeliumTurbineLayout.of(k.length(), k.frontHigh())),
+            built = CACHE.computeIfAbsent(key, k -> new Built(NuclearTurbineShapes.of(HeliumTurbineLayout.of(k.length(), k.frontHigh(), k.turned())),
                     k.length() * HeliumTurbineLayout.WIDTH * HeliumTurbineLayout.HEIGHT));
         }
         return built;

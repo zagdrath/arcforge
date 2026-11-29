@@ -29,7 +29,7 @@ public final class NuclearTurbineMesh extends ModelMesh {
     private final NuclearTurbineLayout layout;
 
     public NuclearTurbineMesh(NuclearTurbineLayout layout, boolean alongX) {
-        super(alongX, false, NuclearTurbineLayout.WIDTH_PX, layout.lengthPx(), layout.shaftX(), layout.shaftY(), SHEET_W, SHEET_H);
+        super(alongX, layout.turned(), NuclearTurbineLayout.WIDTH_PX, layout.lengthPx(), layout.shaftX(), layout.shaftY(), SHEET_W, SHEET_H);
         this.layout = layout;
         this.modules = true;
     }

@@ -63,6 +63,7 @@ public class SteamTurbineArrayRenderer implements ShellMultiblockRenderer<SteamT
     private static final class Built {
         final ShellStructure.Shell shell;
         final Direction front;
+        final boolean generatorLow;
         final TurbineMesh mesh;
         final float[] rotor, rotorLod;
         final float[] axis;
@@ -71,10 +72,11 @@ public class SteamTurbineArrayRenderer implements ShellMultiblockRenderer<SteamT
         float[] solid = EMPTY, glass = EMPTY;
         long scanned;
 
-        Built(ShellStructure.Shell shell, Direction front, List<TurbineMesh.Port> ports) {
+        Built(ShellStructure.Shell shell, Direction front, boolean generatorLow, List<TurbineMesh.Port> ports) {
             this.shell = shell;
             this.front = front;
-            this.mesh = new TurbineMesh(TurbineLayout.of(shell, front), shell.axis() == Direction.Axis.X);
+            this.generatorLow = generatorLow;
+            this.mesh = new TurbineMesh(TurbineLayout.of(shell, front, generatorLow), shell.axis() == Direction.Axis.X);
             this.ports = ports;
             this.rotor = mesh.buildRotor(0.0F);
             this.rotorLod = mesh.buildRotorLod();
@@ -136,15 +138,16 @@ public class SteamTurbineArrayRenderer implements ShellMultiblockRenderer<SteamT
             return;
         }
         Direction front = turbine.getFacing();
+        boolean generatorLow = turbine.isGeneratorLow();
         Built model = built.get(turbine);
         long time = level.getGameTime();
-        if (model == null || !model.shell.equals(shell) || model.front != front) {
-            model = new Built(shell, front, ports(level, shell));
+        if (model == null || !model.shell.equals(shell) || model.front != front || model.generatorLow != generatorLow) {
+            model = new Built(shell, front, generatorLow, ports(level, shell, generatorLow));
             model.scanned = time;
             built.put(turbine, model);
         } else if (Math.abs(time - model.scanned) >= PORT_SCAN_INTERVAL) {
             model.scanned = time;
-            List<TurbineMesh.Port> ports = ports(level, shell);
+            List<TurbineMesh.Port> ports = ports(level, shell, generatorLow);
             if (!ports.equals(model.ports)) {
                 model.ports = ports;
                 model.rebuild();
@@ -156,7 +159,8 @@ public class SteamTurbineArrayRenderer implements ShellMultiblockRenderer<SteamT
         state.light = light;
         // The still parts into the chunk mesh (nothing happens while they're as last baked).
         ShellStructure.Shell builtShell = model.shell;
-        java.util.function.BooleanSupplier stands = () -> turbine.isMaster() && builtShell.equals(turbine.getShell()) && turbine.getFacing() == front;
+        java.util.function.BooleanSupplier stands = () -> turbine.isMaster() && builtShell.equals(turbine.getShell()) && turbine.getFacing() == front
+                && turbine.isGeneratorLow() == generatorLow;
         MeshRendering.bake(turbine, MeshRendering.SOLID, shell.min(), ChunkSectionLayer.SOLID, model.solid, sheet, light, stands);
         MeshRendering.bake(turbine, MeshRendering.GLASS, shell.min(), ChunkSectionLayer.CUTOUT, model.glass, sheet, light, stands);
         float angle = turbine.advanceAngle(time + partialTicks);
@@ -173,8 +177,9 @@ public class SteamTurbineArrayRenderer implements ShellMultiblockRenderer<SteamT
         }
     }
 
-    // The ports on the shell's outer faces, in the turbine's frame.
-    private static List<TurbineMesh.Port> ports(Level level, ShellStructure.Shell shell) {
+    // The ports on the shell's outer faces, in the turbine's frame (turned end for end with it when the generator is at
+    // the negative end).
+    private static List<TurbineMesh.Port> ports(Level level, ShellStructure.Shell shell, boolean turned) {
         List<TurbineMesh.Port> ports = new ArrayList<>();
         boolean alongX = shell.axis() == Direction.Axis.X;
         for (BlockPos pos : shell.positions()) {
@@ -196,8 +201,14 @@ public class SteamTurbineArrayRenderer implements ShellMultiblockRenderer<SteamT
                 }
                 int nx = alongX ? -face.getStepZ() : face.getStepX();
                 int nu = alongX ? face.getStepX() : face.getStepZ();
-                ports.add(new TurbineMesh.Port(TurbineLayout.blockU(shell, pos), shell.offset(pos, Direction.Axis.Y), TurbineLayout.blockX(shell, pos),
-                        nx, face.getStepY(), nu));
+                int u = TurbineLayout.blockU(shell, pos), x = TurbineLayout.blockX(shell, pos);
+                if (turned) {
+                    u = shell.length() - 1 - u;
+                    x = (alongX ? shell.size(Direction.Axis.Z) : shell.size(Direction.Axis.X)) - 1 - x;
+                    nx = -nx;
+                    nu = -nu;
+                }
+                ports.add(new TurbineMesh.Port(u, shell.offset(pos, Direction.Axis.Y), x, nx, face.getStepY(), nu));
             }
         }
         return ports;

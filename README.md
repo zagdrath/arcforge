@@ -1697,8 +1697,11 @@ by the colour of its grip). Where a mode does nothing with a block, the click go
 - **Configure**: use on a conduit side facing a machine to cycle Auto, Input, Output, Disabled (sneak to
   cycle backwards); on a joint between two conduits it disconnects or reconnects them. Use on a
   multiblock to check its structure (sneaking does nothing).
-- **Rotate**: use on a machine to turn it clockwise, sneak-use to turn it back. On a formed Gas Turbine Array or Heat
-  Recovery Steam Generator it swaps the ends (sneak-use: moves the front to the other long side).
+- **Rotate**: use on a machine to turn it clockwise, sneak-use to turn it back. On a formed turbine (Steam Turbine
+  Array, Nuclear Steam Turbine, Helium Gas Turbine, Gas Turbine Array) or Heat Recovery Steam Generator it swaps the
+  ends, the generator (or intake) going to the other end (sneak-use: moves the front to the other long side). A formed
+  cube array (the Arcforge Furnace Array, the Chemical Reactor Array and the other cubes) turns a quarter round
+  (sneak-use: the other way). Ports go with the parts they were on, and the choice stays when the structure forms again.
 - **Port**: use on a multiblock's block or a machine's face to see its port or side mode, sneak-use to
   cycle it. Conduits work as in Configure.
 - **Dismantle**: sneak-use to pick up a machine (its fluid, energy, settings and upgrades kept; the other items

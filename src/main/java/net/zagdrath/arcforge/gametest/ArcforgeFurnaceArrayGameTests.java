@@ -99,6 +99,37 @@ public final class ArcforgeFurnaceArrayGameTests {
                 .thenSucceed();
     }
 
+    // The Wrench turns a formed array a quarter round: its front turns, its ports stay on the model's spots, and turning it
+    // back puts every port back.
+    static void wrenchTurns(GameTestHelper helper) {
+        build(helper);
+        helper.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    helper.assertTrue(array.isFormed(), "Array did not form");
+                    var before = new java.util.HashSet<>(MultiblockPorts.list(helper.getLevel(), array));
+                    Direction front = array.getStructureFacing();
+                    helper.assertTrue(array.flipEnds() != null && array.getStructureFacing() == front.getClockWise(), "It didn't turn clockwise");
+                    ModelFrame frame = array.frame();
+                    BlockPos min = array.getMinCorner();
+                    for (ArcforgeFurnaceArrayLayout.Spot spot : ArcforgeFurnaceArrayLayout.Spot.values()) {
+                        if (spot.defaultMode == null) {
+                            continue;
+                        }
+                        float[] w = frame.worldPoint((spot.x + 0.5F) * 16.0F, (spot.y + 0.5F) * 16.0F, (spot.u + 0.5F) * 16.0F);
+                        BlockPos pos = min.offset((int) Math.floor(w[0] / 16.0F), (int) Math.floor(w[1] / 16.0F), (int) Math.floor(w[2] / 16.0F));
+                        Direction face = ArcforgeFurnaceArrayBlockEntity.worldFace(frame, spot.nx, spot.ny, spot.nu);
+                        SideMode mode = MultiblockPorts.get(helper.getLevel(), pos, face);
+                        helper.assertTrue(mode == SideMode.valueOf(spot.defaultMode), "Turned, the " + spot.name + " port is " + mode + " at " + pos + " " + face);
+                    }
+                    helper.assertTrue(array.flipFront() != null && array.getStructureFacing() == front, "It didn't turn back");
+                    var after = new java.util.HashSet<>(MultiblockPorts.list(helper.getLevel(), array));
+                    helper.assertTrue(after.equals(before), "The ports didn't come back: " + before + " -> " + after);
+                })
+                .thenSucceed();
+    }
+
     // One iron and one coal coke make one steel with FE alone: the coke goes as the recipe's reagent, none is burned,
     // and the arc heats the bath from below the recipe's minimum.
     static void steelOnFeAlone(GameTestHelper helper) {
@@ -172,6 +203,69 @@ public final class ArcforgeFurnaceArrayGameTests {
                     for (int lane = 0; lane < 3; lane++) {
                         helper.assertTrue(slot(array, lane, ArcforgeFurnaceArrayBlockEntity.SLAG).is(ModItems.SLAG.get()), "Lane " + lane + " made no slag");
                     }
+                })
+                .thenSucceed();
+    }
+
+    // Fed through Arcforged Energy Conduits from a Creative Energy Cell, a fully upgraded array (688 FE/t a lane) that sat
+    // full and idle first, so the conduit backed off, runs all three lanes every tick and keeps its buffer full.
+    static void conduitFed(GameTestHelper helper) {
+        build(helper);
+        int[] low = { Integer.MAX_VALUE };
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    ModelFrame frame = array.frame();
+                    BlockPos min = array.getMinCorner();
+                    ArcforgeFurnaceArrayLayout.Spot spot = ArcforgeFurnaceArrayLayout.Spot.TERMINALS;
+                    float[] w = frame.worldPoint((spot.x + 0.5F) * 16.0F, (spot.y + 0.5F) * 16.0F, (spot.u + 0.5F) * 16.0F);
+                    BlockPos port = min.offset((int) Math.floor(w[0] / 16.0F), (int) Math.floor(w[1] / 16.0F), (int) Math.floor(w[2] / 16.0F));
+                    Direction face = ArcforgeFurnaceArrayBlockEntity.worldFace(frame, spot.nx, spot.ny, spot.nu);
+                    var level = helper.getLevel();
+                    BlockPos c1 = port.relative(face), c2 = c1.relative(face), cell = c2.relative(face);
+                    var conduit = net.zagdrath.arcforge.registry.ModBlocks.conduit(net.zagdrath.arcforge.conduit.ConduitType.ENERGY,
+                            net.zagdrath.arcforge.conduit.ConduitTier.ARCFORGED).get().defaultBlockState();
+                    level.setBlockAndUpdate(c1, conduit);
+                    level.setBlockAndUpdate(c2, conduit);
+                    level.setBlockAndUpdate(cell, ModBlocks.CREATIVE_ENERGY_CELL.get().defaultBlockState());
+                    for (BlockPos c : List.of(c1, c2)) {
+                        net.zagdrath.arcforge.block.conduit.ConduitBlock.refreshConnections(level, c);
+                    }
+                    ((net.zagdrath.arcforge.blockentity.conduit.ConduitBlockEntity) level.getBlockEntity(c1)).setSetting(face.getOpposite(),
+                            net.zagdrath.arcforge.conduit.SideSetting.INPUT);
+                    ((net.zagdrath.arcforge.blockentity.conduit.ConduitBlockEntity) level.getBlockEntity(c2)).setSetting(face,
+                            net.zagdrath.arcforge.conduit.SideSetting.OUTPUT);
+                    for (BlockPos c : List.of(c1, c2)) {
+                        net.zagdrath.arcforge.block.conduit.ConduitBlock.refreshConnections(level, c);
+                        net.zagdrath.arcforge.conduit.network.ConduitNetworkManager.get(level).markDirty(c);
+                    }
+                    CrushingGameTests.install(array.getItems(), ModItems.SPEED_UPGRADE.get(), 8);
+                    CrushingGameTests.install(array.getItems(), ModItems.ENERGY_UPGRADE.get(), 8);
+                    array.getItems().setStack(ArcforgeFurnaceArrayBlockEntity.COKE_SLOT, new ItemStack(ModItems.COAL_COKE.get(), 64));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(array(helper).getEnergy().getAmountAsInt() == ArcforgeConfig.FURNACE_ARRAY_ENERGY_CAPACITY.getAsInt(), "not full"))
+                .thenIdle(100)
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    array.setHeat(ArcforgeConfig.FURNACE_ARRAY_MAX_HEAT.getAsInt());
+                    for (int lane = 0; lane < 3; lane++) {
+                        put(array, lane, ArcforgeFurnaceArrayBlockEntity.METAL, new ItemStack(Items.IRON_INGOT, 16));
+                    }
+                })
+                .thenExecuteFor(100, () -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    low[0] = Math.min(low[0], array.getEnergy().getAmountAsInt());
+                })
+                .thenExecute(() -> {
+                    ArcforgeFurnaceArrayBlockEntity array = array(helper);
+                    int each = 100 / ticks(400, net.zagdrath.arcforge.upgrade.UpgradeType.speedMultiplier(8)) - 1;
+                    for (int lane = 0; lane < 3; lane++) {
+                        int made = slot(array, lane, ArcforgeFurnaceArrayBlockEntity.RESULT).getCount();
+                        helper.assertTrue(made >= each, "Lane " + lane + " made " + made + " steel, not " + each);
+                    }
+                    int capacity = ArcforgeConfig.FURNACE_ARRAY_ENERGY_CAPACITY.getAsInt();
+                    helper.assertTrue(low[0] >= capacity - 3 * array.energyPerTick(), "The buffer fell to " + low[0] + " FE");
                 })
                 .thenSucceed();
     }

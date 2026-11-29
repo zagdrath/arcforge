@@ -215,6 +215,10 @@ public final class TurbineLayout {
     // The fitted spots, as (along, across) block indices on the top / bottom faces, and (across, up) on the generator end.
     private final int steamU, steamX, energyX, energyY, exhaustU, exhaustX;
 
+    // Whether the generator is at the negative end of the axis: the model turned end for end, x mirrored with it (see
+    // of(shell, front, generatorLow)). Only the frame helpers use it; the layout itself is the same either way.
+    private boolean turned;
+
     private TurbineLayout(int length, int width, int height, boolean walkwayHigh) {
         this.length = length;
         this.width = width;
@@ -657,10 +661,34 @@ public final class TurbineLayout {
         return new TurbineLayout(length, width, height, walkwayHigh);
     }
 
-    // The layout of a formed shell whose front (the side with the walkway) faces front.
+    // The layout of a formed shell whose front (the side with the walkway) faces front, its generator at the positive end.
     public static TurbineLayout of(ShellStructure.Shell shell, Direction front) {
+        return of(shell, front, false);
+    }
+
+    // The same with the generator at the negative end when generatorLow (the Wrench swapped its ends): the model is
+    // turned end for end with x mirrored, so in the model's frame the walkway is on the other side of x.
+    public static TurbineLayout of(ShellStructure.Shell shell, Direction front, boolean generatorLow) {
         Direction.Axis across = shell.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-        return new TurbineLayout(shell.length(), shell.size(across), shell.size(Direction.Axis.Y), frontIsHigh(shell.axis(), front));
+        TurbineLayout layout = new TurbineLayout(shell.length(), shell.size(across), shell.size(Direction.Axis.Y),
+                frontIsHigh(shell.axis(), front) != generatorLow);
+        layout.turned = generatorLow;
+        return layout;
+    }
+
+    // Whether the generator is at the negative end (the model turned end for end).
+    public boolean turned() {
+        return turned;
+    }
+
+    // A structure block index along the axis as the model's (0 at the steam end), and back (the same sum).
+    public int modelU(int blockU) {
+        return turned ? length - 1 - blockU : blockU;
+    }
+
+    // A structure block index across as the model's, and back.
+    public int modelX(int blockX) {
+        return turned ? width - 1 - blockX : blockX;
     }
 
     // Whether the front is the side at the high end of x in the turbine's frame. Along Z, x is world X; along X, x runs
@@ -719,7 +747,7 @@ public final class TurbineLayout {
 
     // The fitted spot a block of the shell is, if any.
     public Spot spotAt(ShellStructure.Shell shell, BlockPos pos) {
-        int u = blockU(shell, pos), x = blockX(shell, pos), y = shell.offset(pos, Direction.Axis.Y);
+        int u = modelU(blockU(shell, pos)), x = modelX(blockX(shell, pos)), y = shell.offset(pos, Direction.Axis.Y);
         if (y == height - 1 && u == steamU && x == steamX) {
             return Spot.STEAM_INLET;
         }
@@ -734,19 +762,20 @@ public final class TurbineLayout {
 
     // The block of each fitted spot, and the face of it the port goes on.
     public BlockPos steamSpot(ShellStructure.Shell shell) {
-        return blockAt(shell, steamU, height - 1, steamX);
+        return blockAt(shell, modelU(steamU), height - 1, modelX(steamX));
     }
 
     public BlockPos energySpot(ShellStructure.Shell shell) {
-        return blockAt(shell, length - 1, energyY, energyX);
+        return blockAt(shell, modelU(length - 1), energyY, modelX(energyX));
     }
 
     public BlockPos exhaustSpot(ShellStructure.Shell shell) {
-        return blockAt(shell, exhaustU, 0, exhaustX);
+        return blockAt(shell, modelU(exhaustU), 0, modelX(exhaustX));
     }
 
-    public static Direction energyFace(ShellStructure.Shell shell) {
-        return Direction.fromAxisAndDirection(shell.axis(), Direction.AxisDirection.POSITIVE);
+    // The generator end's face, out of the structure.
+    public Direction energyFace(ShellStructure.Shell shell) {
+        return Direction.fromAxisAndDirection(shell.axis(), turned ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
     }
 
     // --- Getters ---

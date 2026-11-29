@@ -52,6 +52,7 @@ import net.zagdrath.arcforge.machine.output.OutputLimit;
 import net.zagdrath.arcforge.machine.output.OutputLimited;
 import net.zagdrath.arcforge.menu.data.WideIntContainerData;
 import net.zagdrath.arcforge.menu.multiblock.NuclearSteamTurbineMenu;
+import net.zagdrath.arcforge.multiblock.FlippableMultiblock;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
 import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.nuclear.ReactorSteam;
@@ -81,7 +82,9 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 // ports) adds lubricant.outputBonus (Heavy Oil, Seed Oil: 8%) or premiumBonus (Lubricant: 12%), as on the Steam Turbine
 // Array. Formed, it's drawn as a nuclear turbine-generator set (see NuclearTurbineLayout and
 // NuclearSteamTurbineRenderer), and a new one gets its ports on the model's fitted spots (see defaultPorts).
-public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited {
+public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited, FlippableMultiblock {
+    // The Wrench swapped its ends (FlippableMultiblock): the generator at the negative end of the axis.
+    private boolean generatorLow;
     public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
     private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.ENERGY, SideMode.LUBRICANT, SideMode.EXHAUST);
     // Ticks after its exhaust last drained to a condenser that it still counts as draining (the vacuum bonus).
@@ -282,7 +285,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         }
         // A rebuilt turbine keeps the front it had; a new one faces the player who finished it, if they stood beside a
         // long side, else the side that puts the generator on the right.
-        Direction generatorEnd = Direction.fromAxisAndDirection(shell.axis(), Direction.AxisDirection.POSITIVE);
+        Direction generatorEnd = Direction.fromAxisAndDirection(shell.axis(), generatorLow ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
         Direction preferred = generatorEnd.getClockWise();
         Direction front = wasFormedBefore() && getFacing().getAxis() != shell.axis() ? getFacing()
                 : facing == preferred.getOpposite() ? facing : preferred;
@@ -305,7 +308,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         if (shell == null) {
             return Map.of();
         }
-        NuclearTurbineLayout layout = NuclearTurbineLayout.of(shell, getFacing());
+        NuclearTurbineLayout layout = NuclearTurbineLayout.of(shell, getFacing(), generatorLow);
         // One port a block: if two spots ever share a block, the first listed keeps it.
         Map<BlockPos, MultiblockPorts.DefaultPort> ports = new LinkedHashMap<>();
         for (BlockPos pos : layout.steamSpots(shell)) {
@@ -316,6 +319,48 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
             ports.putIfAbsent(pos, new MultiblockPorts.DefaultPort(SideMode.EXHAUST, Direction.DOWN));
         }
         return ports;
+    }
+
+    // --- The Wrench in Rotate mode (FlippableMultiblock) ---
+
+    // Moves the generator to the other end, the walkway staying on its side; every port goes with the part it was on
+    // (mirrored along the axis).
+    @Override
+    public @Nullable Component flipEnds() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || !isMaster()) {
+            return null;
+        }
+        generatorLow = !generatorLow;
+        Direction.Axis axis = shell.axis();
+        MultiblockPorts.move(level, this, (pos, face) -> true, pos -> MultiblockPorts.mirror(this, pos, axis),
+                face -> face.getAxis() == axis ? face.getOpposite() : face);
+        setChanged();
+        sync();
+        return Component.translatable("message.arcforge.wrench.generator_facing", GasTurbineArrayBlockEntity.directionName(
+                Direction.fromAxisAndDirection(axis, generatorLow ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE)));
+    }
+
+    // Moves the front (the walkway) to the opposite long side; every port is mirrored across with it.
+    @Override
+    public @Nullable Component flipFront() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || !isMaster()) {
+            return null;
+        }
+        Direction front = getFacing().getOpposite();
+        setStructureFacing(front);
+        Direction.Axis across = shell.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        MultiblockPorts.move(level, this, (pos, face) -> true, pos -> MultiblockPorts.mirror(this, pos, across),
+                face -> face.getAxis() == across ? face.getOpposite() : face);
+        setChanged();
+        sync();
+        return Component.translatable("message.arcforge.wrench.walkway_side", GasTurbineArrayBlockEntity.directionName(front));
+    }
+
+    // Whether the generator is at the negative end of the axis (the Wrench swapped the ends).
+    public boolean isGeneratorLow() {
+        return generatorLow;
     }
 
     @Override
@@ -631,6 +676,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         exhaust.deserialize(input.childOrEmpty("exhaust"));
         hasExhaust = input.getBooleanOr("has_exhaust", false);
         rpm = input.getDoubleOr("rpm", 0.0);
+        generatorLow = input.getBooleanOr("generator_low", false);
         syncedRpm = (float) rpm;
         flow = input.getIntOr("flow", 0);
         syncedFlow = flow;
@@ -651,6 +697,7 @@ public class NuclearSteamTurbineBlockEntity extends ShellMultiblockBlockEntity i
         exhaust.serialize(output.child("exhaust"));
         output.putBoolean("has_exhaust", hasExhaust);
         output.putDouble("rpm", rpm);
+        output.putBoolean("generator_low", generatorLow);
         output.putInt("flow", flow);
         output.putBoolean("tripped", tripped);
         output.putDouble("inflow", inflow);

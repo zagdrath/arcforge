@@ -108,6 +108,9 @@ public final class NuclearTurbineLayout {
 
     private final int length;
     private final boolean frontHigh;
+    // Whether the generator is at the negative end of the axis: the model turned end for end, x mirrored with it (the
+    // Wrench swapped its ends). Only the block helpers use it; the layout is the same either way.
+    private boolean turned;
     private final float lengthPx;
     private final Span highPressure, generator, slipRing, exciter, reheaters;
     private final List<Span> lowPressure = new ArrayList<>(), gaps = new ArrayList<>();
@@ -163,9 +166,43 @@ public final class NuclearTurbineLayout {
         return new NuclearTurbineLayout(length, frontHigh);
     }
 
+    // A layout turned end for end when turned (its meshes and shapes are then in the structure's frame).
+    public static NuclearTurbineLayout of(int length, boolean frontHigh, boolean turned) {
+        NuclearTurbineLayout layout = new NuclearTurbineLayout(length, frontHigh);
+        layout.turned = turned;
+        return layout;
+    }
+
     // The layout of a formed shell whose front (the side with the walkway) faces front.
     public static NuclearTurbineLayout of(ShellStructure.Shell shell, Direction front) {
-        return new NuclearTurbineLayout(shell.length(), TurbineLayout.frontIsHigh(shell.axis(), front));
+        return of(shell, front, false);
+    }
+
+    // The same with the generator at the negative end when generatorLow: turned end for end, so in the model's frame
+    // the walkway is on the other side of x.
+    public static NuclearTurbineLayout of(ShellStructure.Shell shell, Direction front, boolean generatorLow) {
+        NuclearTurbineLayout layout = new NuclearTurbineLayout(shell.length(), TurbineLayout.frontIsHigh(shell.axis(), front) != generatorLow);
+        layout.turned = generatorLow;
+        return layout;
+    }
+
+    public boolean turned() {
+        return turned;
+    }
+
+    // A structure block index along the axis as the model's (0 at the steam end), and back.
+    public int modelU(int blockU) {
+        return turned ? length - 1 - blockU : blockU;
+    }
+
+    // A structure block index across as the model's, and back.
+    public int modelX(int blockX) {
+        return turned ? WIDTH - 1 - blockX : blockX;
+    }
+
+    // The structure's block at the model's block (u, y, x).
+    private BlockPos at(ShellStructure.Shell shell, int u, int y, int x) {
+        return TurbineLayout.blockAt(shell, modelU(u), y, modelX(x));
     }
 
     // --- The frame ---
@@ -273,7 +310,7 @@ public final class NuclearTurbineLayout {
 
     // The part a block of the shell shows (for Jade).
     public Part partAt(ShellStructure.Shell shell, BlockPos pos) {
-        int bu = TurbineLayout.blockU(shell, pos), bx = TurbineLayout.blockX(shell, pos), by = shell.offset(pos, Direction.Axis.Y);
+        int bu = modelU(TurbineLayout.blockU(shell, pos)), bx = modelX(TurbineLayout.blockX(shell, pos)), by = shell.offset(pos, Direction.Axis.Y);
         float u = (bu + 0.5F) * PX, cx = canonical((bx + 0.5F) * PX), y = (by + 0.5F) * PX;
         if (y < DECK_TOP || cx >= WALKWAY_X) {
             return Part.DECK;
@@ -327,13 +364,13 @@ public final class NuclearTurbineLayout {
     // The bottom-face blocks under the two main steam pipes (port face DOWN).
     public List<BlockPos> steamSpots(ShellStructure.Shell shell) {
         int bu = (int) Math.floor(steamPipeU / PX);
-        return List.of(TurbineLayout.blockAt(shell, bu, 0, (int) Math.floor(x(CHEST_BACK_X) / PX)),
-                TurbineLayout.blockAt(shell, bu, 0, (int) Math.floor(x(CHEST_FRONT_X) / PX)));
+        return List.of(at(shell, bu, 0, (int) Math.floor(x(CHEST_BACK_X) / PX)),
+                at(shell, bu, 0, (int) Math.floor(x(CHEST_FRONT_X) / PX)));
     }
 
     // The bottom-face block under the cable bus from the terminal box (port face DOWN).
     public BlockPos energySpot(ShellStructure.Shell shell) {
-        return TurbineLayout.blockAt(shell, (int) Math.floor(busU / PX), 0, (int) Math.floor(x(BUS_X) / PX));
+        return at(shell, (int) Math.floor(busU / PX), 0, (int) Math.floor(x(BUS_X) / PX));
     }
 
     public Direction energyFace(ShellStructure.Shell shell) {
@@ -345,7 +382,7 @@ public final class NuclearTurbineLayout {
         List<BlockPos> spots = new ArrayList<>();
         int bx = (int) Math.floor(x(SHAFT_X + 6.0F) / PX);
         for (Span lp : lowPressure) {
-            spots.add(TurbineLayout.blockAt(shell, neckBlock(lp), 0, bx));
+            spots.add(at(shell, neckBlock(lp), 0, bx));
         }
         return spots;
     }

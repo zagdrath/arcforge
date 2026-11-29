@@ -168,6 +168,16 @@ public final class MultiblockPorts {
         };
     }
 
+    // pos turned a quarter round the vertical axis through the middle of the structure's box (clockwise seen from above,
+    // as Direction.getClockWise), or back. The box's footprint must be square.
+    public static BlockPos turn(MultiblockController controller, BlockPos pos, boolean clockwise) {
+        BlockPos min = controller.getMinCorner(), max = controller.getMaxCorner();
+        int sumX = min.getX() + max.getX(), sumZ = min.getZ() + max.getZ();
+        int rx = 2 * pos.getX() - sumX, rz = 2 * pos.getZ() - sumZ;
+        int tx = clockwise ? -rz : rz, tz = clockwise ? rx : -rx;
+        return new BlockPos((tx + sumX) / 2, pos.getY(), (tz + sumZ) / 2);
+    }
+
     // Clears every port stored on the structure's blocks where it can't count: on a block that can't hold one (a Gas
     // Turbine Array's intake after the array was turned round, say) or on a face inside the structure. Such a port does
     // nothing, but it still drew its plate, and the Wrench couldn't reach it. Returns whether any went.

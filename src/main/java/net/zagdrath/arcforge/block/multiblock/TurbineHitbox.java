@@ -41,7 +41,7 @@ public final class TurbineHitbox {
     private static final long GLASS_TICKS = 20;
     private static final long NO_ARRAY = Long.MIN_VALUE;
 
-    private record Key(int length, int width, int height, boolean high, boolean alongX) {}
+    private record Key(int length, int width, int height, boolean high, boolean turned, boolean alongX) {}
 
     private static final class Built {
         final Key key;
@@ -158,8 +158,10 @@ public final class TurbineHitbox {
         int index = (u * key.height() + y) * key.width() + x;
         VoxelShape shape = built.shapes[index];
         if (shape == null) {
-            int[][] boxes = built.frame.at(u, y, x);
-            shape = boxes != null ? toWorld(boxes, alongX) : Shapes.block();
+            // The shapes are in the model's frame: turned end for end, its block and the boxes in it are mirrored.
+            boolean turned = key.turned();
+            int[][] boxes = built.frame.at(turned ? key.length() - 1 - u : u, y, turned ? key.width() - 1 - x : x);
+            shape = boxes != null ? toWorld(turned ? turned(boxes) : boxes, alongX) : Shapes.block();
             built.shapes[index] = shape;
         }
         if (ports == 0) {
@@ -173,8 +175,9 @@ public final class TurbineHitbox {
     private static Built built(ShellStructure.Shell shell, SteamTurbineArrayBlockEntity master) {
         boolean alongX = shell.axis() == Direction.Axis.X;
         Direction.Axis across = alongX ? Direction.Axis.Z : Direction.Axis.X;
+        boolean turned = master.isGeneratorLow();
         Key key = new Key(shell.length(), shell.size(across), shell.size(Direction.Axis.Y),
-                TurbineLayout.frontIsHigh(shell.axis(), master.getFacing()), alongX);
+                TurbineLayout.frontIsHigh(shell.axis(), master.getFacing()) != turned, turned, alongX);
         Built built = CACHE.get(key);
         if (built == null) {
             if (CACHE.size() >= CACHE_LIMIT) {
@@ -184,6 +187,16 @@ public final class TurbineHitbox {
                     k.length() * k.width() * k.height()));
         }
         return built;
+    }
+
+    // Boxes in a block of the model turned end for end, in that block's own frame: x and u mirrored.
+    private static int[][] turned(int[][] boxes) {
+        int[][] out = new int[boxes.length][];
+        for (int i = 0; i < boxes.length; i++) {
+            int[] b = boxes[i];
+            out[i] = new int[] { 16 - b[3], b[1], 16 - b[5], 16 - b[0], b[4], 16 - b[2] };
+        }
+        return out;
     }
 
     // Boxes in the turbine's frame (x across, y up, u along) to a shape in the block's: along Z, x is world X and u

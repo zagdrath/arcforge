@@ -62,8 +62,9 @@ import net.zagdrath.arcforge.block.machine.ArcQuarryBlock;
 //   Configure: a conduit side cycles through its settings (sneaking: backward); a multiblock rechecks its
 //              structure (sneaking does nothing, so it can't be broken by accident); a Vault's front locks or
 //              unlocks it.
-//   Rotate:    a machine turns clockwise (sneaking: counter-clockwise); a formed Gas Turbine Array or Heat Recovery
-//              Steam Generator swaps its ends (sneaking: moves its front to the other long side, see FlippableMultiblock).
+//   Rotate:    a machine turns clockwise (sneaking: counter-clockwise); a formed turbine or Heat Recovery Steam Generator
+//              swaps its ends (sneaking: moves its front to the other long side), a formed cube array turns a quarter
+//              round (sneaking: back); see FlippableMultiblock.
 //   Port:      a multiblock block on the outside of its structure says what port it is, and sneaking
 //              cycles it through the modes the structure allows (see MultiblockPorts); sneaking on a port left
 //              where it can't be held clears it; a machine face likewise; conduits as in Configure.

@@ -99,6 +99,9 @@ public final class HeliumTurbineLayout {
 
     private final int length;
     private final boolean frontHigh;
+    // Whether the generator is at the negative end of the axis: the model turned end for end, x mirrored with it (the
+    // Wrench swapped its ends). Only the block helpers use it; the layout is the same either way.
+    private boolean turned;
     private final float lengthPx;
     private final Span compressor, generator, slipRing, exciter, recuperator, precooler;
     private final List<Span> turbines = new ArrayList<>(), gaps = new ArrayList<>();
@@ -146,9 +149,43 @@ public final class HeliumTurbineLayout {
         return new HeliumTurbineLayout(length, frontHigh);
     }
 
+    // A layout turned end for end when turned (its meshes and shapes are then in the structure's frame).
+    public static HeliumTurbineLayout of(int length, boolean frontHigh, boolean turned) {
+        HeliumTurbineLayout layout = new HeliumTurbineLayout(length, frontHigh);
+        layout.turned = turned;
+        return layout;
+    }
+
     // The layout of a formed shell whose front (the side with the walkway) faces front.
     public static HeliumTurbineLayout of(ShellStructure.Shell shell, Direction front) {
-        return new HeliumTurbineLayout(shell.length(), TurbineLayout.frontIsHigh(shell.axis(), front));
+        return of(shell, front, false);
+    }
+
+    // The same with the generator at the negative end when generatorLow: turned end for end, so in the model's frame
+    // the walkway is on the other side of x.
+    public static HeliumTurbineLayout of(ShellStructure.Shell shell, Direction front, boolean generatorLow) {
+        HeliumTurbineLayout layout = new HeliumTurbineLayout(shell.length(), TurbineLayout.frontIsHigh(shell.axis(), front) != generatorLow);
+        layout.turned = generatorLow;
+        return layout;
+    }
+
+    public boolean turned() {
+        return turned;
+    }
+
+    // A structure block index along the axis as the model's (0 at the compressor end), and back.
+    public int modelU(int blockU) {
+        return turned ? length - 1 - blockU : blockU;
+    }
+
+    // A structure block index across as the model's, and back.
+    public int modelX(int blockX) {
+        return turned ? WIDTH - 1 - blockX : blockX;
+    }
+
+    // The structure's block at the model's block (u, y, x).
+    private BlockPos at(ShellStructure.Shell shell, int u, int y, int x) {
+        return TurbineLayout.blockAt(shell, modelU(u), y, modelX(x));
     }
 
     // --- The frame ---
@@ -245,7 +282,7 @@ public final class HeliumTurbineLayout {
 
     // The part a block of the shell shows (for Jade).
     public Part partAt(ShellStructure.Shell shell, BlockPos pos) {
-        int bu = TurbineLayout.blockU(shell, pos), bx = TurbineLayout.blockX(shell, pos), by = shell.offset(pos, Direction.Axis.Y);
+        int bu = modelU(TurbineLayout.blockU(shell, pos)), bx = modelX(TurbineLayout.blockX(shell, pos)), by = shell.offset(pos, Direction.Axis.Y);
         float u = (bu + 0.5F) * PX, cx = canonical((bx + 0.5F) * PX), y = (by + 0.5F) * PX;
         if (y < DECK_TOP || cx >= WALKWAY_X) {
             return Part.DECK;
@@ -303,18 +340,18 @@ public final class HeliumTurbineLayout {
         List<BlockPos> spots = new ArrayList<>();
         int bx = (int) Math.floor(x(INLET_X) / PX);
         for (float u : inletU) {
-            spots.add(TurbineLayout.blockAt(shell, (int) Math.floor(u / PX), 0, bx));
+            spots.add(at(shell, (int) Math.floor(u / PX), 0, bx));
         }
         return spots;
     }
 
     // The bottom-face block under the compressor's discharge pipe (port face DOWN).
     public BlockPos outletSpot(ShellStructure.Shell shell) {
-        return TurbineLayout.blockAt(shell, (int) Math.floor(dischargeU / PX), 0, (int) Math.floor(x(SHAFT_X) / PX));
+        return at(shell, (int) Math.floor(dischargeU / PX), 0, (int) Math.floor(x(SHAFT_X) / PX));
     }
 
     // The bottom-face block under the cable bus from the terminal box (port face DOWN).
     public BlockPos energySpot(ShellStructure.Shell shell) {
-        return TurbineLayout.blockAt(shell, (int) Math.floor(busU / PX), 0, (int) Math.floor(x(BUS_X) / PX));
+        return at(shell, (int) Math.floor(busU / PX), 0, (int) Math.floor(x(BUS_X) / PX));
     }
 }

@@ -28,7 +28,7 @@ public final class HeliumTurbineMesh extends ModelMesh {
     private final HeliumTurbineLayout layout;
 
     public HeliumTurbineMesh(HeliumTurbineLayout layout, boolean alongX) {
-        super(alongX, false, HeliumTurbineLayout.WIDTH_PX, layout.lengthPx(), layout.shaftX(), layout.shaftY(), SHEET_W, SHEET_H);
+        super(alongX, layout.turned(), HeliumTurbineLayout.WIDTH_PX, layout.lengthPx(), layout.shaftX(), layout.shaftY(), SHEET_W, SHEET_H);
         this.layout = layout;
         this.modules = true;
     }

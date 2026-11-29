@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.zagdrath.arcforge.block.multiblock.SteamTurbineArrayCasingBlock;
 import net.zagdrath.arcforge.blockentity.multiblock.SteamTurbineArrayBlockEntity;
@@ -213,6 +214,66 @@ public final class TurbineModelGameTests {
                 helper.assertTrue(top[u][x] >= deck, size + ": no deck under block " + u + "," + x);
             }
         }
+    }
+
+    // The Wrench turns a formed array round: swapping its ends puts the generator (and its energy port) at the other end
+    // with the walkway on its side, the other ports following their parts, and the hitbox following the model; moving its
+    // front puts the walkway on the other long side; both stay when the array forms again.
+    static void wrenchFlips(GameTestHelper helper) {
+        BlockPos min = new BlockPos(0, 1, 0);
+        BigArrayGameTests.buildBox(helper, min, 10, 3, 3, ModBlocks.STEAM_TURBINE_ARRAY_CASING.get(), Set.of());
+        double[] volume = new double[1];
+        Direction[] front = new Direction[1];
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    SteamTurbineArrayBlockEntity turbine = helper.getBlockEntity(min, SteamTurbineArrayBlockEntity.class);
+                    ShellStructure.Shell shell = turbine.getShell();
+                    helper.assertTrue(turbine.isFormed() && shell != null && shell.axis() == Direction.Axis.X, "The turbine didn't form along X");
+                    volume[0] = collisionVolume(helper, shell);
+                    front[0] = turbine.getFacing();
+                    helper.assertTrue(turbine.flipEnds() != null && turbine.isGeneratorLow(), "flipEnds didn't swap the ends");
+                    TurbineLayout layout = TurbineLayout.of(shell, turbine.getFacing(), true);
+                    BlockPos steam = layout.steamSpot(shell), energy = layout.energySpot(shell), exhaust = layout.exhaustSpot(shell);
+                    helper.assertTrue(shell.offset(energy, Direction.Axis.X) == 0 && layout.energyFace(shell) == Direction.WEST,
+                            "The generator end didn't move: " + energy + " " + layout.energyFace(shell));
+                    helper.assertTrue(MultiblockPorts.get(helper.getLevel(), energy, Direction.WEST) == SideMode.ENERGY, "The energy port didn't follow the generator");
+                    helper.assertTrue(MultiblockPorts.get(helper.getLevel(), steam, Direction.UP) == SideMode.INPUT, "The steam port didn't follow the steam chest");
+                    helper.assertTrue(MultiblockPorts.get(helper.getLevel(), exhaust, Direction.DOWN) == SideMode.EXHAUST, "The Exhaust port didn't follow the neck");
+                    helper.assertTrue(layout.partAt(layout.modelU(TurbineLayout.blockU(shell, steam))) == TurbineLayout.Part.HIGH_PRESSURE,
+                            "The steam spot isn't over the high-pressure casing");
+                    helper.assertTrue(layout.spotAt(shell, energy) == TurbineLayout.Spot.GENERATOR, "The generator spot isn't named");
+                    helper.assertTrue(turbine.getFacing() == front[0], "Swapping the ends moved the front");
+                    double after = collisionVolume(helper, shell);
+                    helper.assertTrue(Math.abs(after - volume[0]) < 0.05 * volume[0], "The hitbox didn't turn with the model: " + volume[0] + " -> " + after);
+
+                    helper.assertTrue(turbine.flipFront() != null && turbine.getFacing() == front[0].getOpposite(), "flipFront didn't move the front");
+                    // Formed again (a casing other than the master broken and put back): the choices stay.
+                    helper.getLevel().setBlockAndUpdate(shell.min().offset(5, 2, 1), Blocks.AIR.defaultBlockState());
+                })
+                .thenIdle(2)
+                .thenExecute(() -> helper.getLevel().setBlockAndUpdate(helper.absolutePos(min).offset(5, 2, 1),
+                        ModBlocks.STEAM_TURBINE_ARRAY_CASING.get().defaultBlockState()))
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    SteamTurbineArrayBlockEntity turbine = helper.getBlockEntity(min, SteamTurbineArrayBlockEntity.class);
+                    helper.assertTrue(turbine.isFormed(), "The turbine didn't form again");
+                    helper.assertTrue(turbine.isGeneratorLow() && turbine.getFacing() == front[0].getOpposite(),
+                            "Formed again it faces " + turbine.getFacing() + " with the generator " + (turbine.isGeneratorLow() ? "low" : "high"));
+                })
+                .thenSucceed();
+    }
+
+    static double collisionVolume(GameTestHelper helper, ShellStructure.Shell shell) {
+        double total = 0;
+        for (BlockPos pos : shell.positions()) {
+            if (!shell.isCore(pos)) {
+                for (var box : helper.getLevel().getBlockState(pos).getCollisionShape(helper.getLevel(), pos).toAabbs()) {
+                    total += box.getXsize() * box.getYsize() * box.getZsize();
+                }
+            }
+        }
+        return total;
     }
 
     // A 3x3x10 along X: high, intermediate and low pressure; the fitted spots on its top, generator end and bottom; a new

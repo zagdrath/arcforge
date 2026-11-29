@@ -53,6 +53,7 @@ import net.zagdrath.arcforge.machine.output.OutputLimit;
 import net.zagdrath.arcforge.machine.output.OutputLimited;
 import net.zagdrath.arcforge.menu.data.WideIntContainerData;
 import net.zagdrath.arcforge.menu.multiblock.SteamTurbineArrayMenu;
+import net.zagdrath.arcforge.multiblock.FlippableMultiblock;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
 import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.nuclear.ReactorSteam;
@@ -84,7 +85,7 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 // has an Exhaust port: then it goes into an exhaust tank as Exhaust Steam, pushed out of the Exhaust ports
 // every tick, and while that tank has room the turbine makes 10% more (added to the lubricant bonus). A full
 // exhaust tank vents the rest and loses the bonus, so the turbine never stalls.
-public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited {
+public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity implements OutputLimited, FlippableMultiblock {
     public static final Set<UpgradeType> UPGRADES = EnumSet.noneOf(UpgradeType.class);
     // The rotor's four blades look the same every 90°, so a turn of more than 45° a tick would look like it
     // was going backwards: full speed stays under that.
@@ -110,6 +111,10 @@ public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imp
     // Whether any port is an Exhaust port (set when the ports change), and whether the exhaust drained this
     // tick (the vacuum bonus).
     private boolean hasExhaust;
+    // The Wrench's choices (FlippableMultiblock): the generator at the negative end of the axis, and the front kept
+    // where the player put it (else it's chosen again by the glass when the array forms again).
+    private boolean generatorLow;
+    private boolean frontSet;
     private boolean vacuum;
     // Lubricant used but not yet taken from the tank (mB).
     private double lubricantUsed;
@@ -257,7 +262,8 @@ public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imp
             return;
         }
         // A rebuilt turbine breaks a tie the way it faced before.
-        setStructureFacing(chooseFront(shell, wasFormedBefore() ? getFacing() : facing));
+        setStructureFacing(frontSet && wasFormedBefore() && getFacing().getAxis() != shell.axis() && getFacing().getAxis().isHorizontal()
+                ? getFacing() : chooseFront(shell, wasFormedBefore() ? getFacing() : facing));
         super.onFormed(null);
     }
 
@@ -275,11 +281,11 @@ public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imp
         if (shell == null) {
             return Map.of();
         }
-        TurbineLayout layout = TurbineLayout.of(shell, getFacing());
+        TurbineLayout layout = TurbineLayout.of(shell, getFacing(), generatorLow);
         // One port a block: if two spots ever share a block, the first listed keeps it.
         Map<BlockPos, MultiblockPorts.DefaultPort> ports = new LinkedHashMap<>();
         ports.putIfAbsent(layout.steamSpot(shell), new MultiblockPorts.DefaultPort(SideMode.INPUT, Direction.UP));
-        ports.putIfAbsent(layout.energySpot(shell), new MultiblockPorts.DefaultPort(SideMode.ENERGY, TurbineLayout.energyFace(shell)));
+        ports.putIfAbsent(layout.energySpot(shell), new MultiblockPorts.DefaultPort(SideMode.ENERGY, layout.energyFace(shell)));
         ports.putIfAbsent(layout.exhaustSpot(shell), new MultiblockPorts.DefaultPort(SideMode.EXHAUST, Direction.DOWN));
         return ports;
     }
@@ -287,7 +293,7 @@ public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imp
     // The front is one of the two long horizontal sides: the one with more Pressure Glass, else the one
     // toward the player who completed it (facing), else the one that puts the generator on the right.
     private Direction chooseFront(ShellStructure.Shell shell, @Nullable Direction facing) {
-        Direction generatorEnd = Direction.fromAxisAndDirection(shell.axis(), Direction.AxisDirection.POSITIVE);
+        Direction generatorEnd = Direction.fromAxisAndDirection(shell.axis(), generatorLow ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
         Direction preferred = generatorEnd.getClockWise();
         Direction other = preferred.getOpposite();
         int preferredGlass = glassOn(shell, preferred);
@@ -307,6 +313,49 @@ public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imp
             }
         }
         return count;
+    }
+
+    // --- The Wrench in Rotate mode (FlippableMultiblock) ---
+
+    // Moves the generator to the other end, the walkway staying on its side; every port goes with the part it was on
+    // (mirrored along the axis).
+    @Override
+    public @Nullable Component flipEnds() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || !isMaster()) {
+            return null;
+        }
+        generatorLow = !generatorLow;
+        Direction.Axis axis = shell.axis();
+        MultiblockPorts.move(level, this, (pos, face) -> true, pos -> MultiblockPorts.mirror(this, pos, axis),
+                face -> face.getAxis() == axis ? face.getOpposite() : face);
+        setChanged();
+        sync();
+        return Component.translatable("message.arcforge.wrench.generator_facing",
+                GasTurbineArrayBlockEntity.directionName(Direction.fromAxisAndDirection(axis, generatorLow ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE)));
+    }
+
+    // Moves the front (the walkway) to the opposite long side, as the player's choice; every port is mirrored across.
+    @Override
+    public @Nullable Component flipFront() {
+        ShellStructure.Shell shell = getShell();
+        if (shell == null || level == null || !isMaster()) {
+            return null;
+        }
+        Direction front = getFacing().getOpposite();
+        setStructureFacing(front);
+        frontSet = true;
+        Direction.Axis across = shell.axis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+        MultiblockPorts.move(level, this, (pos, face) -> true, pos -> MultiblockPorts.mirror(this, pos, across),
+                face -> face.getAxis() == across ? face.getOpposite() : face);
+        setChanged();
+        sync();
+        return Component.translatable("message.arcforge.wrench.walkway_side", GasTurbineArrayBlockEntity.directionName(front));
+    }
+
+    // Whether the generator is at the negative end of the axis (the Wrench swapped the ends).
+    public boolean isGeneratorLow() {
+        return generatorLow;
     }
 
     @Override
@@ -575,6 +624,8 @@ public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imp
         lubricant.deserialize(input.childOrEmpty("lubricant"));
         exhaust.deserialize(input.childOrEmpty("exhaust"));
         hasExhaust = input.getBooleanOr("has_exhaust", false);
+        generatorLow = input.getBooleanOr("generator_low", false);
+        frontSet = input.getBooleanOr("front_set", false);
         lubricantUsed = input.getDoubleOr("lubricant_used", 0.0);
         rpm = input.getDoubleOr("rpm", 0.0);
         syncedRpm = (float) rpm;
@@ -591,6 +642,8 @@ public class SteamTurbineArrayBlockEntity extends ShellMultiblockBlockEntity imp
         lubricant.serialize(output.child("lubricant"));
         exhaust.serialize(output.child("exhaust"));
         output.putBoolean("has_exhaust", hasExhaust);
+        output.putBoolean("generator_low", generatorLow);
+        output.putBoolean("front_set", frontSet);
         output.putDouble("lubricant_used", lubricantUsed);
         output.putDouble("rpm", rpm);
         output.putInt("flow", flow);

@@ -16,9 +16,11 @@ import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -36,6 +38,7 @@ import net.zagdrath.arcforge.machine.config.RedstoneMode;
 import net.zagdrath.arcforge.machine.config.SideConfig;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.multiblock.CubeMultiblockStructure;
+import net.zagdrath.arcforge.multiblock.FlippableMultiblock;
 import net.zagdrath.arcforge.multiblock.MultiblockAutomation;
 import net.zagdrath.arcforge.multiblock.MultiblockController;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
@@ -50,7 +53,7 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 // the lane holding the fewest items, output faces give the products, energy faces take FE; the fluid cubes
 // choose their own modes and serve their own fluid and heat ports. Each casing drops only its own items, so
 // the machine's contents drop when the centre is broken.
-public abstract class CubeMultiblockBlockEntity extends MachineBlockEntity implements MultiblockController {
+public abstract class CubeMultiblockBlockEntity extends MachineBlockEntity implements MultiblockController, FlippableMultiblock {
     protected static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.OUTPUT, SideMode.ENERGY);
 
     protected final ConsumerEnergyHandler energy;
@@ -291,6 +294,44 @@ public abstract class CubeMultiblockBlockEntity extends MachineBlockEntity imple
     @Override
     public boolean isFormed() {
         return getBlockState().getValue(CubeCasingBlock.PART) == CubeCasingBlock.Part.CENTER;
+    }
+
+    // --- The Wrench turns a formed cube round (FlippableMultiblock in Rotate mode, and Configure mode on a casing) ---
+
+    // Right-click: a quarter turn clockwise (seen from above).
+    @Override
+    public @Nullable Component flipEnds() {
+        return turn(true);
+    }
+
+    // Sneak-right-click: a quarter turn back.
+    @Override
+    public @Nullable Component flipFront() {
+        return turn(false);
+    }
+
+    // Turns the formed structure a quarter round, its front and every port with it (a box whose footprint isn't square
+    // turns half round, so it still fits its blocks). Returns what to tell the player, or null if it isn't formed.
+    public @Nullable Component turn(boolean clockwise) {
+        if (level == null || !isFormed()) {
+            return null;
+        }
+        BlockPos min = getMinCorner(), max = getMaxCorner();
+        boolean square = max.getX() - min.getX() == max.getZ() - min.getZ();
+        Direction facing = getStructureFacing();
+        Direction turned = square ? (clockwise ? facing.getClockWise() : facing.getCounterClockWise()) : facing.getOpposite();
+        level.setBlock(worldPosition, getBlockState().setValue(CubeCasingBlock.FACING, turned), Block.UPDATE_ALL);
+        if (square) {
+            MultiblockPorts.move(level, this, (pos, face) -> true, pos -> MultiblockPorts.turn(this, pos, clockwise),
+                    face -> face.getAxis().isVertical() ? face : clockwise ? face.getClockWise() : face.getCounterClockWise());
+        } else {
+            MultiblockPorts.move(level, this, (pos, face) -> true,
+                    pos -> MultiblockPorts.mirror(this, MultiblockPorts.mirror(this, pos, Direction.Axis.X), Direction.Axis.Z),
+                    face -> face.getAxis().isVertical() ? face : face.getOpposite());
+        }
+        onStructureChanged();
+        setChanged();
+        return Component.translatable("message.arcforge.wrench.front_facing", GasTurbineArrayBlockEntity.directionName(turned));
     }
 
     @Override

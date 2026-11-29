@@ -66,6 +66,7 @@ public class NuclearSteamTurbineRenderer implements ShellMultiblockRenderer<Nucl
     private static final class Built {
         final ShellStructure.Shell shell;
         final Direction front;
+        final boolean generatorLow;
         final NuclearTurbineMesh mesh;
         final float[] rotor, blades, blurred, lod, axis;
         final AABB drawn;
@@ -73,10 +74,11 @@ public class NuclearSteamTurbineRenderer implements ShellMultiblockRenderer<Nucl
         float[] solid = EMPTY, cutout = EMPTY;
         long scanned;
 
-        Built(ShellStructure.Shell shell, Direction front, List<ModelMesh.Port> ports) {
+        Built(ShellStructure.Shell shell, Direction front, boolean generatorLow, List<ModelMesh.Port> ports) {
             this.shell = shell;
             this.front = front;
-            this.mesh = new NuclearTurbineMesh(NuclearTurbineLayout.of(shell, front), shell.axis() == Direction.Axis.X);
+            this.generatorLow = generatorLow;
+            this.mesh = new NuclearTurbineMesh(NuclearTurbineLayout.of(shell, front, generatorLow), shell.axis() == Direction.Axis.X);
             this.ports = ports;
             this.rotor = mesh.buildRotor();
             this.blades = mesh.buildBlades(false);
@@ -141,15 +143,16 @@ public class NuclearSteamTurbineRenderer implements ShellMultiblockRenderer<Nucl
             return;
         }
         Direction front = turbine.getFacing();
+        boolean generatorLow = turbine.isGeneratorLow();
         Built model = built.get(turbine);
         long time = level.getGameTime();
-        if (model == null || !model.shell.equals(shell) || model.front != front) {
-            model = new Built(shell, front, ports(level, shell));
+        if (model == null || !model.shell.equals(shell) || model.front != front || model.generatorLow != generatorLow) {
+            model = new Built(shell, front, generatorLow, ports(level, shell, generatorLow));
             model.scanned = time;
             built.put(turbine, model);
         } else if (Math.abs(time - model.scanned) >= PORT_SCAN_INTERVAL) {
             model.scanned = time;
-            List<ModelMesh.Port> ports = ports(level, shell);
+            List<ModelMesh.Port> ports = ports(level, shell, generatorLow);
             if (!ports.equals(model.ports)) {
                 model.ports = ports;
                 model.rebuild();
@@ -160,7 +163,8 @@ public class NuclearSteamTurbineRenderer implements ShellMultiblockRenderer<Nucl
         state.sheet = sheet;
         state.light = light;
         ShellStructure.Shell builtShell = model.shell;
-        java.util.function.BooleanSupplier stands = () -> turbine.isMaster() && builtShell.equals(turbine.getShell()) && turbine.getFacing() == front;
+        java.util.function.BooleanSupplier stands = () -> turbine.isMaster() && builtShell.equals(turbine.getShell()) && turbine.getFacing() == front
+                && turbine.isGeneratorLow() == generatorLow;
         MeshRendering.bake(turbine, MeshRendering.SOLID, shell.min(), ChunkSectionLayer.SOLID, model.solid, sheet, light, stands);
         MeshRendering.bake(turbine, MeshRendering.GLASS, shell.min(), ChunkSectionLayer.CUTOUT, model.cutout, sheet, light, stands);
         float angle = turbine.advanceAngle(time + partialTicks);
@@ -177,7 +181,8 @@ public class NuclearSteamTurbineRenderer implements ShellMultiblockRenderer<Nucl
     }
 
     // The ports on the shell's outer faces, in the turbine's frame (as SteamTurbineArrayRenderer finds them).
-    private static List<ModelMesh.Port> ports(Level level, ShellStructure.Shell shell) {
+    // Turned end for end with the model when the generator is at the negative end.
+    private static List<ModelMesh.Port> ports(Level level, ShellStructure.Shell shell, boolean turned) {
         List<ModelMesh.Port> ports = new ArrayList<>();
         boolean alongX = shell.axis() == Direction.Axis.X;
         for (BlockPos pos : shell.positions()) {
@@ -198,8 +203,14 @@ public class NuclearSteamTurbineRenderer implements ShellMultiblockRenderer<Nucl
                 }
                 int nx = alongX ? -face.getStepZ() : face.getStepX();
                 int nu = alongX ? face.getStepX() : face.getStepZ();
-                ports.add(new ModelMesh.Port(TurbineLayout.blockU(shell, pos), shell.offset(pos, Direction.Axis.Y), TurbineLayout.blockX(shell, pos),
-                        nx, face.getStepY(), nu));
+                int u = TurbineLayout.blockU(shell, pos), x = TurbineLayout.blockX(shell, pos);
+                if (turned) {
+                    u = shell.length() - 1 - u;
+                    x = NuclearTurbineLayout.WIDTH - 1 - x;
+                    nx = -nx;
+                    nu = -nu;
+                }
+                ports.add(new ModelMesh.Port(u, shell.offset(pos, Direction.Axis.Y), x, nx, face.getStepY(), nu));
             }
         }
         return ports;

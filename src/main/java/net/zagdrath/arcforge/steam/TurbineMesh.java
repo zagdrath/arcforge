@@ -33,7 +33,7 @@ public final class TurbineMesh extends ModelMesh {
     private final TurbineLayout layout;
 
     public TurbineMesh(TurbineLayout layout, boolean alongX) {
-        super(alongX, false, layout.widthPx(), layout.lengthPx(), layout.shaftX(), layout.shaftY(), SHEET_W, SHEET_H);
+        super(alongX, layout.turned(), layout.widthPx(), layout.lengthPx(), layout.shaftX(), layout.shaftY(), SHEET_W, SHEET_H);
         this.layout = layout;
         this.modules = true;
     }

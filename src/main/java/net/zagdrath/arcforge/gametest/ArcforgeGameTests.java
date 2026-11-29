@@ -413,6 +413,9 @@ public final class ArcforgeGameTests {
         TESTS.put("moving_parts_diesel", MovingPartsGameTests::dieselParts);
         TESTS.put("moving_parts_distillation_fans", MovingPartsGameTests::distillationFans);
         TESTS.put("steam_turbine_model_spots", TurbineModelGameTests::formedSpots);
+        TESTS.put("steam_turbine_wrench_flips", TurbineModelGameTests::wrenchFlips);
+        LARGE_TESTS.put("helium_turbine_wrench_flips", HeliumTurbineGameTests::wrenchFlips);
+        LARGE_TESTS.put("nuclear_turbine_wrench_flips", NuclearTurbineGameTests::wrenchFlips);
         TESTS.put("salt_recipes", SaltGameTests::recipes);
         TESTS.put("salt_tags", SaltGameTests::saltTags);
         TESTS.put("salt_reactor_makes_brine", SaltGameTests::reactorMakesBrine);
@@ -490,6 +493,7 @@ public final class ArcforgeGameTests {
         LARGE_TESTS.put("gas_turbine_intake_from_hrsg", TurbineDirectionGameTests::intakeFromHrsg);
         LARGE_TESTS.put("hrsg_wrench_flip", TurbineDirectionGameTests::hrsgWrenchFlip);
         TESTS.put("arcforge_furnace_array_forms", ArcforgeFurnaceArrayGameTests::forms);
+        TESTS.put("arcforge_furnace_array_wrench_turns", ArcforgeFurnaceArrayGameTests::wrenchTurns);
         TESTS.put("arcforge_furnace_array_model_in_box", ArcforgeFurnaceArrayGameTests::modelInBox);
         TESTS.put("quarry_needs_room", ArcQuarryGameTests::needsRoom);
         TESTS.put("quarry_shape_follows_model", ArcQuarryGameTests::shapeFollowsModel);
@@ -604,6 +608,7 @@ public final class ArcforgeGameTests {
         LONG_TESTS.put("arcforge_furnace_array_routes_by_recipe", ArcforgeFurnaceArrayGameTests::routesByRecipe);
         LONG_TESTS.put("arcforge_furnace_array_recycles_pickaxes", ArcforgeFurnaceArrayGameTests::recyclesPickaxes);
         LONG_TESTS.put("arcforge_furnace_array_oxygen_boost", ArcforgeFurnaceArrayGameTests::oxygenBoost);
+        LONG_TESTS.put("arcforge_furnace_array_conduit_fed", ArcforgeFurnaceArrayGameTests::conduitFed);
         LONG_TESTS.put("fiberizer_needs_heat", FiberGameTests::fiberizerNeedsHeat);
         LONG_TESTS.put("infuser_treats_planks", InfusionGameTests::infuserTreatsPlanks);
         LONG_TESTS.put("press_presses", PressingGameTests::pressPresses);

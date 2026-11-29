@@ -126,6 +126,11 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Changed
 
+- The Wrench in Rotate mode turns more formed structures round, their ports going with them: the **Steam Turbine
+  Array**, **Nuclear Steam Turbine** and **Helium Gas Turbine** swap their ends (the generator to the other end; sneak:
+  the walkway to the other long side), as the Gas Turbine Array and HRSG do, and the **cube arrays** (the Arcforge
+  Furnace Array, the Chemical Reactor Array and the other 3x3x3 machines) turn a quarter round (sneak: the other way).
+  Configure mode still turns a cube clockwise, and now takes its ports with it.
 - A Gas Turbine Array picks its intake end in a new order: the Wrench's choice, then away from a Heat Recovery Steam
   Generator at one end, then the end with air in front of it, then the ends it had before (re-forming it no longer
   turns it round). A turbine and HRSG built in either order now turn to meet.

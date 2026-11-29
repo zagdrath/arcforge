@@ -19,6 +19,7 @@ import net.zagdrath.arcforge.config.ArcforgeConfig;
 import net.zagdrath.arcforge.machine.MachineStatus;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.multiblock.MultiblockPorts;
+import net.zagdrath.arcforge.multiblock.ShellStructure;
 import net.zagdrath.arcforge.registry.ModBlocks;
 import net.zagdrath.arcforge.registry.ModFluids;
 import net.zagdrath.arcforge.steam.NuclearTurbineLayout;
@@ -273,4 +274,39 @@ public final class NuclearTurbineGameTests {
         }
         helper.succeed();
     }
+
+    // The Wrench turns a formed turbine round: swapping its ends puts the generator (and the energy port under its cable
+    // bus) at the other end, the hitbox turning with the model; moving its front puts the walkway on the other long side;
+    // swapping the ends back puts every port back where it was.
+    static void wrenchFlips(GameTestHelper helper) {
+        BlockPos min = build(helper, NuclearTurbineLayout.MIN_LENGTH);
+        double[] volume = new double[1];
+        helper.startSequence()
+                .thenIdle(3)
+                .thenExecute(() -> {
+                    NuclearSteamTurbineBlockEntity turbine = turbine(helper, min);
+                    ShellStructure.Shell shell = turbine.getShell();
+                    helper.assertTrue(turbine.isFormed() && shell != null, "The turbine didn't form");
+                    var before = new java.util.HashSet<>(MultiblockPorts.list(helper.getLevel(), turbine));
+                    volume[0] = TurbineModelGameTests.collisionVolume(helper, shell);
+                    Direction front = turbine.getFacing();
+                    helper.assertTrue(turbine.flipEnds() != null && turbine.isGeneratorLow() && turbine.getFacing() == front, "flipEnds didn't swap the ends");
+                    NuclearTurbineLayout layout = NuclearTurbineLayout.of(shell, front, true);
+                    BlockPos energy = layout.energySpot(shell);
+                    BlockPos middle = net.zagdrath.arcforge.steam.TurbineLayout.blockAt(shell, net.zagdrath.arcforge.steam.TurbineLayout.blockU(shell, energy),
+                            shell.size(Direction.Axis.Y) / 2, NuclearTurbineLayout.WIDTH / 2);
+                    helper.assertTrue(layout.partAt(shell, middle) == NuclearTurbineLayout.Part.GENERATOR, "The energy spot isn't under the generator: " + layout.partAt(shell, middle));
+                    helper.assertTrue(shell.offset(energy, shell.axis()) < shell.length() / 2, "The generator didn't move to the low end: " + energy);
+                    helper.assertTrue(MultiblockPorts.get(helper.getLevel(), energy, Direction.DOWN) == SideMode.ENERGY, "The energy port didn't follow the generator");
+                    double after = TurbineModelGameTests.collisionVolume(helper, shell);
+                    helper.assertTrue(Math.abs(after - volume[0]) < 0.05 * volume[0], "The hitbox didn't turn with the model: " + volume[0] + " -> " + after);
+                    helper.assertTrue(turbine.flipFront() != null && turbine.getFacing() == front.getOpposite(), "flipFront didn't move the front");
+                    helper.assertTrue(turbine.flipFront() != null && turbine.flipEnds() != null && !turbine.isGeneratorLow() && turbine.getFacing() == front,
+                            "Flipping back didn't restore it");
+                    var back = new java.util.HashSet<>(MultiblockPorts.list(helper.getLevel(), turbine));
+                    helper.assertTrue(back.equals(before), "The ports didn't come back: " + before + " -> " + back);
+                })
+                .thenSucceed();
+    }
+
 }

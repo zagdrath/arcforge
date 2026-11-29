@@ -175,7 +175,7 @@ public abstract class CubeCasingBlock extends BaseEntityBlock implements Multibl
         return structure().findController(level, pos);
     }
 
-    // Wrench (Configure mode): on a formed cube, turn it clockwise; otherwise recheck the structure.
+    // Wrench (Configure mode): on a formed cube, turn it clockwise (as Rotate mode does); otherwise recheck the structure.
     @Override
     public InteractionResult useWrench(UseOnContext context) {
         Level level = context.getLevel();
@@ -186,10 +186,12 @@ public abstract class CubeCasingBlock extends BaseEntityBlock implements Multibl
         }
         BlockPos center = structure().findCenter(level, pos);
         if (center != null) {
-            BlockState centerState = level.getBlockState(center);
-            level.setBlock(center, centerState.setValue(FACING, centerState.getValue(FACING).getClockWise()), Block.UPDATE_ALL);
+            // Turned as Rotate mode turns it, its ports with it.
             if (level.getBlockEntity(center) instanceof CubeMultiblockBlockEntity machine) {
-                machine.onStructureChanged();
+                net.minecraft.network.chat.Component done = machine.turn(true);
+                if (done != null && player != null) {
+                    player.sendOverlayMessage(done);
+                }
             }
         } else {
             structure().rebuild(serverLevel, pos, player != null ? player.position() : null);

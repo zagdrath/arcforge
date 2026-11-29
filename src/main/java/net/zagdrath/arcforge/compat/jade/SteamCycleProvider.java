@@ -98,8 +98,8 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
             int where = 0;
             ShellStructure.Shell shell = turbine.getShell();
             if (shell != null && shell.contains(accessor.getPosition())) {
-                TurbineLayout layout = TurbineLayout.of(shell, turbine.getFacing());
-                int u = TurbineLayout.blockU(shell, accessor.getPosition());
+                TurbineLayout layout = TurbineLayout.of(shell, turbine.getFacing(), turbine.isGeneratorLow());
+                int u = layout.modelU(TurbineLayout.blockU(shell, accessor.getPosition()));
                 where = layout.partAt(u).ordinal() + 1 | layout.spotAt(shell, accessor.getPosition()).ordinal() << 4
                         | layout.lowNumberAt(u) << 8 | layout.lowCount() << 12;
             }
@@ -110,8 +110,8 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
             int where = 0;
             ShellStructure.Shell shell = turbine.getShell();
             if (shell != null && shell.contains(accessor.getPosition())) {
-                NuclearTurbineLayout layout = NuclearTurbineLayout.of(shell, turbine.getFacing());
-                int u = TurbineLayout.blockU(shell, accessor.getPosition());
+                NuclearTurbineLayout layout = NuclearTurbineLayout.of(shell, turbine.getFacing(), turbine.isGeneratorLow());
+                int u = layout.modelU(TurbineLayout.blockU(shell, accessor.getPosition()));
                 where = layout.partAt(shell, accessor.getPosition()).ordinal() + 1 | layout.spotAt(shell, accessor.getPosition()).ordinal() << 4
                         | layout.lowNumberAt(u) << 8 | layout.lowPressureCount() << 12;
             }
@@ -135,8 +135,8 @@ public enum SteamCycleProvider implements StreamServerDataProvider<BlockAccessor
             int where = 0;
             ShellStructure.Shell shell = turbine.getShell();
             if (shell != null && shell.contains(accessor.getPosition())) {
-                HeliumTurbineLayout layout = HeliumTurbineLayout.of(shell, turbine.getFacing());
-                int u = TurbineLayout.blockU(shell, accessor.getPosition());
+                HeliumTurbineLayout layout = HeliumTurbineLayout.of(shell, turbine.getFacing(), turbine.isGeneratorLow());
+                int u = layout.modelU(TurbineLayout.blockU(shell, accessor.getPosition()));
                 where = layout.partAt(shell, accessor.getPosition()).ordinal() + 1 | layout.spotAt(shell, accessor.getPosition()).ordinal() << 4
                         | layout.turbineNumberAt(u) << 8 | layout.turbineCount() << 12;
             }
