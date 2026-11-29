@@ -89,11 +89,13 @@ import net.zagdrath.arcforge.client.renderer.blockentity.ThrottleLeverRenderer;
 import net.zagdrath.arcforge.client.renderer.blockentity.VaultRenderer;
 import net.zagdrath.arcforge.client.renderer.item.CellChargeProperty;
 import net.zagdrath.arcforge.client.renderer.item.FilterModeProperty;
+import net.zagdrath.arcforge.client.renderer.item.FilterRedstoneProperty;
 import net.zagdrath.arcforge.client.renderer.item.FluidTankContentsRenderer;
 import net.zagdrath.arcforge.client.renderer.item.ReservoirContentsRenderer;
 import net.zagdrath.arcforge.client.screen.conduit.ConduitFilterScreen;
 import net.zagdrath.arcforge.client.screen.logistics.ChunkLoaderScreen;
 import net.zagdrath.arcforge.client.screen.logistics.QuantumTunnelScreen;
+import net.zagdrath.arcforge.client.screen.logistics.RedstoneLinkScreen;
 import net.zagdrath.arcforge.client.screen.logistics.WiredMachineLinkScreen;
 import net.zagdrath.arcforge.client.screen.machine.ArcCrusherScreen;
 import net.zagdrath.arcforge.client.screen.machine.ArcMelterScreen;
@@ -240,6 +242,7 @@ public class ArcforgeClient {
         event.register(ModMenuTypes.QUANTUM_TUNNEL.get(), QuantumTunnelScreen::new);
         event.register(ModMenuTypes.CHUNK_LOADER.get(), ChunkLoaderScreen::new);
         event.register(ModMenuTypes.WIRED_MACHINE_LINK.get(), WiredMachineLinkScreen::new);
+        event.register(ModMenuTypes.REDSTONE_LINK.get(), RedstoneLinkScreen::new);
         event.register(ModMenuTypes.GEOTHERMAL_PLANT.get(), GeothermalPlantScreen::new);
         event.register(ModMenuTypes.COMBUSTION_PLANT.get(), CombustionPlantScreen::new);
         event.register(ModMenuTypes.FIREBOX.get(), FireboxScreen::new);
@@ -669,6 +672,7 @@ public class ArcforgeClient {
     @SubscribeEvent
     static void registerSelectItemModelProperties(RegisterSelectItemModelPropertyEvent event) {
         event.register(FilterModeProperty.ID, FilterModeProperty.TYPE);
+        event.register(FilterRedstoneProperty.ID, FilterRedstoneProperty.TYPE);
     }
 
     // Connected textures for the steam arrays and Pressure Glass (see ConnectedModel).

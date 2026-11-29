@@ -224,6 +224,7 @@ public class ArcforgeJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(LogisticsProviders.Experience.INSTANCE, VacuumCollectorBlockEntity.class);
         registration.registerBlockDataProvider(LogisticsProviders.QuantumTunnel.INSTANCE, net.zagdrath.arcforge.blockentity.logistics.QuantumTunnelBlockEntity.class);
         registration.registerBlockDataProvider(LogisticsProviders.ChunkLoader.INSTANCE, net.zagdrath.arcforge.blockentity.logistics.ChunkLoaderBlockEntity.class);
+        registration.registerBlockDataProvider(RedstoneLinkProvider.INSTANCE, net.zagdrath.arcforge.blockentity.redstone.RedstoneLinkBlockEntity.class);
         // The machine end of a Wired Machine Link (any block of a linked machine or multiblock).
         registration.registerBlockDataProvider(MachineLinkProviders.Port.INSTANCE, Block.class);
     }
@@ -370,6 +371,7 @@ public class ArcforgeJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(LogisticsProviders.QuantumTunnel.Client.INSTANCE, net.zagdrath.arcforge.block.logistics.QuantumTunnelBlock.class);
         registration.registerBlockComponent(LogisticsProviders.ChunkLoader.Client.INSTANCE, net.zagdrath.arcforge.block.logistics.ChunkLoaderBlock.class);
         registration.registerBlockComponent(MachineLinkProviders.Link.INSTANCE, net.zagdrath.arcforge.block.logistics.WiredMachineLinkBlock.class);
+        registration.registerBlockComponent(RedstoneLinkProvider.Client.INSTANCE, net.zagdrath.arcforge.block.redstone.RedstoneLinkBlock.class);
         registration.registerBlockComponent(MachineLinkProviders.Port.Client.INSTANCE, Block.class);
         registration.registerEnergyStorageClient(ConduitProviders.Energy.INSTANCE);
         registration.registerFluidStorageClient(ConduitProviders.Fluid.INSTANCE);

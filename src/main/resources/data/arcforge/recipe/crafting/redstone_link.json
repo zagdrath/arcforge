@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "#c:plates/steel",
+    "minecraft:redstone_torch",
+    "#c:dusts/redstone",
+    "#c:ender_pearls"
+  ],
+  "result": {
+    "id": "arcforge:redstone_link",
+    "count": 2
+  }
+}

@@ -8,6 +8,10 @@
     {
       "type": "text",
       "text": "Conduit Filters decide what a conduit connection lets through. They fit Item, Fluid and Pressurized conduits.\n# Installing\n- Right-click a connection (the arm facing a machine or inventory) with a filter. One filter per connection.\n- Right-click the filtered connection with an empty hand to open its settings.\n- A Wrench in Dismantle mode (Shift + Right-click) takes the filter off. Its settings stay on the item, so you can reuse it.\n# Settings\n- 9 slots: click with an item to set it (the item isn't used up). On fluid and pressurized conduits, click with a bucket, Canister or Gas Cartridge to set its fluid or gas.\n- Allowlist lets only the listed things through; Denylist lets everything else through.\n- Each slot matches Exact, or by Tag: click the chip under a slot to cycle through that item's tags.\n- Ignore components makes enchanted, damaged or renamed items match.\n- Direction: filter when inserting into the machine, when extracting from it, or both.\n# Routing\nA filtered destination that rejects something is simply skipped; the rest still share the load in turn."
+    },
+    {
+      "type": "text",
+      "text": "# Redstone\nThe redstone button (beside Direction) makes the filter follow a signal on the conduit itself: a lever, a powered block, a comparator or a Redstone Link Receiver touching the conduit.\n- Ignore: always open (the default).\n- Open when powered: closed without a signal.\n- Open when unpowered: closed while there's a signal.\nClosed, that connection does nothing in the direction the filter covers: an Insert filter stops the network putting things in there but still lets it take things out. Items already moving wait or go elsewhere, as for a full machine.\n# Gates\nA filter with no slots set but a redstone mode passes everything while it's open, so you can drop one in as a valve without listing anything. Its LED stays grey; a red pip beside it shows the redstone mode, lit while open."
     }
   ]
 }

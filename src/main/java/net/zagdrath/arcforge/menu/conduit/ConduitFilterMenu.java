@@ -41,12 +41,13 @@ import net.zagdrath.arcforge.steam.Gases;
 // filter to clients, which is what the screen draws.
 public class ConduitFilterMenu extends AbstractContainerMenu implements GhostSlotMenu {
     // Button ids: 0-8 set or clear a ghost slot from the carried item; 10+i and 20+i step slot i's match to the
-    // next or previous tag; then the three toggles.
+    // next or previous tag; then the four toggles.
     public static final int CHIP_NEXT = 10;
     public static final int CHIP_PREVIOUS = 20;
     public static final int BUTTON_LIST_MODE = 30;
     public static final int BUTTON_COMPONENTS = 31;
     public static final int BUTTON_DIRECTION = 32;
+    public static final int BUTTON_REDSTONE = 33;
 
     private static final double MAX_DISTANCE = 8.0;
 
@@ -164,6 +165,7 @@ public class ConduitFilterMenu extends AbstractContainerMenu implements GhostSlo
             case BUTTON_LIST_MODE -> settings.withDeny(!settings.deny());
             case BUTTON_COMPONENTS -> isItemFilter() ? settings.withIgnoreComponents(!settings.ignoreComponents()) : null;
             case BUTTON_DIRECTION -> settings.withFlow(settings.flow().next());
+            case BUTTON_REDSTONE -> settings.withRedstone(settings.redstone().next());
             default -> null;
         };
     }

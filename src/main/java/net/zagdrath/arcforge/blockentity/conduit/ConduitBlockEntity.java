@@ -74,7 +74,7 @@ public class ConduitBlockEntity extends BlockEntity implements SettingsCopyable 
     // Thermal conduits tint their glow by temperature in steps this big.
     private static final int HEAT_TINT_STEP = 50;
 
-    // What the conduit's model draws: each side's filter look (see packFilterModes).
+    // What the conduit's model draws: each side's filter look and redstone pip (see packFilterModes).
     public static final ModelProperty<Integer> FILTER_MODES = new ModelProperty<>();
     // The dye colour for the model (ConduitDyeModel picks the _dyed pieces): 0 undyed, else the dye id + 1.
     public static final ModelProperty<Integer> COLOR = new ModelProperty<>();
@@ -95,6 +95,10 @@ public class ConduitBlockEntity extends BlockEntity implements SettingsCopyable 
     private ConduitFacades facades = ConduitFacades.NONE;
     // The Conduit Filter on each side (ItemStack.EMPTY if none).
     private final ItemStack[] filters = new ItemStack[Direction.values().length];
+    // The conduit's own redstone input (any signal into the conduit block), for filters with a redstone mode. Read on
+    // neighbour changes (ConduitBlock.neighborChanged, see updatePowered) and on first use, never polled; null until
+    // read. Clients get it with the filters, for the pips they draw.
+    private @Nullable Boolean powered;
     private final List<ItemPacket> packets = new ArrayList<>();
     // Items pulled in with nowhere to go yet; shown resting in the conduit's core.
     private final List<ItemStack> storedItems = new ArrayList<>();
@@ -202,15 +206,46 @@ public class ConduitBlockEntity extends BlockEntity implements SettingsCopyable 
     }
 
     // Whether the filter on this side lets the stack through when the network inserts into (true) or extracts
-    // from (false) the machine there. Sides without a filter, or whose filter doesn't apply that way, allow everything.
+    // from (false) the machine there. Sides without a filter, or whose filter doesn't apply that way, allow everything;
+    // a side whose filter redstone has closed allows nothing that way (the network skips it as it skips a full machine).
     public boolean filterAllows(Direction side, ItemStack stack, boolean inserting) {
         FilterSettings settings = activeFilter(side, inserting);
-        return settings == null || settings.matches(stack);
+        return settings == null || settings.redstone().isOpen(isPowered()) && settings.matches(stack);
     }
 
     public boolean filterAllows(Direction side, Fluid fluid, boolean inserting) {
         FilterSettings settings = activeFilter(side, inserting);
-        return settings == null || settings.matches(fluid);
+        return settings == null || settings.redstone().isOpen(isPowered()) && settings.matches(fluid);
+    }
+
+    // --- Redstone (filters with a redstone mode) ---
+
+    // Whether a redstone signal reaches the conduit block. Server: read once, then kept current by updatePowered.
+    // Client: as last synced.
+    public boolean isPowered() {
+        if (powered == null && level != null && !level.isClientSide()) {
+            powered = level.hasNeighborSignal(worldPosition);
+        }
+        return powered != null && powered;
+    }
+
+    // A neighbour changed (ConduitBlock.neighborChanged): read the signal again. If it changed and a filter here has a
+    // redstone mode, its pip changes, so clients get the filters again.
+    public void updatePowered() {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        boolean now = level.hasNeighborSignal(worldPosition);
+        if (powered != null && powered == now) {
+            return;
+        }
+        powered = now;
+        for (Direction side : Direction.values()) {
+            if (hasFilter(side) && FilterSettings.of(filters[side.ordinal()]).redstone() != FilterSettings.Redstone.IGNORE) {
+                onFiltersChanged();
+                return;
+            }
+        }
     }
 
     private @Nullable FilterSettings activeFilter(Direction side, boolean inserting) {
@@ -222,16 +257,23 @@ public class ConduitBlockEntity extends BlockEntity implements SettingsCopyable 
         return settings.appliesTo(inserting) ? settings : null;
     }
 
-    // Each side's filter look (FilterSettings.Mode ordinal + 1, 0 for none) in 2 bits per side: what the model draws.
-    // A filter kept on a side that isn't a port right now (see setBlockState) isn't drawn.
+    // Each side's filter in 4 bits per side, what the model draws: its look (FilterSettings.Mode ordinal + 1, 0 for none)
+    // in the low 2 bits, and its redstone pip in the next 2 (PIP_NONE without a redstone mode, else PIP_OPEN or
+    // PIP_CLOSED). A filter kept on a side that isn't a port right now (see setBlockState) isn't drawn. Reads the signal
+    // as last read (never reads the world: this runs while saving).
+    public static final int FILTER_BITS = 4, PIP_NONE = 0, PIP_OPEN = 1, PIP_CLOSED = 2;
+
     public int packFilterModes() {
         int packed = 0;
         BlockState state = getBlockState();
         boolean conduit = state.getBlock() instanceof ConduitBlock;
+        boolean signal = powered != null && powered;
         for (Direction side : Direction.values()) {
             ItemStack filter = filters[side.ordinal()];
             if (!filter.isEmpty() && (!conduit || ConduitBlock.mode(state, side).isPort())) {
-                packed |= (FilterSettings.mode(filter).ordinal() + 1) << (side.ordinal() * 2);
+                FilterSettings.Redstone redstone = FilterSettings.of(filter).redstone();
+                int pip = redstone == FilterSettings.Redstone.IGNORE ? PIP_NONE : redstone.isOpen(signal) ? PIP_OPEN : PIP_CLOSED;
+                packed |= ((FilterSettings.mode(filter).ordinal() + 1) | pip << 2) << (side.ordinal() * FILTER_BITS);
             }
         }
         return packed;
@@ -240,6 +282,8 @@ public class ConduitBlockEntity extends BlockEntity implements SettingsCopyable 
     private void onFiltersChanged() {
         setChanged();
         if (level != null && !level.isClientSide()) {
+            // Read the signal before syncing, so a filter with a redstone mode shows the right pip from the start.
+            isPowered();
             // Sends the filters to clients (the sleeves they draw, and the filter GUI's contents).
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
@@ -659,6 +703,9 @@ public class ConduitBlockEntity extends BlockEntity implements SettingsCopyable 
         flowingGas = input.read("flowing_gas", BuiltInRegistries.FLUID.byNameCodec()).orElse(Fluids.EMPTY);
         itemSpeed = input.getFloatOr("item_speed", 0.0F);
         int filterModesBefore = packFilterModes();
+        if (level != null && level.isClientSide()) {
+            powered = input.getBooleanOr("powered", false);
+        }
         ConduitFacades facadesBefore = facades;
         facades = input.read("facades", ConduitFacades.CODEC)
                 .or(() -> input.read("cover", OldCover.CODEC).map(old -> ConduitFacades.all(new ConduitFacades.Facade(old.look().orElse(null)))))
@@ -727,6 +774,9 @@ public class ConduitBlockEntity extends BlockEntity implements SettingsCopyable 
             output.store("flowing_gas", BuiltInRegistries.FLUID.byNameCodec(), flowingGas);
         }
         output.putFloat("item_speed", itemSpeed);
+        if (powered != null && powered) {
+            output.putBoolean("powered", true);
+        }
         if (packFilterModes() != 0) {
             var list = output.list("filters", InstalledFilter.CODEC);
             for (Direction side : Direction.values()) {

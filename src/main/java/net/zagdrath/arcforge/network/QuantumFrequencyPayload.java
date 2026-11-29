@@ -17,10 +17,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.zagdrath.arcforge.Arcforge;
-import net.zagdrath.arcforge.menu.logistics.QuantumTunnelMenu;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.zagdrath.arcforge.quantum.Frequency;
+import net.zagdrath.arcforge.quantum.FrequencyListMenu;
 
-// Client to server, from an open Quantum Tunnel screen: put the tunnel on a frequency (SELECT, by name and owner; an
+// Client to server, from an open Quantum Tunnel or Redstone Link screen (any FrequencyListMenu; below for a tunnel, the
+// Link's channels the same): put the tunnel on a frequency (SELECT, by name and owner; an
 // empty owner is a public one), make one and put it on it (CREATE; a present owner makes it private to the sender),
 // delete one the sender made (DELETE), or take it off its frequency (CLEAR). The server answers with the new state.
 public record QuantumFrequencyPayload(int containerId, Action action, String name, Optional<UUID> owner) implements CustomPacketPayload {
@@ -45,9 +47,10 @@ public record QuantumFrequencyPayload(int containerId, Action action, String nam
         }
     }
 
-    // Applies the request if the player still has that tunnel's screen open, then sends them the result.
+    // Applies the request if the player still has that screen open, then sends them the result.
     public static String apply(ServerPlayer player, QuantumFrequencyPayload payload) {
-        if (!(player.containerMenu instanceof QuantumTunnelMenu menu) || menu.containerId != payload.containerId() || !menu.stillValid(player)) {
+        AbstractContainerMenu open = player.containerMenu;
+        if (!(open instanceof FrequencyListMenu menu) || open.containerId != payload.containerId() || !open.stillValid(player)) {
             return "";
         }
         String error = menu.apply(player, payload);

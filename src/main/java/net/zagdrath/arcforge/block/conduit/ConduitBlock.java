@@ -40,6 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.redstone.Orientation;
 import net.zagdrath.arcforge.item.conduit.ConduitFacadeItem;
 import net.zagdrath.arcforge.conduit.ConduitFacades;
 import net.minecraft.world.phys.HitResult;
@@ -220,6 +221,16 @@ public class ConduitBlock extends BaseEntityBlock {
             ConduitNetworkManager.get(serverLevel).markDirty(pos);
         }
         return state.setValue(property(side), updated);
+    }
+
+    // A neighbour changed: a filter with a redstone mode follows the conduit's own redstone input (see
+    // ConduitBlockEntity.updatePowered). Only conduits that take filters care.
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston) {
+        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
+        if (!level.isClientSide() && ConduitBlockEntity.acceptsFilters(conduitType) && level.getBlockEntity(pos) instanceof ConduitBlockEntity conduit) {
+            conduit.updatePowered();
+        }
     }
 
     // Decides a side's connection from its wrench setting:

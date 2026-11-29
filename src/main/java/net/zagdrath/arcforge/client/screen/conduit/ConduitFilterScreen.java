@@ -27,7 +27,8 @@ import net.zagdrath.arcforge.item.conduit.ConduitFilterItem;
 import net.zagdrath.arcforge.menu.conduit.ConduitFilterMenu;
 
 // The Conduit Filter's settings: nine ghost slots with a match chip under each set one (Exact, or a tag), and
-// buttons for allowlist/denylist, components (item conduits only) and direction, with a summary beside them.
+// buttons for allowlist/denylist, components (item conduits only), direction and redstone mode (the machines'
+// redstone icons), with a summary beside them.
 // Everything drawn comes from the installed filter as synced; every click is a menu button (see ConduitFilterMenu).
 // Positions are relative to leftPos/topPos.
 public class ConduitFilterScreen extends AbstractContainerScreen<ConduitFilterMenu> implements GhostSlotScreen {
@@ -39,8 +40,8 @@ public class ConduitFilterScreen extends AbstractContainerScreen<ConduitFilterMe
     private static final int SLOT_X = 9, SLOT_Y = 19, SLOT_PITCH = 18;
     private static final int CHIP_X = SLOT_X + 4, CHIP_Y = 38, CHIP_WIDTH = 8, CHIP_HEIGHT = 6;
     private static final int BUTTON_Y = 46, BUTTON_SIZE = 20;
-    private static final int LIST_MODE_X = 8, COMPONENTS_X = 30, DIRECTION_X = 52;
-    private static final int SUMMARY_X = 76, SUMMARY_Y = 52;
+    private static final int LIST_MODE_X = 8, COMPONENTS_X = 30, DIRECTION_X = 52, REDSTONE_X = 74;
+    private static final int SUMMARY_X = 100, SUMMARY_Y = 47, SUMMARY_LINE = 10, SUMMARY_WIDTH = 68;
     private static final int HOVER = 0x80FFFFFF;
 
     public ConduitFilterScreen(ConduitFilterMenu menu, Inventory inventory, Component title) {
@@ -99,6 +100,7 @@ public class ConduitFilterScreen extends AbstractContainerScreen<ConduitFilterMe
         if (isOverButton(mouseX, mouseY, LIST_MODE_X)) return ConduitFilterMenu.BUTTON_LIST_MODE;
         if (menu.isItemFilter() && isOverButton(mouseX, mouseY, COMPONENTS_X)) return ConduitFilterMenu.BUTTON_COMPONENTS;
         if (isOverButton(mouseX, mouseY, DIRECTION_X)) return ConduitFilterMenu.BUTTON_DIRECTION;
+        if (isOverButton(mouseX, mouseY, REDSTONE_X)) return ConduitFilterMenu.BUTTON_REDSTONE;
         return -1;
     }
 
@@ -140,13 +142,18 @@ public class ConduitFilterScreen extends AbstractContainerScreen<ConduitFilterMe
             drawButton(graphics, COMPONENTS_X, settings.ignoreComponents() ? "components_ignore" : "components_match", mouseX, mouseY);
         }
         drawButton(graphics, DIRECTION_X, "dir_" + settings.flow().getSerializedName(), mouseX, mouseY);
+        drawButton(graphics, REDSTONE_X, ArcforgeGui.widget("redstone_" + settings.redstone().getSerializedName()), mouseX, mouseY);
     }
 
     private void drawButton(GuiGraphicsExtractor graphics, int buttonX, String icon, int mouseX, int mouseY) {
+        drawButton(graphics, buttonX, sprite(icon), mouseX, mouseY);
+    }
+
+    private void drawButton(GuiGraphicsExtractor graphics, int buttonX, Identifier icon, int mouseX, int mouseY) {
         int bx = leftPos + buttonX;
         int by = topPos + BUTTON_Y;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, isOverButton(mouseX, mouseY, buttonX) ? BUTTON_HOVER : BUTTON, bx, by, BUTTON_SIZE, BUTTON_SIZE);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(icon), bx + 2, by + 2, 16, 16);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, bx + 2, by + 2, 16, 16);
     }
 
     @Override
@@ -154,8 +161,24 @@ public class ConduitFilterScreen extends AbstractContainerScreen<ConduitFilterMe
         graphics.text(font, title, titleLabelX, titleLabelY, ArcforgeGui.TEXT, false);
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, ArcforgeGui.LABEL, false);
         FilterSettings settings = menu.getSettings();
-        graphics.text(font, Component.translatable("gui.arcforge.conduit_filter.summary", settings.listName(), settings.flow().displayName()),
-                SUMMARY_X, SUMMARY_Y, ArcforgeGui.LABEL, false);
+        // The summary, one setting a line: the list (or Gate), the direction, and the redstone mode when it has one.
+        List<Component> summary = new ArrayList<>(List.of(settings.listName(), settings.flow().displayName()));
+        if (settings.redstone() != FilterSettings.Redstone.IGNORE) {
+            summary.add(Component.translatable("gui.arcforge.conduit_filter.redstone_short_" + settings.redstone().getSerializedName()));
+        }
+        int lineY = SUMMARY_Y - (summary.size() - 2) * SUMMARY_LINE / 2;
+        for (Component line : summary) {
+            graphics.text(font, clipped(line, SUMMARY_WIDTH), SUMMARY_X, lineY, ArcforgeGui.LABEL, false);
+            lineY += SUMMARY_LINE;
+        }
+    }
+
+    private Component clipped(Component text, int width) {
+        String full = text.getString();
+        if (font.width(full) <= width) {
+            return text;
+        }
+        return Component.literal(font.plainSubstrByWidth(full, Math.max(0, width - font.width("…"))) + "…");
     }
 
     @Override
@@ -196,6 +219,14 @@ public class ConduitFilterScreen extends AbstractContainerScreen<ConduitFilterMe
                 String key = settings.ignoreComponents() ? "gui.arcforge.conduit_filter.components_ignore" : "gui.arcforge.conduit_filter.components_match";
                 lines.add(Component.translatable(key));
                 lines.add(Component.translatable(key + ".desc").withStyle(ChatFormatting.GRAY));
+            }
+            case ConduitFilterMenu.BUTTON_REDSTONE -> {
+                lines.add(settings.redstone().displayName());
+                lines.add(Component.translatable("gui.arcforge.conduit_filter.redstone_" + settings.redstone().getSerializedName() + ".desc")
+                        .withStyle(ChatFormatting.GRAY));
+                if (settings.redstone() != FilterSettings.Redstone.IGNORE && settings.count() == 0) {
+                    lines.add(Component.translatable("gui.arcforge.conduit_filter.gate.desc").withStyle(ChatFormatting.DARK_GRAY));
+                }
             }
             case ConduitFilterMenu.BUTTON_DIRECTION -> {
                 lines.add(settings.flow().displayName());

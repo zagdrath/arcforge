@@ -4093,6 +4093,27 @@ public class ArcforgeConfig {
     }
 
     static {
+        BUILDER.comment("Redstone Link: sends or receives a redstone signal on a named channel. A receiver hears the senders on its",
+                "channel that are loaded and in range; nothing force-loads chunks.").push("redstoneLink");
+    }
+
+    public static final ModConfigSpec.IntValue REDSTONE_LINK_RANGE = BUILDER
+            .comment("How far (blocks) a receiver hears a sender on its channel. 0: anywhere in the same dimension.")
+            .defineInRange("range", 256, 0, 30_000_000);
+
+    public static final ModConfigSpec.BooleanValue REDSTONE_LINK_CROSS_DIMENSION = BUILDER
+            .comment("Whether a receiver hears senders in other dimensions (at any distance).")
+            .define("crossDimension", false);
+
+    public static final ModConfigSpec.IntValue REDSTONE_LINK_CHANNELS_PER_PLAYER = BUILDER
+            .comment("Most channels one player may create.")
+            .defineInRange("channelsPerPlayer", 64, 1, 1_024);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
         BUILDER.comment("Chunk Loader: keeps chunks round it loaded with NeoForge chunk tickets, for the player who placed it.")
                 .push("chunkLoader");
     }

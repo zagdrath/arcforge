@@ -1,0 +1,17 @@
+{
+  "title": "Redstone Link",
+  "icon": "arcforge:redstone_link",
+  "items": [
+    "arcforge:redstone_link"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "text": "Sends a redstone signal to other Links on the same named channel, without wires. Place it on any face of a block, like a button.\n- Sender: reads the strongest signal going into the block it's on, or into the Link itself, and sends it.\n- Receiver: puts out the strongest signal from the senders on its channel in range, into the block it's on (strongly, as a lever does) and round itself.\nA placed Link is a Receiver; sneak while placing it for a Sender. Sneak-right-click with an empty hand, or the Wrench in Configure mode, switches it. The arrow on its face points to the antenna on a Sender and away from it on a Receiver; the antenna's tip lights red while it sends or receives a signal."
+    },
+    {
+      "type": "text",
+      "text": "# Channels\nRight-click a Link to pick its channel. Type a name and press Create to make one (or join it, if it exists); the padlock button makes it private to you and the players you trust at a Security Terminal, as the Quantum Tunnel's frequencies are. Click a channel in the list to put the Link on it, or the one it's on to take it off. Delete removes a channel you made: every Link on it stops.\nThe screen shows the channel's strength, this Link's own signal, and how many senders and receivers are on the channel.\n# Range\nA receiver hears senders within 256 blocks in the same dimension (redstoneLink.range; 0 for the whole dimension, and crossDimension for other dimensions). Only loaded Links count: nothing loads chunks for them. Jade says Out of range when no sender can reach a receiver.\n# Loops\nA receiver that powers a sender on its own channel holds the signal it had (the channel can't turn itself off), but it never flickers: each channel updates at most once a tick."
+    }
+  ]
+}

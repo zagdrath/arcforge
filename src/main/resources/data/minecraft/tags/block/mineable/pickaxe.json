@@ -122,6 +122,7 @@
     "arcforge:arc_quarry_bounding",
     "arcforge:security_terminal",
     "arcforge:throttle_lever",
+    "arcforge:redstone_link",
     "arcforge:energy_meter",
     "arcforge:heat_meter",
     "arcforge:fluid_meter",

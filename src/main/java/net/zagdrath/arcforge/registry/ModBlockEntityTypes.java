@@ -83,6 +83,7 @@ import net.zagdrath.arcforge.blockentity.multiblock.SteamBoilerArrayBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.SteamTurbineArrayBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.SuperheaterArrayBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.WaterIntakeBlockEntity;
+import net.zagdrath.arcforge.blockentity.redstone.RedstoneLinkBlockEntity;
 import net.zagdrath.arcforge.blockentity.redstone.ThrottleLeverBlockEntity;
 import net.zagdrath.arcforge.blockentity.storage.CrateBlockEntity;
 import net.zagdrath.arcforge.blockentity.storage.EnergyCellBlockEntity;
@@ -126,6 +127,8 @@ public final class ModBlockEntityTypes {
     public static final Supplier<BlockEntityType<MetalPressBlockEntity>> METAL_PRESS = BLOCK_ENTITY_TYPES.register("metal_press",
             () -> new BlockEntityType<>(MetalPressBlockEntity::new, ModBlocks.METAL_PRESS.get()));
 
+    public static final Supplier<BlockEntityType<RedstoneLinkBlockEntity>> REDSTONE_LINK = BLOCK_ENTITY_TYPES.register("redstone_link",
+            () -> new BlockEntityType<>(RedstoneLinkBlockEntity::new, ModBlocks.REDSTONE_LINK.get()));
     public static final Supplier<BlockEntityType<ThrottleLeverBlockEntity>> THROTTLE_LEVER = BLOCK_ENTITY_TYPES.register("throttle_lever",
             () -> new BlockEntityType<>(ThrottleLeverBlockEntity::new, ModBlocks.THROTTLE_LEVER.get()));
     public static final Supplier<BlockEntityType<SecurityTerminalBlockEntity>> SECURITY_TERMINAL = BLOCK_ENTITY_TYPES.register("security_terminal",

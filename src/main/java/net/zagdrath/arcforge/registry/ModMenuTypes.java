@@ -17,6 +17,7 @@ import net.zagdrath.arcforge.menu.conduit.ConduitFilterMenu;
 import net.zagdrath.arcforge.menu.logistics.ChunkLoaderMenu;
 import net.zagdrath.arcforge.menu.logistics.MeterMenu;
 import net.zagdrath.arcforge.menu.logistics.QuantumTunnelMenu;
+import net.zagdrath.arcforge.menu.logistics.RedstoneLinkMenu;
 import net.zagdrath.arcforge.menu.logistics.WiredMachineLinkMenu;
 import net.zagdrath.arcforge.menu.machine.AirSeparatorMenu;
 import net.zagdrath.arcforge.menu.machine.ArcCrusherMenu;
@@ -121,6 +122,8 @@ public final class ModMenuTypes {
             () -> IMenuTypeExtension.create(QuantumTunnelMenu::new));
     public static final Supplier<MenuType<ChunkLoaderMenu>> CHUNK_LOADER = MENU_TYPES.register("chunk_loader",
             () -> IMenuTypeExtension.create(ChunkLoaderMenu::new));
+    public static final Supplier<MenuType<RedstoneLinkMenu>> REDSTONE_LINK = MENU_TYPES.register("redstone_link",
+            () -> IMenuTypeExtension.create(RedstoneLinkMenu::new));
     public static final Supplier<MenuType<WiredMachineLinkMenu>> WIRED_MACHINE_LINK = MENU_TYPES.register("wired_machine_link",
             () -> IMenuTypeExtension.create(WiredMachineLinkMenu::new));
 

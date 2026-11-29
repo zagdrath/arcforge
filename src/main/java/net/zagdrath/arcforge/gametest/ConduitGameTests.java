@@ -637,16 +637,16 @@ final class ConduitGameTests {
     // Item layouts: a source barrel at x=0 feeding an item conduit run along +X, sink A south of conduit 2 and
     // sink B at the east end. Barrels, not chests, so neighbouring sinks never join up.
 
-    private static final BlockPos FILTER_SOURCE = new BlockPos(0, 1, 0);
-    private static final BlockPos SINK_A = new BlockPos(2, 1, 1);
+    static final BlockPos FILTER_SOURCE = new BlockPos(0, 1, 0);
+    static final BlockPos SINK_A = new BlockPos(2, 1, 1);
 
-    private static ItemStack filter(FilterSettings settings) {
+    static ItemStack filter(FilterSettings settings) {
         ItemStack filter = new ItemStack(ModItems.CONDUIT_FILTER.get());
         filter.set(ModDataComponents.CONDUIT_FILTER.get(), settings);
         return filter;
     }
 
-    private static FilterSettings list(boolean deny, FilterSettings.Entry... entries) {
+    static FilterSettings list(boolean deny, FilterSettings.Entry... entries) {
         FilterSettings settings = FilterSettings.DEFAULT.withDeny(deny);
         for (int i = 0; i < entries.length; i++) {
             settings = settings.withEntry(i, entries[i]);
@@ -655,7 +655,7 @@ final class ConduitGameTests {
     }
 
     // Source, a run of `length` item conduits, sink A (south of conduit 2) and sink B (east of the last conduit).
-    private static void filterLayout(GameTestHelper helper, int length) {
+    static void filterLayout(GameTestHelper helper, int length) {
         helper.setBlock(FILTER_SOURCE, Blocks.BARREL);
         helper.setBlock(SINK_A, Blocks.BARREL);
         helper.setBlock(new BlockPos(length + 1, 1, 0), Blocks.BARREL);
@@ -665,12 +665,12 @@ final class ConduitGameTests {
         setPort(helper, new BlockPos(length, 1, 0), Direction.EAST, SideSetting.INPUT);
     }
 
-    private static Container container(GameTestHelper helper, BlockPos pos) {
+    static Container container(GameTestHelper helper, BlockPos pos) {
         return (Container) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
     }
 
     // Stacks of one, so each item conduit operation moves a single item and round-robin shows.
-    private static void fillSingles(Container container, net.minecraft.world.item.Item item, int count) {
+    static void fillSingles(Container container, net.minecraft.world.item.Item item, int count) {
         for (int i = 0; i < count; i++) {
             for (int slot = 0; slot < container.getContainerSize(); slot++) {
                 if (container.getItem(slot).isEmpty()) {
@@ -681,7 +681,7 @@ final class ConduitGameTests {
         }
     }
 
-    private static int count(Container container, net.minecraft.world.item.Item item) {
+    static int count(Container container, net.minecraft.world.item.Item item) {
         int total = 0;
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             if (container.getItem(slot).is(item)) {
@@ -828,7 +828,7 @@ final class ConduitGameTests {
                 .thenSucceed();
     }
 
-    private static int amountOf(FluidStacksResourceHandler tank, net.minecraft.world.level.material.Fluid fluid) {
+    static int amountOf(FluidStacksResourceHandler tank, net.minecraft.world.level.material.Fluid fluid) {
         int total = 0;
         for (int slot = 0; slot < tank.size(); slot++) {
             if (tank.getResource(slot).is(fluid)) {

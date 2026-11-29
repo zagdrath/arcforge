@@ -48,6 +48,7 @@ import net.zagdrath.arcforge.machine.config.RelativeSide;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.machine.interaction.Dismantleable;
 import net.zagdrath.arcforge.machine.interaction.WrenchableMachine;
+import net.zagdrath.arcforge.block.redstone.RedstoneLinkBlock;
 import net.zagdrath.arcforge.multiblock.FlippableMultiblock;
 import net.zagdrath.arcforge.multiblock.MultiblockController;
 import net.zagdrath.arcforge.multiblock.MultiblockPart;
@@ -109,6 +110,13 @@ public class WrenchItem extends Item {
                                 ? Component.translatable("gui.arcforge.vault.next_item") : vault.getTemplate().getHoverName())
                         : Component.translatable("message.arcforge.vault.unlocked"));
                 level.playSound(null, pos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.3F, 1.4F);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        // Configure on a Redstone Link switches it between sender and receiver.
+        if (mode == WrenchMode.CONFIGURE && state.getBlock() instanceof RedstoneLinkBlock link) {
+            if (!level.isClientSide()) {
+                link.toggle(state, level, pos, player);
             }
             return InteractionResult.SUCCESS;
         }

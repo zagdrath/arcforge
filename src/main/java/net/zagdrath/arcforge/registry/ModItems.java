@@ -135,6 +135,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> HEAT_PIPE = ITEMS.registerSimpleBlockItem(ModBlocks.HEAT_PIPE, p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<BlockItem> CHUNK_LOADER = ITEMS.registerSimpleBlockItem(ModBlocks.CHUNK_LOADER, p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<BlockItem> WIRED_MACHINE_LINK = ITEMS.registerSimpleBlockItem(ModBlocks.WIRED_MACHINE_LINK, p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<BlockItem> REDSTONE_LINK = ITEMS.registerSimpleBlockItem(ModBlocks.REDSTONE_LINK);
     public static final DeferredItem<BlockItem> LINK_CONDUIT = ITEMS.registerSimpleBlockItem(ModBlocks.LINK_CONDUIT);
     // Places a whole 3x3x3 (see ArcQuarryItem). The bounding parts have no item.
     public static final DeferredItem<ArcQuarryItem> ARC_QUARRY = ITEMS.registerItem("arc_quarry",

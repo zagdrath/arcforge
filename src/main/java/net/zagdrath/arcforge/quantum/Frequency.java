@@ -171,6 +171,11 @@ public final class Frequency {
     // Whether a player (or a tunnel acting for its owner) may use it: anyone for a public one; for a private one its
     // owner and the players the owner trusts (and anyone while security is off).
     public boolean canUse(UUID player, MinecraftServer server) {
+        return canUse(key, player, server);
+    }
+
+    // The same rule for any key (Redstone Link channels share it, see RedstoneChannels).
+    public static boolean canUse(Key key, UUID player, MinecraftServer server) {
         if (key.owner().isEmpty() || !SecurityRules.enabled()) {
             return true;
         }

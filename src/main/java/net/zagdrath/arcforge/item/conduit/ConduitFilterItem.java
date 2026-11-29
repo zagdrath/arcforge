@@ -90,6 +90,10 @@ public class ConduitFilterItem extends Item {
         }
         builder.accept(Component.translatable("item.arcforge.conduit_filter.tooltip.mode", settings.listName(), settings.flow().displayName(),
                 Component.translatable("item.arcforge.conduit_filter.tooltip.entries", settings.count())).withStyle(ChatFormatting.GRAY));
+        if (settings.redstone() != FilterSettings.Redstone.IGNORE) {
+            builder.accept(Component.translatable("item.arcforge.conduit_filter.tooltip.redstone", settings.redstone().displayName())
+                    .withStyle(ChatFormatting.RED));
+        }
         for (FilterSettings.Entry entry : settings.entries()) {
             if (!entry.isEmpty()) {
                 builder.accept(Component.literal("- ").append(describe(entry)).withStyle(ChatFormatting.DARK_GRAY));

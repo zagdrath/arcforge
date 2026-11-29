@@ -10,6 +10,7 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -183,8 +184,9 @@ public final class ConduitProviders {
         }
     }
 
-    // One line per Conduit Filter, e.g. "Filter North: Allowlist · Insert (3)", the side looked at first. Filters
-    // are synced with the conduit (they're drawn on it), so this reads the client's copy.
+    // One line per Conduit Filter, e.g. "Filter North: Allowlist · Insert (3)", the side looked at first, and under a
+    // filter with a redstone mode its mode and whether it's open now. Filters (and the conduit's signal) are synced with
+    // the conduit (they're drawn on it), so this reads the client's copy.
     public enum Filters implements IBlockComponentProvider {
         INSTANCE;
 
@@ -203,6 +205,12 @@ public final class ConduitProviders {
                     tooltip.add(Component.translatable("jade.arcforge.conduit_filter",
                             Component.translatable("conduit_side.arcforge." + side.getSerializedName()),
                             settings.listName(), settings.flow().displayName(), settings.count()));
+                    if (settings.redstone() != FilterSettings.Redstone.IGNORE) {
+                        boolean open = settings.redstone().isOpen(conduit.isPowered());
+                        tooltip.add(Component.translatable("jade.arcforge.conduit_filter.redstone", settings.redstone().displayName(),
+                                Component.translatable(open ? "jade.arcforge.conduit_filter.open" : "jade.arcforge.conduit_filter.closed")
+                                        .withStyle(open ? ChatFormatting.GREEN : ChatFormatting.RED)));
+                    }
                 }
             }
         }

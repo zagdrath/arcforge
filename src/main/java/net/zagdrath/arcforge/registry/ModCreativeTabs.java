@@ -127,6 +127,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.CHUNK_LOADER.get());
                 output.accept(ModItems.WIRED_MACHINE_LINK.get());
                 output.accept(ModItems.LINK_CONDUIT.get());
+                output.accept(ModItems.REDSTONE_LINK.get());
                 output.accept(ModItems.ENERGY_METER.get());
                 output.accept(ModItems.HEAT_METER.get());
                 output.accept(ModItems.FLUID_METER.get());

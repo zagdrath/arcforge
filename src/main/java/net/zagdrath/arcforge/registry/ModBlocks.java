@@ -129,6 +129,7 @@ import net.zagdrath.arcforge.block.multiblock.ThermalEvaporatorCasingBlock;
 import net.zagdrath.arcforge.block.multiblock.ThermalEvaporatorControllerBlock;
 import net.zagdrath.arcforge.block.multiblock.TrayLevelCasingBlock;
 import net.zagdrath.arcforge.block.multiblock.WaterIntakeCasingBlock;
+import net.zagdrath.arcforge.block.redstone.RedstoneLinkBlock;
 import net.zagdrath.arcforge.block.redstone.ThrottleLeverBlock;
 import net.zagdrath.arcforge.block.storage.CrateBlock;
 import net.zagdrath.arcforge.block.storage.EnergyCellBlock;
@@ -296,6 +297,11 @@ public final class ModBlocks {
     public static final DeferredBlock<WiredMachineLinkBlock> WIRED_MACHINE_LINK = BLOCKS.registerBlock("wired_machine_link",
             WiredMachineLinkBlock::new, p -> p.mapColor(MapColor.METAL).strength(5.0F, 6.0F).requiresCorrectToolForDrops()
                     .sound(SoundType.METAL).lightLevel(state -> state.getValue(WiredMachineLinkBlock.LIT) ? 4 : 0));
+    // The Redstone Link: a small plate on any face that sends or receives a redstone signal on a named channel. Only its
+    // antenna's tip glows (in the model), so it gives no light.
+    public static final DeferredBlock<RedstoneLinkBlock> REDSTONE_LINK = BLOCKS.registerBlock("redstone_link",
+            RedstoneLinkBlock::new, p -> p.mapColor(MapColor.METAL).noCollision().strength(0.5F).sound(SoundType.METAL)
+                    .pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<LinkConduitBlock> LINK_CONDUIT = BLOCKS.registerBlock("link_conduit",
             LinkConduitBlock::new, p -> p.mapColor(MapColor.METAL).strength(1.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
                     .lightLevel(state -> state.getValue(LinkConduitBlock.LIT) ? 4 : 0));

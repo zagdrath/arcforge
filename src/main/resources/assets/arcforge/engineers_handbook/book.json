@@ -168,6 +168,7 @@
         "quantum_tunnel",
         "chunk_loader",
         "wired_machine_link",
+        "redstone_link",
         "portable_storage"
       ]
     },

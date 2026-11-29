@@ -1530,6 +1530,18 @@ panel (an output's flange shows through it like a port). A ghost panel shows whe
   Wrench (Dismantle) takes it off too. Six facades make the conduit a full block to walk on.
 - `logistics.conduitFacades.blocklist` lists blocks a facade can't copy.
 
+**Conduit Filters** go on an item, fluid or pressurized conduit's connection to a machine and decide what passes: nine
+slots, allowlist or denylist, exact or by tag, components or not, and which way (Insert, Extract or Both).
+- **Redstone:** a filter can follow a redstone signal on the conduit itself (a lever, a powered block, a comparator or a
+  Redstone Link receiver touching it): **Ignore** (the default), **Open when powered** or **Open when unpowered**.
+  Closed, the connection does nothing in the direction the filter covers: a closed Insert filter stops the network
+  putting things in there but still lets it take things out. Items already moving wait or go elsewhere, as for a full
+  machine. The conduit reads its signal when a neighbour changes, never every tick.
+- **Gates:** a filter with no slots set but a redstone mode passes everything while it's open, so it works as a valve.
+- A red pip beside the filter's LED (on the conduit and on the item) shows a redstone mode: lit while open, dark while
+  closed. Jade shows the mode and whether it's open; the Settings Card copies it with the rest.
+- Energy and thermodynamic conduits take no filters, so they can't be gated this way.
+
 ### Fluid Tanks
 
 A slim glass tank that shows the liquid inside, and glows with lava or any other glowing fluid.
@@ -1650,6 +1662,28 @@ a locked purple Wired Machine Link port (shown in the machine's Sides or Ports t
 off; then it's back to what it was. One link per machine. The cable carries nothing itself, never branches, and glows
 while the link is live. The link's GUI shows the machine (e.g. "Steam Boiler Array 7×7×16"), the face the cable is on
 and its length, or "Not linked" and why.
+
+### Redstone Link
+
+A small plate (2 from a Steel Plate, a Redstone Torch, Redstone Dust and an Ender Pearl) placed on any face of a block,
+like a button, that carries a redstone signal over the air on a named **channel**.
+- **Sender:** reads the strongest signal going into the block it's on, or into itself (0–15), and sends it.
+- **Receiver:** puts out the strongest signal from the senders on its channel in range, weakly round it and strongly
+  into the block it's on, as a lever does.
+- A placed Link is a Receiver; place it sneaking for a Sender. Sneak-right-click with an empty hand, or the Wrench in
+  Configure mode, switches it (the action bar says which). The arrow on its face points to the antenna on a Sender and
+  away from it on a Receiver; the antenna's tip lights red while it carries a signal.
+- **Channels:** right-click it for the channel list, the Quantum Tunnel's in miniature: create a channel (public, or
+  private to you and the players you trust at a Security Terminal), pick one, or delete one you made. It shows the
+  channel's strength, the Link's own signal and how many senders and receivers are on it. Any number of Links can share
+  a channel; a Link on none does nothing.
+- **Range:** a receiver hears loaded senders within `logistics.redstoneLink.range` (256 blocks; 0 for the whole
+  dimension) in the same dimension, or in any dimension with `crossDimension`. Nothing loads chunks: a sender whose
+  chunk unloads drops out. Jade shows a Link's mode, channel and signal, and "Out of range" on a receiver no sender
+  reaches.
+- Updates follow events, never polling, and each channel updates at most once a tick, so a receiver that feeds a
+  sender on its own channel settles (holding its signal) instead of flickering.
+- The Settings Card copies its channel and mode.
 ### Energy Cells
 
 A full-block FE store. Its side windows light up segment by segment as it charges, and it gives
@@ -1814,7 +1848,7 @@ categories, most with subcategories and a page per machine:
 | **Machines** (`machines`) | Processing, Chemistry, Automation |
 | **Multiblocks** (`multiblocks`) | one page per array |
 | **Farming** (`farming`) | Soil & Crops, Crop Processing, Farm Chemistry, Automated Farms |
-| **Logistics** (`logistics`) | Meters, Chargepad, Reservoir, Liquid Experience, Quantum Tunnel, Chunk Loader |
+| **Logistics** (`logistics`) | Meters, Chargepad, Reservoir, Liquid Experience, Quantum Tunnel, Redstone Link, Chunk Loader |
 | **World Generation** (`world`) | Ores, Halite Beds |
 | **Equipment** (`equipment`) | Tools, Foundry Suit |
 | **Security** (`security`) | |

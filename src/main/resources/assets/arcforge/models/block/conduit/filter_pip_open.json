@@ -1,0 +1,69 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "pip": "arcforge:block/conduit/filter_pip",
+    "particle": "arcforge:block/conduit/filter_pip"
+  },
+  "elements": [
+    {
+      "from": [
+        9.5,
+        12,
+        2.75
+      ],
+      "to": [
+        11.5,
+        12.5,
+        3.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pip",
+          "uv": [
+            0,
+            1,
+            2,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#pip",
+          "uv": [
+            0,
+            1,
+            2,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#pip",
+          "uv": [
+            0,
+            1,
+            2,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#pip",
+          "uv": [
+            0,
+            1,
+            2,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#pip",
+          "uv": [
+            0,
+            0,
+            2,
+            1
+          ]
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

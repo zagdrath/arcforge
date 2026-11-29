@@ -1,26 +1,62 @@
 {
   "model": {
     "type": "minecraft:select",
-    "property": "arcforge:filter_mode",
+    "property": "arcforge:filter_redstone",
     "cases": [
       {
-        "when": "allow",
+        "when": [
+          "high",
+          "low"
+        ],
         "model": {
-          "type": "minecraft:model",
-          "model": "arcforge:item/conduit_filter_allow"
-        }
-      },
-      {
-        "when": "deny",
-        "model": {
-          "type": "minecraft:model",
-          "model": "arcforge:item/conduit_filter_deny"
+          "type": "minecraft:select",
+          "property": "arcforge:filter_mode",
+          "cases": [
+            {
+              "when": "allow",
+              "model": {
+                "type": "minecraft:model",
+                "model": "arcforge:item/conduit_filter_allow_redstone"
+              }
+            },
+            {
+              "when": "deny",
+              "model": {
+                "type": "minecraft:model",
+                "model": "arcforge:item/conduit_filter_deny_redstone"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "arcforge:item/conduit_filter_redstone"
+          }
         }
       }
     ],
     "fallback": {
-      "type": "minecraft:model",
-      "model": "arcforge:item/conduit_filter"
+      "type": "minecraft:select",
+      "property": "arcforge:filter_mode",
+      "cases": [
+        {
+          "when": "allow",
+          "model": {
+            "type": "minecraft:model",
+            "model": "arcforge:item/conduit_filter_allow"
+          }
+        },
+        {
+          "when": "deny",
+          "model": {
+            "type": "minecraft:model",
+            "model": "arcforge:item/conduit_filter_deny"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "arcforge:item/conduit_filter"
+      }
     }
   }
 }

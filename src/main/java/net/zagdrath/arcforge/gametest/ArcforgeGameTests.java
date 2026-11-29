@@ -93,6 +93,18 @@ public final class ArcforgeGameTests {
         TESTS.put("conduit_filter_extract_direction", ConduitGameTests::filterExtractDirection);
         TESTS.put("conduit_filter_persists_on_remove", ConduitGameTests::filterPersistsOnRemove);
         TESTS.put("conduit_filter_install_rules", ConduitGameTests::filterInstallRules);
+        TESTS.put("filter_redstone_powered", RedstoneGameTests::filterPowered);
+        TESTS.put("filter_redstone_unpowered", RedstoneGameTests::filterUnpowered);
+        TESTS.put("filter_redstone_fluid", RedstoneGameTests::filterFluid);
+        TESTS.put("filter_redstone_gate_only", RedstoneGameTests::filterGateOnly);
+        TESTS.put("filter_redstone_flow", RedstoneGameTests::filterFlow);
+        TESTS.put("filter_settings_migrate", RedstoneGameTests::filterSettingsMigrate);
+        TESTS.put("redstone_link_basic", RedstoneGameTests::linkBasic);
+        TESTS.put("redstone_link_strength", RedstoneGameTests::linkStrength);
+        TESTS.put("redstone_link_range", RedstoneGameTests::linkRange);
+        TESTS.put("redstone_link_private", RedstoneGameTests::linkPrivate);
+        TESTS.put("redstone_link_loop", RedstoneGameTests::linkLoop);
+        TESTS.put("redstone_link_into_filter", RedstoneGameTests::linkIntoFilter);
         TESTS.put("ports_start_empty", PortGameTests::portsStartEmpty);
         TESTS.put("ports_start_empty_after_reload", PortGameTests::portsStartEmptyAfterReload);
         TESTS.put("ports_wrench_sets_port", PortGameTests::wrenchSetsPort);

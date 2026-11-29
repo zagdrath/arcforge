@@ -1,0 +1,600 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "south",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on"
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "west",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "north",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "floor",
+        "facing": "east",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "south",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "west",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "north",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "wall",
+        "facing": "east",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "south",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "west",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 180,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "north",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "sender": "false",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "sender": "false",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/receiver_on",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "sender": "true",
+        "power": "0"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender",
+        "x": 180,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "face": "ceiling",
+        "facing": "east",
+        "sender": "true",
+        "power": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15"
+      },
+      "apply": {
+        "model": "arcforge:block/redstone_link/sender_on",
+        "x": 180,
+        "y": 90
+      }
+    }
+  ]
+}

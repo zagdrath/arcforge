@@ -34,6 +34,7 @@ import net.zagdrath.arcforge.menu.data.WideIntContainerData;
 import net.zagdrath.arcforge.network.QuantumFrequencyPayload;
 import net.zagdrath.arcforge.network.QuantumStatePayload;
 import net.zagdrath.arcforge.quantum.Frequency;
+import net.zagdrath.arcforge.quantum.FrequencyListMenu;
 import net.zagdrath.arcforge.quantum.QuantumFaces;
 import net.zagdrath.arcforge.quantum.QuantumFrequencies;
 import net.zagdrath.arcforge.quantum.QuantumResource;
@@ -45,7 +46,7 @@ import net.zagdrath.arcforge.security.SecurityRules;
 // frequency list (and which one the tunnel is on) through QuantumStatePayload, sent when the menu opens, after every
 // change and once a second while it's open. Buttons: FACE_BUTTON + face * 5 + resource cycles that setting; the
 // security buttons are MachineMenuButtons'. Picking, creating and deleting frequencies are QuantumFrequencyPayloads.
-public class QuantumTunnelMenu extends AbstractContainerMenu implements SecuredMenu {
+public class QuantumTunnelMenu extends AbstractContainerMenu implements SecuredMenu, FrequencyListMenu {
     public static final int DATA_LINKED = 0;
     public static final int DATA_ENERGY = 1, DATA_ENERGY_CAPACITY = 2;
     public static final int DATA_HEAT = 3, DATA_HEAT_CAPACITY = 4, DATA_TEMPERATURE = 5;
@@ -143,6 +144,7 @@ public class QuantumTunnelMenu extends AbstractContainerMenu implements SecuredM
     // --- The frequency list ---
 
     // Applies a frequency request from this menu's player; returns the error key ("" if it worked).
+    @Override
     public String apply(ServerPlayer player, QuantumFrequencyPayload request) {
         QuantumTunnelBlockEntity tunnel = tunnel(player);
         MinecraftServer server = player.level().getServer();
@@ -212,6 +214,7 @@ public class QuantumTunnelMenu extends AbstractContainerMenu implements SecuredM
         return new QuantumStatePayload(containerId, current, entries, error);
     }
 
+    @Override
     public void sendState(ServerPlayer player, String error) {
         QuantumStatePayload payload = state(player, error);
         lastSent = payload;
@@ -221,6 +224,7 @@ public class QuantumTunnelMenu extends AbstractContainerMenu implements SecuredM
     }
 
     // Keeps the open screen's list current (other players add and delete frequencies).
+    @Override
     public void tickState(ServerPlayer player) {
         if (++stateTimer < STATE_INTERVAL) {
             return;

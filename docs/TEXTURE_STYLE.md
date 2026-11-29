@@ -1461,6 +1461,36 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
 - **Iolite** (`block/ore/iolite_ore`, `block/iolite_block`, `item/iolite_crystal`, `item/iolite_dust`): see Natural
   materials (the ore on End Stone, the crystal's own shape).
 
+## Redstone filter and Redstone Link
+- **Conduit Filter redstone pip** (`tools/redstone_filter_pip_gen.py`):
+  - on the conduit, `block/conduit/filter_pip_open` / `_closed` (sheet `block/conduit/filter_pip`, 4×4): a 2×0.5×1 bump on
+    the sleeve's top beside its LED (x 9.5–11.5, z 2.75–3.75 as built facing north), turned with the sleeve. Open: the FE
+    red's `#FF8577` / `#E5483C` top over `#E5483C` / `#8E231C` sides, emissive; closed: `#8E231C` / `#4A120E`, dark.
+    The LED keeps its grey / green / red meaning; a gate (no entries) shows the grey LED with the pip.
+  - on the item, `item/conduit_filter_pip` as `layer1` over each look (`item/conduit_filter{,_allow,_deny}_redstone`,
+    picked by the `arcforge:filter_redstone` property): a 2×1 LED at x 10–11, row 11 (`#FF8577` / `#8E231C`), the list
+    LED's size, at the other end of the strip.
+- **GUI:** the filter's fourth toggle uses the machines' redstone icons (`widget/redstone_ignore`, `_high`, `_low`); the
+  summary beside the buttons is one setting a line.
+- **Redstone Link** (`tools/redstone_link_gen.py`; sheet `block/redstone_link/link.png`, 32×32, UV-unwrapped at 1 texel
+  per px, models `redstone_link/{receiver,sender}{,_on}`): built on the floor with its antenna toward +z and turned as a
+  lever is (on a wall the antenna stands at the top).
+  - A 10×10 steel plate, 2 px (`#575D65` over `#2B2F34` sides), and a 2 px rim on it, 1 px high, round a recessed 6×6
+    face panel (3 px deep in all): the rim's top has the 1 px bevel (`#727982` top/left, `#2B2F34` / `#16181B`
+    bottom/right), the split face and a `#959DA6` rivet in each corner; its inner walls are shadowed on the far and left
+    sides and lit on the near and right (a recess).
+  - The panel: the Link row's unlit glass `#1E0E3E` with a `#2E1660` line under its top and left lips, and an arrow in
+    the Link purple (`#636CD0`, its top-left pixels `#7C9CEC`, its right column `#4A3CB4`): toward the antenna (outward)
+    on a Sender, away from it (inward) on a Receiver.
+  - The antenna: a 1 px rod (`#959DA6` lit faces, `#575D65` shaded) 5 px up from the rim's far edge, with a 2×2×2 tip:
+    `#8E231C` / `#4A120E` while the signal is 0, lit redstone red `#FF8577` / `#E5483C` / `#8E231C` (emissive) while it
+    sends or receives one.
+  - The item is the Receiver, unlit.
+- **Link GUI** (`gui/container/redstone_link.png`, 176×166, `tools/redstone_link_gui_gen.py`): the house frame (the
+  Quantum Tunnel's rows) with three recesses: the name field (7,29)–(100,45), the channel list (7,51)–(169,108, five rows
+  of 11) and a two-line read-out (7,112)–(169,137). The padlock toggle, Create, the mode button and Delete are house
+  buttons; the signal reads in `#FF8577` when above 0.
+
 ## Crude oil and the oilfield
 - **Fluids** (`block/fluid/<name>_still` / `_flow`, each keeping its source's `.mcmeta`): re-toned by rank from an
   existing fluid's frames, never repainted, so they move like their source.

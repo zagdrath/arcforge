@@ -22,10 +22,23 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.12.0** (minor: gas caps give their gas first, from any well; Canisters as buckets and Spent Fuel Racks fed by conduits; plus the arrays' Energy bays keeping up with Speed upgrades and Jade showing a conduit network held back by a lower tier).
+Suggested version: **2.12.0** (minor: gas caps give their gas first, from any well; Canisters as buckets and Spent Fuel Racks fed by conduits; redstone-gated Conduit Filters and the Redstone Link; plus the arrays' Energy bays keeping up with Speed upgrades and Jade showing a conduit network held back by a lower tier).
 
 ### Added
 
+- **Conduit Filters follow redstone.** A new button beside Direction sets a filter to Ignore (as before), Open when
+  powered or Open when unpowered, by any signal into the conduit block. Closed, its connection does nothing in the
+  direction(s) the filter covers, so a closed Insert filter still lets the network extract there. A filter with no
+  slots set but a redstone mode is a gate: it passes everything while open. A red pip beside the LED, on the conduit
+  and on the item, shows the mode (lit while open); Jade, the tooltip and the Settings Card include it. Filters saved
+  before load as Ignore.
+- **Redstone Link**: a small plate on any face of a block that sends or receives a redstone signal on a named channel,
+  public or private (shared with trusted players, as Quantum Tunnel frequencies are), within 256 blocks
+  (`logistics.redstoneLink.range`; `crossDimension` for other dimensions). A Sender reads the signal into the block
+  it's on; a Receiver puts out the strongest sender's signal in range, strongly into the block it's on. Sneak while
+  placing for a Sender; sneak-right-click or the Wrench switches it; right-click picks the channel. 2 from a Steel
+  Plate, a Redstone Torch, Redstone Dust and an Ender Pearl. Event-driven, one update per channel per tick. Jade, a
+  Handbook page, and the Settings Card copies its channel and mode.
 - **Canisters work like buckets.** Use one on a source block to pick up a bucket of it, or anywhere else to place a
   bucket of what it holds (sneak to place even when aiming at water); on a tank or a fluid machine it pours in or fills
   from it, up to its rate a click (sneak-click a machine that opens its GUI).

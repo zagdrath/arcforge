@@ -33,11 +33,11 @@ import net.minecraft.world.level.material.Fluids;
 import net.zagdrath.arcforge.registry.ModDataComponents;
 
 // A Conduit Filter's settings, kept on the filter item (arcforge:conduit_filter) and so on the conduit side it
-// is installed on: nine entries, allowlist or denylist, whether item components must match, and which way
-// it applies. An item with no component is an unconfigured filter and behaves as DEFAULT (an empty
-// allowlist, which lets nothing through); the component is only written once the GUI changes something,
-// so fresh filters keep stacking.
-public record FilterSettings(List<Entry> entries, boolean deny, boolean ignoreComponents, Flow flow) {
+// is installed on: nine entries, allowlist or denylist, whether item components must match, which way it applies,
+// and whether a redstone signal on the conduit opens or closes it. An item with no component is an unconfigured filter
+// and behaves as DEFAULT (an empty allowlist, which lets nothing through); the component is only written once the GUI
+// changes something, so fresh filters keep stacking.
+public record FilterSettings(List<Entry> entries, boolean deny, boolean ignoreComponents, Flow flow, Redstone redstone) {
     public static final int SIZE = 9;
 
     // Which way the filter applies: to what the network inserts into the machine, what it extracts from it, or both.
@@ -66,6 +66,42 @@ public record FilterSettings(List<Entry> entries, boolean deny, boolean ignoreCo
 
         public Component displayName() {
             return Component.translatable("gui.arcforge.conduit_filter.dir_" + name);
+        }
+    }
+
+    // Whether the conduit's own redstone input (any signal into the conduit block) opens the filter's side. A closed side
+    // does nothing in the direction(s) its Flow covers, whatever it lists. The names match the machines' redstone modes,
+    // so the GUI shows the same icons (widget redstone_<name>).
+    public enum Redstone implements StringRepresentable {
+        IGNORE("ignore"),
+        HIGH("high"),
+        LOW("low");
+
+        public static final Codec<Redstone> CODEC = StringRepresentable.fromEnum(Redstone::values);
+        public static final StreamCodec<ByteBuf, Redstone> STREAM_CODEC = ByteBufCodecs.idMapper(id -> values()[id], Redstone::ordinal);
+
+        private final String name;
+
+        Redstone(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+
+        public Redstone next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+
+        // Open (letting the filter decide) or closed (nothing passes) for this signal.
+        public boolean isOpen(boolean powered) {
+            return this == IGNORE || (this == HIGH) == powered;
+        }
+
+        public Component displayName() {
+            return Component.translatable("gui.arcforge.conduit_filter.redstone_" + name);
         }
     }
 
@@ -170,7 +206,9 @@ public record FilterSettings(List<Entry> entries, boolean deny, boolean ignoreCo
             Entry.CODEC.sizeLimitedListOf(SIZE).fieldOf("entries").forGetter(FilterSettings::entries),
             Codec.BOOL.optionalFieldOf("deny", false).forGetter(FilterSettings::deny),
             Codec.BOOL.optionalFieldOf("ignore_components", false).forGetter(FilterSettings::ignoreComponents),
-            Flow.CODEC.optionalFieldOf("direction", Flow.INSERT).forGetter(FilterSettings::flow))
+            Flow.CODEC.optionalFieldOf("direction", Flow.INSERT).forGetter(FilterSettings::flow),
+            // Filters saved before redstone modes load as Ignore.
+            Redstone.CODEC.optionalFieldOf("redstone", Redstone.IGNORE).forGetter(FilterSettings::redstone))
             .apply(i, FilterSettings::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, FilterSettings> STREAM_CODEC = StreamCodec.composite(
@@ -178,9 +216,10 @@ public record FilterSettings(List<Entry> entries, boolean deny, boolean ignoreCo
             ByteBufCodecs.BOOL, FilterSettings::deny,
             ByteBufCodecs.BOOL, FilterSettings::ignoreComponents,
             Flow.STREAM_CODEC.cast(), FilterSettings::flow,
+            Redstone.STREAM_CODEC.cast(), FilterSettings::redstone,
             FilterSettings::new);
 
-    public static final FilterSettings DEFAULT = new FilterSettings(Collections.nCopies(SIZE, Entry.EMPTY), false, false, Flow.INSERT);
+    public static final FilterSettings DEFAULT = new FilterSettings(Collections.nCopies(SIZE, Entry.EMPTY), false, false, Flow.INSERT, Redstone.IGNORE);
 
     // Always exactly SIZE entries, whatever was saved.
     public FilterSettings {
@@ -217,19 +256,29 @@ public record FilterSettings(List<Entry> entries, boolean deny, boolean ignoreCo
     public FilterSettings withEntry(int index, Entry entry) {
         List<Entry> updated = new ArrayList<>(entries);
         updated.set(index, entry);
-        return new FilterSettings(updated, deny, ignoreComponents, flow);
+        return new FilterSettings(updated, deny, ignoreComponents, flow, redstone);
     }
 
     public FilterSettings withDeny(boolean value) {
-        return new FilterSettings(entries, value, ignoreComponents, flow);
+        return new FilterSettings(entries, value, ignoreComponents, flow, redstone);
     }
 
     public FilterSettings withIgnoreComponents(boolean value) {
-        return new FilterSettings(entries, deny, value, flow);
+        return new FilterSettings(entries, deny, value, flow, redstone);
     }
 
     public FilterSettings withFlow(Flow value) {
-        return new FilterSettings(entries, deny, ignoreComponents, value);
+        return new FilterSettings(entries, deny, ignoreComponents, value, redstone);
+    }
+
+    public FilterSettings withRedstone(Redstone value) {
+        return new FilterSettings(entries, deny, ignoreComponents, flow, value);
+    }
+
+    // A gate: no entries, but a redstone mode. It passes everything while open (an empty list would pass nothing), so a
+    // filter can be dropped in purely as a valve.
+    public boolean isGate() {
+        return redstone != Redstone.IGNORE && count() == 0;
     }
 
     // Whether the filter has a say when the network inserts into (true) or extracts from (false) the machine.
@@ -237,19 +286,29 @@ public record FilterSettings(List<Entry> entries, boolean deny, boolean ignoreCo
         return flow == Flow.BOTH || (inserting ? flow == Flow.INSERT : flow == Flow.EXTRACT);
     }
 
-    // An empty allowlist lets nothing through; an empty denylist lets everything through.
+    // An empty allowlist lets nothing through; an empty denylist lets everything through; a gate lets everything through.
+    // (Whether the side is open is the conduit's call: see ConduitBlockEntity.filterAllows.)
     public boolean matches(ItemStack stack) {
+        if (isGate()) {
+            return true;
+        }
         boolean hit = entries.stream().anyMatch(entry -> entry.matches(stack, ignoreComponents));
         return deny != hit;
     }
 
     // Fluids and gases: components never count.
     public boolean matches(Fluid fluid) {
+        if (isGate()) {
+            return true;
+        }
         boolean hit = entries.stream().anyMatch(entry -> entry.matches(fluid));
         return deny != hit;
     }
 
     public Component listName() {
+        if (isGate()) {
+            return Component.translatable("gui.arcforge.conduit_filter.gate");
+        }
         return Component.translatable(deny ? "gui.arcforge.conduit_filter.denylist" : "gui.arcforge.conduit_filter.allowlist");
     }
 }
