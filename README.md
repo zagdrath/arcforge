@@ -328,6 +328,12 @@ whose die presses the item (the one holding the fewest first) and refuse anythin
 or a Firebox Array burning Coal Coke with oxygen). All of it is in `machines.processing.diamondPress`. Graphite in on top, Diamonds
 out underneath, heat into the left, FE into the back; Speed, Energy and Heat upgrades.
 
+**Electron Beam Accelerator.** Irradiates items with FE alone (`arcforge:irradiating`): Synthetic Quartz into an
+Amethyst Shard for 80,000 FE over 10 seconds, and Raw Rubber into Rubber without Sulfur. Synthetic Quartz is grown in
+the Hydrothermal Carbonizer from Iron-Doped Silica (8 Silica Dust and an Iron Dust). The FE and time are in
+`machines.processing.electronBeamAccelerator`. Items in on top, out underneath, FE into the back; Speed and Energy
+upgrades. Budding Amethyst comes from the Infuser (an Amethyst Block in 1,000 mB of Sodium Silicate).
+
 ### Steam
 
 **Gases.** Steam comes in three grades, each its own gas: Steam, High-Pressure Steam and Superheated

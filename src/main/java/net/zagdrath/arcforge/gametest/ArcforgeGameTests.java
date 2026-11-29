@@ -397,6 +397,7 @@ public final class ArcforgeGameTests {
         TESTS.put("minerals_recipes", MineralsGameTests::recipes);
         TESTS.put("sifter_sifts", MineralsGameTests::sifterSifts);
         TESTS.put("diamond_press_presses", MineralsGameTests::diamondPress);
+        TESTS.put("electron_beam_accelerator_irradiates", MineralsGameTests::electronBeamAccelerator);
         TESTS.put("biogas_sulfur", MineralsGameTests::biogasSulfur);
         TESTS.put("stone_chemistry_solvay", StoneChemistryGameTests::solvay);
         TESTS.put("stone_chemistry_carbide_acetylene", StoneChemistryGameTests::carbideAcetylene);

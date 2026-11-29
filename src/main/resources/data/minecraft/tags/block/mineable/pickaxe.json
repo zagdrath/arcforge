@@ -182,6 +182,7 @@
     "arcforge:fischer_tropsch_reactor",
     "arcforge:sifter",
     "arcforge:diamond_press",
+    "arcforge:electron_beam_accelerator",
     "arcforge:heat_pipe",
     "arcforge:iolite_ore",
     "arcforge:iolite_block",

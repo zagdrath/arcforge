@@ -22,7 +22,7 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, and the Battery Curios slot).
+Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, and renewable amethyst).
 
 ### Added
 
@@ -43,6 +43,15 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
   Serpentine, Pumice and Scoria crush with a chance of Silica, Nickel or Iron Dust. The cobbles make stone tools and
   furnaces.
 - An Engineer's Handbook entry, Natural Stones, in the Materials chapter.
+- **Renewable amethyst**: 8 Silica Dust and an Iron Dust craft 8 **Iron-Doped Silica**, which the Hydrothermal
+  Carbonizer grows into **Synthetic Quartz** (4 into 2, in 1,000 mB of hot water with 800 mB back, 12,000 HU over 30
+  seconds). The new **Electron Beam Accelerator** irradiates each Synthetic Quartz into an Amethyst Shard with FE alone
+  (`arcforge:irradiating`; 80,000 FE over 10 seconds by default, in `machines.processing.electronBeamAccelerator`). It
+  also cross-links Raw Rubber into Rubber without Sulfur. Items in on top, out underneath, FE into the back; Speed and
+  Energy upgrades. An Engineer's Handbook entry, Electron Beam Accelerator, covers the whole chain.
+- **Budding Amethyst** from the Infuser: an Amethyst Block soaked in 1,000 mB of Sodium Silicate, so a geode farm can be
+  started anywhere. The Arc Crusher crushes an Amethyst Block back into 4 Shards, and sifting Sand or Red Sand can turn
+  up an Amethyst Shard (3%).
 - **Combined cycle**: the **Heat Recovery Steam Generator** (HRSG), a horizontal boiler of HRSG Casings 3–7 wide, 3–7
   tall and 7–21 long round **HRSG Tube Banks** (400 HU/t each). Stood against a Gas Turbine Array's exhaust end it takes
   the turbine's Hot Exhaust Gas, cools it to the stack (120 °C) and boils High-Pressure Steam and Steam with the heat, at

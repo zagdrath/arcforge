@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "arcforge:block/electron_beam_accelerator"
+    },
+    "facing=north,lit=true": {
+      "model": "arcforge:block/electron_beam_accelerator_on"
+    },
+    "facing=east,lit=false": {
+      "model": "arcforge:block/electron_beam_accelerator",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "arcforge:block/electron_beam_accelerator_on",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "arcforge:block/electron_beam_accelerator",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "arcforge:block/electron_beam_accelerator_on",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "arcforge:block/electron_beam_accelerator",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "arcforge:block/electron_beam_accelerator_on",
+      "y": 270
+    }
+  }
+}

@@ -28,6 +28,12 @@
         "id": "arcforge:bismuth_dust"
       },
       "chance": 0.02
+    },
+    {
+      "item": {
+        "id": "minecraft:amethyst_shard"
+      },
+      "chance": 0.03
     }
   ]
 }

@@ -354,6 +354,9 @@ public final class ModBlockEntityTypes {
     public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.machine.DiamondPressBlockEntity>> DIAMOND_PRESS =
             BLOCK_ENTITY_TYPES.register("diamond_press", () -> new BlockEntityType<>(
                     net.zagdrath.arcforge.blockentity.machine.DiamondPressBlockEntity::new, ModBlocks.DIAMOND_PRESS.get()));
+    public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.machine.ElectronBeamAcceleratorBlockEntity>> ELECTRON_BEAM_ACCELERATOR =
+            BLOCK_ENTITY_TYPES.register("electron_beam_accelerator", () -> new BlockEntityType<>(
+                    net.zagdrath.arcforge.blockentity.machine.ElectronBeamAcceleratorBlockEntity::new, ModBlocks.ELECTRON_BEAM_ACCELERATOR.get()));
     public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.machine.CarbonReclaimerBlockEntity>> CARBON_RECLAIMER =
             BLOCK_ENTITY_TYPES.register("carbon_reclaimer", () -> new BlockEntityType<>(
                     net.zagdrath.arcforge.blockentity.machine.CarbonReclaimerBlockEntity::new, ModBlocks.CARBON_RECLAIMER.get()));

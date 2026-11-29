@@ -154,6 +154,18 @@ public final class ProcessingMachineSpecs {
                         .map(holder -> holder.value().result().create())))
                 .build());
 
+        MachineControls.register(ModBlockEntityTypes.ELECTRON_BEAM_ACCELERATOR.get(),
+                MachineControlSpec.builder(net.zagdrath.arcforge.blockentity.machine.ElectronBeamAcceleratorBlockEntity.class)
+                        .energy(EnergyRole.CONSUMER, be -> be.getEnergy(), be -> be.getUsage())
+                        .slot(net.zagdrath.arcforge.blockentity.machine.ElectronBeamAcceleratorBlockEntity.SLOT_INPUT, SlotRole.INPUT)
+                        .slot(net.zagdrath.arcforge.blockentity.machine.ElectronBeamAcceleratorBlockEntity.SLOT_OUTPUT, SlotRole.OUTPUT)
+                        .items(be -> be.getItems(), be -> be.getItemHandler(null))
+                        .progress(be -> be.getProgress(), be -> be.getTotal())
+                        .outputs(be -> current(be, be.getProgress(), level -> MachineRecipes
+                                .irradiating(level, be.getItems().getStack(net.zagdrath.arcforge.blockentity.machine.ElectronBeamAcceleratorBlockEntity.SLOT_INPUT))
+                                .map(holder -> holder.value().result().create())))
+                        .build());
+
         MachineControls.register(ModBlockEntityTypes.FIBERIZER.get(), MachineControlSpec.builder(FiberizerBlockEntity.class)
                 .energy(EnergyRole.CONSUMER, FiberizerBlockEntity::getEnergy, FiberizerBlockEntity::getUsage)
                 .slot(FiberizerBlockEntity.SLOT_INPUT, SlotRole.INPUT)

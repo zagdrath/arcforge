@@ -492,6 +492,18 @@ public final class MachineRecipes {
         return !stack.isEmpty() && diamondPressing(level, stack).isPresent();
     }
 
+    // --- Electron Beam Accelerator ---
+
+    public static Optional<RecipeHolder<IrradiatingRecipe>> irradiating(@Nullable Level level, ItemStack input) {
+        return recipes(level).byType(ModRecipes.IRRADIATING.get()).stream()
+                .filter(holder -> holder.value().test(input))
+                .findFirst();
+    }
+
+    public static boolean isIrradiatorInput(@Nullable Level level, ItemStack stack) {
+        return !stack.isEmpty() && irradiating(level, stack).isPresent();
+    }
+
     // --- Vulcanizer ---
 
     // The vulcanizing recipe the two input slots can supply (either way round), if any.

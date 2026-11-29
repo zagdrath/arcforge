@@ -144,6 +144,9 @@ public final class ModRecipes {
             RECIPE_TYPES.register("sifting", () -> RecipeType.simple(id("sifting")));
     public static final Supplier<RecipeType<net.zagdrath.arcforge.recipe.DiamondPressingRecipe>> DIAMOND_PRESSING =
             RECIPE_TYPES.register("diamond_pressing", () -> RecipeType.simple(id("diamond_pressing")));
+    // The Electron Beam Accelerator.
+    public static final Supplier<RecipeType<net.zagdrath.arcforge.recipe.IrradiatingRecipe>> IRRADIATING =
+            RECIPE_TYPES.register("irradiating", () -> RecipeType.simple(id("irradiating")));
     // Farm chemistry: the Air Separator, the Haber Reactor and the Biogas Digester.
     public static final Supplier<RecipeType<AirSeparatingRecipe>> AIR_SEPARATING = RECIPE_TYPES.register("air_separating",
             () -> RecipeType.simple(id("air_separating")));
@@ -226,6 +229,9 @@ public final class ModRecipes {
     public static final Supplier<RecipeSerializer<net.zagdrath.arcforge.recipe.DiamondPressingRecipe>> DIAMOND_PRESSING_SERIALIZER =
             RECIPE_SERIALIZERS.register("diamond_pressing", () -> new RecipeSerializer<>(
                     net.zagdrath.arcforge.recipe.DiamondPressingRecipe.MAP_CODEC, net.zagdrath.arcforge.recipe.DiamondPressingRecipe.STREAM_CODEC));
+    public static final Supplier<RecipeSerializer<net.zagdrath.arcforge.recipe.IrradiatingRecipe>> IRRADIATING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("irradiating", () -> new RecipeSerializer<>(
+                    net.zagdrath.arcforge.recipe.IrradiatingRecipe.MAP_CODEC, net.zagdrath.arcforge.recipe.IrradiatingRecipe.STREAM_CODEC));
     public static final Supplier<RecipeSerializer<AirSeparatingRecipe>> AIR_SEPARATING_SERIALIZER = RECIPE_SERIALIZERS.register("air_separating",
             () -> new RecipeSerializer<>(AirSeparatingRecipe.MAP_CODEC, AirSeparatingRecipe.STREAM_CODEC));
     public static final Supplier<RecipeSerializer<SynthesizingRecipe>> SYNTHESIZING_SERIALIZER = RECIPE_SERIALIZERS.register("synthesizing",
@@ -312,7 +318,7 @@ public final class ModRecipes {
         event.sendRecipes(CARBONIZING.get(), ARCFORGE_SMELTING.get(), CHEMICAL_REACTING.get(), CRUSHING.get(), DISTILLING.get(), ELECTROLYZING.get(), FERMENTING.get(), CULTURING.get(), FIBERIZING.get(), INFUSING.get(), MELTING.get(), PRESSING.get(),
                 MILLING.get(), OIL_PRESSING.get(), SEED_EXTRACTING.get(), DRYING.get(), AIR_SEPARATING.get(), SYNTHESIZING.get(), DIGESTING.get(), CLOCHE.get(), EVAPORATING.get(), VULCANIZING.get(),
                 HYDROTHERMAL_CARBONIZING.get(), CARBON_RECLAIMING.get(), GASIFYING.get(), FISCHER_TROPSCH.get(),
-                SIFTING.get(), DIAMOND_PRESSING.get(), CRACKING.get(), REFORMING.get(), COKING.get(), LUBRICANT_BLENDING.get(),
+                SIFTING.get(), DIAMOND_PRESSING.get(), IRRADIATING.get(), CRACKING.get(), REFORMING.get(), COKING.get(), LUBRICANT_BLENDING.get(),
                 HYDROTREATING.get(), SULFUR_RECOVERY.get(), STEAM_REFORMING.get(), STEAM_CRACKING.get(), SINTERING.get(), RETORTING.get(), ISOTOPE_EXCHANGING.get(),
                 COMPACTING.get(), VITRIFYING.get(), REPROCESSING.get(), LITHIUM_ENRICHING.get(), TRITIUM_EXTRACTING.get(), CRYOGENIC_DISTILLING.get(),
                 LIQUEFYING.get(), RecipeType.SMELTING);

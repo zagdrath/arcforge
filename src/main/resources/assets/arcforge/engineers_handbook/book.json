@@ -64,6 +64,7 @@
         "induction_furnace",
         "metal_press",
         "diamond_press",
+        "electron_beam_accelerator",
         "fiberizer",
         "infuser",
         "crude_oil",

@@ -205,7 +205,9 @@ public enum MachineStatus {
     DISTILLING("distilling", "led_running"),
     BAKING("baking", "led_running"),
     NO_ROD("no_rod", "led_blocked"),
-    WAITING_SHUTDOWN("waiting_shutdown", "led_idle");
+    WAITING_SHUTDOWN("waiting_shutdown", "led_idle"),
+    // The Electron Beam Accelerator at work.
+    IRRADIATING("irradiating", "led_running");
 
     private final String name;
     private final String led;

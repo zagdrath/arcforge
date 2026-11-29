@@ -19,6 +19,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.zagdrath.arcforge.blockentity.machine.DiamondPressBlockEntity;
+import net.zagdrath.arcforge.blockentity.machine.ElectronBeamAcceleratorBlockEntity;
 import net.zagdrath.arcforge.blockentity.machine.SifterBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.BiogasDigesterBlockEntity;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
@@ -77,6 +78,22 @@ public final class MineralsGameTests {
         var diamond = MachineRecipes.diamondPressing(level, new ItemStack(ModItems.GRAPHITE.get()));
         helper.assertTrue(diamond.isPresent() && diamond.get().value().result().create().is(Items.DIAMOND), "Graphite doesn't press into a Diamond");
         helper.assertTrue(diamond.get().value().minTemperatureOrDefault() >= 1_400, "The Diamond Press works under 1,400°C");
+        // Synthetic amethyst: Iron-Doped Silica grown into Synthetic Quartz, irradiated into Amethyst; Budding Amethyst from
+        // an Amethyst Block in Sodium Silicate; an Amethyst Block crushed back into 4 Shards; Sand sifting a shard.
+        var grown = MachineRecipes.hydrothermalCarbonizing(level, new ItemStack(ModItems.IRON_DOPED_SILICA.get()));
+        helper.assertTrue(grown.isPresent() && grown.get().value().result().create().is(ModItems.SYNTHETIC_QUARTZ.get()),
+                "Iron-Doped Silica doesn't grow into Synthetic Quartz");
+        var irradiated = MachineRecipes.irradiating(level, new ItemStack(ModItems.SYNTHETIC_QUARTZ.get()));
+        helper.assertTrue(irradiated.isPresent() && irradiated.get().value().result().create().is(Items.AMETHYST_SHARD),
+                "Synthetic Quartz doesn't irradiate into an Amethyst Shard");
+        helper.assertTrue(level.recipeAccess().recipeMap().byType(ModRecipes.INFUSING.get()).stream()
+                .anyMatch(holder -> holder.value().ingredient().test(new ItemStack(Items.AMETHYST_BLOCK))
+                        && holder.value().result().create().is(Items.BUDDING_AMETHYST)), "No Infuser recipe for Budding Amethyst");
+        var crushedAmethyst = MachineRecipes.crushing(level, new ItemStack(Items.AMETHYST_BLOCK));
+        helper.assertTrue(crushedAmethyst.isPresent() && crushedAmethyst.get().value().result()
+                .map(r -> r.create().is(Items.AMETHYST_SHARD) && r.create().getCount() == 4).orElse(false), "An Amethyst Block doesn't crush into 4 Shards");
+        helper.assertTrue(gives(MachineRecipes.sifting(level, new ItemStack(Items.SAND)).orElseThrow().value(), Items.AMETHYST_SHARD),
+                "Sand doesn't sift into an Amethyst Shard");
         helper.succeed();
     }
 
@@ -171,6 +188,32 @@ public final class MineralsGameTests {
                 .thenWaitUntil(() -> helper.assertTrue(press.getItems().getStack(DiamondPressBlockEntity.SLOT_OUTPUT).is(Items.DIAMOND),
                         "No Diamond yet (" + press.getStatus() + ")"))
                 .thenExecute(() -> helper.assertTrue(press.getItems().getStack(DiamondPressBlockEntity.SLOT_INPUT).isEmpty(), "It didn't use the Graphite"))
+                .thenSucceed();
+    }
+
+    // Kept fed with FE, the Electron Beam Accelerator irradiates Synthetic Quartz into an Amethyst Shard; without FE it waits.
+    static void electronBeamAccelerator(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        helper.setBlock(pos, ModBlocks.ELECTRON_BEAM_ACCELERATOR.get());
+        ElectronBeamAcceleratorBlockEntity beam = helper.getBlockEntity(pos, ElectronBeamAcceleratorBlockEntity.class);
+        CrushingGameTests.install(beam.getItems(), ModItems.SPEED_UPGRADE.get(), 8);
+        beam.getItems().setStack(ElectronBeamAcceleratorBlockEntity.SLOT_INPUT, new ItemStack(ModItems.SYNTHETIC_QUARTZ.get()));
+        boolean[] powered = new boolean[1];
+        helper.onEachTick(() -> {
+            if (powered[0]) {
+                CrushingGameTests.charge(beam.getEnergy(), ArcforgeConfig.ELECTRON_BEAM_ENERGY_CAPACITY.getAsInt());
+            }
+        });
+        helper.startSequence()
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    helper.assertTrue(beam.getStatus() == MachineStatus.NO_POWER, "An unpowered Electron Beam Accelerator is " + beam.getStatus());
+                    powered[0] = true;
+                })
+                .thenWaitUntil(() -> helper.assertTrue(beam.getItems().getStack(ElectronBeamAcceleratorBlockEntity.SLOT_OUTPUT).is(Items.AMETHYST_SHARD),
+                        "No Amethyst Shard yet (" + beam.getStatus() + ")"))
+                .thenExecute(() -> helper.assertTrue(beam.getItems().getStack(ElectronBeamAcceleratorBlockEntity.SLOT_INPUT).isEmpty(),
+                        "It didn't use the Synthetic Quartz"))
                 .thenSucceed();
     }
 

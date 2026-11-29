@@ -602,6 +602,37 @@ final class MachineCategories {
         }
     }
 
+    // The Electron Beam Accelerator: the item in, the arrow, the item out; the FE and time below (before upgrades).
+    static final class Irradiating extends ArcforgeCategory<RecipeHolder<net.zagdrath.arcforge.recipe.IrradiatingRecipe>> {
+        static final IRecipeHolderType<net.zagdrath.arcforge.recipe.IrradiatingRecipe> TYPE = IRecipeHolderType.create(ModRecipes.IRRADIATING.get());
+
+        Irradiating(IGuiHelper gui) {
+            super(TYPE, "irradiating", ModBlocks.ELECTRON_BEAM_ACCELERATOR.get(), gui, 140, 40);
+        }
+
+        @Override
+        public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<net.zagdrath.arcforge.recipe.IrradiatingRecipe> holder, IFocusGroup focuses) {
+            var recipe = holder.value();
+            builder.addInputSlot(1, 5).setStandardSlotBackground()
+                    .addItemStacks(recipe.ingredient().items().map(item -> new ItemStack(item, recipe.inputCount())).toList());
+            builder.addOutputSlot(71, 5).setStandardSlotBackground().add(recipe.result());
+        }
+
+        @Override
+        public void createRecipeExtras(IRecipeExtrasBuilder builder, RecipeHolder<net.zagdrath.arcforge.recipe.IrradiatingRecipe> holder,
+                IFocusGroup focuses) {
+            builder.addAnimatedRecipeArrowWidget(holder.value().ticks()).setPosition(44, 5);
+        }
+
+        @Override
+        public void draw(RecipeHolder<net.zagdrath.arcforge.recipe.IrradiatingRecipe> holder, IRecipeSlotsView slots, GuiGraphicsExtractor graphics,
+                double mouseX, double mouseY) {
+            var recipe = holder.value();
+            text(graphics, Component.translatable("jei.arcforge.irradiating.cost", String.format(Locale.ROOT, "%,d", recipe.energyPerOperation()),
+                    seconds(recipe.ticks())), 0, 30);
+        }
+    }
+
     // --- Carbon capture ---
 
     // Carbon Dioxide and Hydrogen in, the arrow, the Carbon Dust and the Water out; the FE below (before Energy

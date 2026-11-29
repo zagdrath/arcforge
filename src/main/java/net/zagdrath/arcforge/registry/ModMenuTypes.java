@@ -243,6 +243,9 @@ public final class ModMenuTypes {
             MENU_TYPES.register("sifter", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.machine.SifterMenu::new));
     public static final Supplier<MenuType<net.zagdrath.arcforge.menu.machine.DiamondPressMenu>> DIAMOND_PRESS =
             MENU_TYPES.register("diamond_press", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.machine.DiamondPressMenu::new));
+    public static final Supplier<MenuType<net.zagdrath.arcforge.menu.machine.ElectronBeamAcceleratorMenu>> ELECTRON_BEAM_ACCELERATOR =
+            MENU_TYPES.register("electron_beam_accelerator",
+                    () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.machine.ElectronBeamAcceleratorMenu::new));
     public static final Supplier<MenuType<net.zagdrath.arcforge.menu.machine.CarbonReclaimerMenu>> CARBON_RECLAIMER =
             MENU_TYPES.register("carbon_reclaimer", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.machine.CarbonReclaimerMenu::new));
     public static final Supplier<MenuType<net.zagdrath.arcforge.menu.machine.GasifierMenu>> GASIFIER =

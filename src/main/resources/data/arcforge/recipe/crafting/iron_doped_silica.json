@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:dusts/silica",
+    "#c:dusts/silica",
+    "#c:dusts/silica",
+    "#c:dusts/silica",
+    "#c:dusts/silica",
+    "#c:dusts/silica",
+    "#c:dusts/silica",
+    "#c:dusts/silica",
+    "#c:dusts/iron"
+  ],
+  "result": {
+    "id": "arcforge:iron_doped_silica",
+    "count": 8
+  }
+}

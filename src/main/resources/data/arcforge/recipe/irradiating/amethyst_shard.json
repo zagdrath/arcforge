@@ -1,0 +1,7 @@
+{
+  "type": "arcforge:irradiating",
+  "ingredient": "arcforge:synthetic_quartz",
+  "result": {
+    "id": "minecraft:amethyst_shard"
+  }
+}

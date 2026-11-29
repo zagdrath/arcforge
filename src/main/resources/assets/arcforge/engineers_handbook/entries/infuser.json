@@ -10,7 +10,7 @@
   "pages": [
     {
       "type": "text",
-      "text": "Soaks wood in creosote with FE: any vanilla planks, logs or wood become the treated version, which never catches fire.\nPine Resin (from a Resin Tap) goes in its additive slot and does instead of Creosote: one per plank, four per log or wood."
+      "text": "Soaks wood in creosote with FE: any vanilla planks, logs or wood become the treated version, which never catches fire.\nPine Resin (from a Resin Tap) goes in its additive slot and does instead of Creosote: one per plank, four per log or wood.\n# Budding Amethyst\nAn Amethyst Block soaked in 1,000 mB of Sodium Silicate (from the Chemical Reactor) becomes Budding Amethyst."
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "type": "arcforge:hydrothermal_carbonizing",
+  "ingredient": "arcforge:iron_doped_silica",
+  "count": 4,
+  "result": {
+    "id": "arcforge:synthetic_quartz",
+    "count": 2
+  },
+  "water": 1000,
+  "water_return": 800,
+  "heat": 12000,
+  "time": 600
+}

@@ -102,6 +102,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> ELECTROLYZER = ITEMS.registerSimpleBlockItem(ModBlocks.ELECTROLYZER);
     public static final DeferredItem<BlockItem> SIFTER = ITEMS.registerSimpleBlockItem(ModBlocks.SIFTER);
     public static final DeferredItem<BlockItem> DIAMOND_PRESS = ITEMS.registerSimpleBlockItem(ModBlocks.DIAMOND_PRESS);
+    public static final DeferredItem<BlockItem> ELECTRON_BEAM_ACCELERATOR = ITEMS.registerSimpleBlockItem(ModBlocks.ELECTRON_BEAM_ACCELERATOR);
     public static final DeferredItem<BlockItem> DEEPSLATE_GRAVEL = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_GRAVEL);
     // Sifter Meshes, by tier (see SifterMeshItem): they wear out, less with Unbreaking.
     public static final DeferredItem<net.zagdrath.arcforge.item.tool.SifterMeshItem> STEEL_MESH = ITEMS.registerItem("steel_mesh",
@@ -328,6 +329,10 @@ public final class ModItems {
     public static final DeferredItem<Item> SILICON_CARBIDE = ITEMS.registerSimpleItem("silicon_carbide");
     public static final DeferredItem<Item> METALLURGICAL_SILICON = ITEMS.registerSimpleItem("metallurgical_silicon");
     public static final DeferredItem<Item> POLYSILICON = ITEMS.registerSimpleItem("polysilicon");
+    // Synthetic amethyst: Iron-Doped Silica grown into Synthetic Quartz in the Hydrothermal Carbonizer, then irradiated
+    // into Amethyst Shards in the Electron Beam Accelerator.
+    public static final DeferredItem<Item> IRON_DOPED_SILICA = ITEMS.registerSimpleItem("iron_doped_silica");
+    public static final DeferredItem<Item> SYNTHETIC_QUARTZ = ITEMS.registerSimpleItem("synthetic_quartz");
     public static final DeferredItem<Item> SULFUR_DUST = ITEMS.registerSimpleItem("sulfur_dust");
     // The mercury line: vanilla Cinnabar crushed to Cinnabar Dust (roasted to Mercury, or crafted into red dye), Mercury
     // in a bucket, and the gold and silver amalgams the Induction Furnace retorts back to dust and Mercury.

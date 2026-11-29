@@ -1,0 +1,19 @@
+{
+  "title": "Electron Beam Accelerator",
+  "icon": "arcforge:electron_beam_accelerator",
+  "items": [
+    "arcforge:electron_beam_accelerator",
+    "arcforge:iron_doped_silica",
+    "arcforge:synthetic_quartz"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "text": "Fires electrons from a tungsten cathode through copper cavities and into whatever sits under its beam window. It runs on FE alone: nothing radioactive.\n- Synthetic Quartz becomes an Amethyst Shard: the beam knocks electrons off the iron in it, and the colour centres left behind turn it purple. 80,000 FE over 10 seconds.\n- Raw Rubber cross-links into Rubber with no Sulfur, for 40,000 FE.\n- Items in on top, out underneath, FE into the back. Speed and Energy upgrades."
+    },
+    {
+      "type": "text",
+      "text": "# Synthetic Amethyst\nGeodes run out; amethyst doesn't have to.\n- Crafting: 8 Silica Dust and an Iron Dust make 8 Iron-Doped Silica.\n- Hydrothermal Carbonizer: 4 Iron-Doped Silica in 1,000 mB of hot water (800 mB comes back) grow 2 Synthetic Quartz, for 12,000 HU over 30 seconds.\n- Electron Beam Accelerator: each Synthetic Quartz becomes an Amethyst Shard.\n# Other amethyst\n- Infuser: an Amethyst Block soaked in 1,000 mB of Sodium Silicate becomes Budding Amethyst, so you can start a geode farm anywhere.\n- Arc Crusher: an Amethyst Block crushes back into 4 Shards.\n- Sifter: Sand and red sand sometimes turn up an Amethyst Shard."
+    }
+  ]
+}

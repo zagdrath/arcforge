@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "arcforge:block/electron_beam_accelerator_front_on",
+    "south": "arcforge:block/electron_beam_accelerator_back",
+    "east": "arcforge:block/electron_beam_accelerator_side",
+    "west": "arcforge:block/electron_beam_accelerator_side",
+    "up": "arcforge:block/electron_beam_accelerator_top",
+    "down": "arcforge:block/electron_beam_accelerator_bottom",
+    "particle": "arcforge:block/electron_beam_accelerator_back"
+  }
+}

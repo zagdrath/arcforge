@@ -138,6 +138,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
                 new MachineCategories.TreeCutting(gui),
                 new MachineCategories.Sifting(gui),
                 new MachineCategories.DiamondPressing(gui),
+                new MachineCategories.Irradiating(gui),
                 new MachineCategories.CarbonReclaiming(gui),
                 new MachineCategories.Gasifying(gui),
                 new MachineCategories.FischerTropsch(gui),
@@ -210,6 +211,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
         registration.addRecipes(MachineCategories.HydrothermalCarbonizing.TYPE, recipes(ModRecipes.HYDROTHERMAL_CARBONIZING.get()));
         registration.addRecipes(MachineCategories.Sifting.TYPE, recipes(ModRecipes.SIFTING.get()));
         registration.addRecipes(MachineCategories.DiamondPressing.TYPE, recipes(ModRecipes.DIAMOND_PRESSING.get()));
+        registration.addRecipes(MachineCategories.Irradiating.TYPE, recipes(ModRecipes.IRRADIATING.get()));
         registration.addRecipes(MachineCategories.CarbonReclaiming.TYPE, recipes(ModRecipes.CARBON_RECLAIMING.get()));
         registration.addRecipes(MachineCategories.Gasifying.TYPE, recipes(ModRecipes.GASIFYING.get()));
         registration.addRecipes(MachineCategories.FischerTropsch.TYPE, recipes(ModRecipes.FISCHER_TROPSCH.get()));
@@ -386,6 +388,8 @@ public class ArcforgeJeiPlugin implements IModPlugin {
                 MachineCategories.Sifting.TYPE);
         registration.addRecipeClickArea(net.zagdrath.arcforge.client.screen.machine.DiamondPressScreen.class, 68, 35, ARROW_W, ARROW_H,
                 MachineCategories.DiamondPressing.TYPE);
+        registration.addRecipeClickArea(net.zagdrath.arcforge.client.screen.machine.ElectronBeamAcceleratorScreen.class, 68, 35, ARROW_W, ARROW_H,
+                MachineCategories.Irradiating.TYPE);
         registration.addRecipeClickArea(net.zagdrath.arcforge.client.screen.machine.CarbonReclaimerScreen.class, 68, 35, ARROW_W, ARROW_H,
                 MachineCategories.CarbonReclaiming.TYPE);
         registration.addRecipeClickArea(net.zagdrath.arcforge.client.screen.machine.GasifierScreen.class, 68, 35, ARROW_W, ARROW_H,
@@ -464,6 +468,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
         registration.addCraftingStation(MachineCategories.TreeCutting.TYPE, ModBlocks.TREE_CUTTER.get());
         registration.addCraftingStation(MachineCategories.Sifting.TYPE, ModBlocks.SIFTER.get());
         registration.addCraftingStation(MachineCategories.DiamondPressing.TYPE, ModBlocks.DIAMOND_PRESS.get());
+        registration.addCraftingStation(MachineCategories.Irradiating.TYPE, ModBlocks.ELECTRON_BEAM_ACCELERATOR.get());
         registration.addCraftingStation(MachineCategories.CarbonReclaiming.TYPE, ModBlocks.CARBON_RECLAIMER.get());
         registration.addCraftingStation(MachineCategories.Gasifying.TYPE, ModBlocks.GASIFIER.get());
         registration.addCraftingStation(MachineCategories.FischerTropsch.TYPE, ModBlocks.FISCHER_TROPSCH_REACTOR.get());

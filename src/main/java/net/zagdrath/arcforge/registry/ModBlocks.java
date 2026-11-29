@@ -332,6 +332,9 @@ public final class ModBlocks {
             net.zagdrath.arcforge.block.machine.SifterBlock::new, p -> machineProperties(p, 4));
     public static final DeferredBlock<net.zagdrath.arcforge.block.machine.DiamondPressBlock> DIAMOND_PRESS = BLOCKS.registerBlock("diamond_press",
             net.zagdrath.arcforge.block.machine.DiamondPressBlock::new, p -> machineProperties(p, 9));
+    // The Electron Beam Accelerator: its beam window glows while it irradiates.
+    public static final DeferredBlock<net.zagdrath.arcforge.block.machine.ElectronBeamAcceleratorBlock> ELECTRON_BEAM_ACCELERATOR = BLOCKS.registerBlock(
+            "electron_beam_accelerator", net.zagdrath.arcforge.block.machine.ElectronBeamAcceleratorBlock::new, p -> machineProperties(p, 7));
     // Deepslate Gravel: crushed cobbled deepslate (the Arc Crusher), a falling block like gravel, for the Sifter.
     public static final DeferredBlock<net.minecraft.world.level.block.ColoredFallingBlock> DEEPSLATE_GRAVEL = BLOCKS.registerBlock("deepslate_gravel",
             p -> new net.minecraft.world.level.block.ColoredFallingBlock(new net.minecraft.util.ColorRGBA(0xFF46464E), p),

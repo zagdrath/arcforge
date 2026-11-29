@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "minecraft:amethyst_block",
+  "result": {
+    "count": 4,
+    "id": "minecraft:amethyst_shard"
+  },
+  "time": 200,
+  "ore": false
+}

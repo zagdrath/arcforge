@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL",
+    "CTC",
+    "LBL"
+  ],
+  "key": {
+    "L": "#c:plates/lead",
+    "G": "#c:glass_blocks",
+    "C": "#c:plates/copper",
+    "T": "arcforge:tungsten_heating_coil",
+    "B": "#c:storage_blocks/redstone"
+  },
+  "result": {
+    "id": "arcforge:electron_beam_accelerator",
+    "count": 1
+  }
+}

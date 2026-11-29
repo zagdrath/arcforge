@@ -1,0 +1,8 @@
+{
+  "type": "arcforge:irradiating",
+  "ingredient": "#arcforge:raw_rubber",
+  "result": {
+    "id": "arcforge:rubber"
+  },
+  "energy": 40000
+}

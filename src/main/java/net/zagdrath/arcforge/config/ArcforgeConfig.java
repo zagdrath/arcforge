@@ -1393,6 +1393,32 @@ public class ArcforgeConfig {
     }
 
     static {
+        BUILDER.comment("Electron Beam Accelerator: irradiates items with an electron beam (Synthetic Quartz into Amethyst, Raw Rubber",
+                "cross-linked into Rubber). Recipes are data-driven (arcforge:irradiating); the FE and time follow these unless a",
+                "recipe sets them.").push("electronBeamAccelerator");
+    }
+
+    public static final ModConfigSpec.IntValue ELECTRON_BEAM_ENERGY_CAPACITY = BUILDER
+            .comment("Internal FE buffer size.")
+            .defineInRange("energyCapacity", 400_000, 1_000, 100_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTRON_BEAM_MAX_INPUT = BUILDER
+            .comment("Most FE/t it takes in.")
+            .defineInRange("maxEnergyInput", 8_000, 1, 10_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTRON_BEAM_ENERGY_PER_OPERATION = BUILDER
+            .comment("FE per operation, before Energy upgrades, spread over the time.")
+            .defineInRange("energyPerOperation", 80_000, 1, 1_000_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTRON_BEAM_TIME = BUILDER
+            .comment("Ticks per operation, before Speed upgrades.")
+            .defineInRange("time", 200, 1, 72_000);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
         BUILDER.comment("Fiberizer: spins slag and basalt into mineral wool using FE and heat. Recipes are data-driven",
                 "(arcforge:fiberizing) and set the FE/t, HU/t and minimum temperature.").push("fiberizer");
     }

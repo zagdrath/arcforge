@@ -1,0 +1,13 @@
+{
+  "type": "arcforge:infusing",
+  "ingredient": "minecraft:amethyst_block",
+  "fluid": {
+    "id": "arcforge:sodium_silicate",
+    "amount": 1000
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:budding_amethyst"
+  },
+  "time": 600
+}

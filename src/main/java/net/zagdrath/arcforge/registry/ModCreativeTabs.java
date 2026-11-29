@@ -48,6 +48,7 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.INDUCTION_FURNACE_ARRAY_CASING.get());
                 output.accept(ModItems.METAL_PRESS.get());
                 output.accept(ModItems.DIAMOND_PRESS.get());
+                output.accept(ModItems.ELECTRON_BEAM_ACCELERATOR.get());
                 output.accept(ModItems.METAL_PRESSING_ARRAY_CASING.get());
                 output.accept(ModItems.ELECTRIC_PUMP.get());
                 output.accept(ModItems.ARC_MELTER.get());
@@ -162,6 +163,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SILICON_CARBIDE.get());
                 output.accept(ModItems.METALLURGICAL_SILICON.get());
                 output.accept(ModItems.POLYSILICON.get());
+                output.accept(ModItems.IRON_DOPED_SILICA.get());
+                output.accept(ModItems.SYNTHETIC_QUARTZ.get());
                 output.accept(ModItems.SULFUR_DUST.get());
                 output.accept(ModItems.CINNABAR_DUST.get());
                 output.accept(ModItems.GOLD_AMALGAM.get());
