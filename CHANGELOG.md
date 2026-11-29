@@ -22,7 +22,7 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, renewable amethyst, the Arcforge Furnace Array with gear recycling, the Electrolyzing Array, and the Pipette).
+## [2.11.0] - 2026-11-29
 
 ### Added
 
@@ -2671,7 +2671,8 @@ First version.
   Steam Turbine, and the Steam Boiler and Steam Turbine Arrays.
 - Materials: steel, coal coke, slag and rock wool, dusts, copper and steel parts, and treated wood.
 
-[Unreleased]: https://github.com/zagdrath/arcforge/compare/v2.10.0+26.3...HEAD
+[Unreleased]: https://github.com/zagdrath/arcforge/compare/v2.11.0+26.3...HEAD
+[2.11.0]: https://github.com/zagdrath/arcforge/compare/v2.10.0+26.3...v2.11.0+26.3
 [2.10.0]: https://github.com/zagdrath/arcforge/compare/v2.9.0+26.3...v2.10.0+26.3
 [2.9.0]: https://github.com/zagdrath/arcforge/compare/v2.8.1+26.3...v2.9.0+26.3
 [2.8.1]: https://github.com/zagdrath/arcforge/compare/v2.8.0+26.3...v2.8.1+26.3
