@@ -147,7 +147,7 @@ public class HrsgRenderer implements ShellMultiblockRenderer<HeatRecoverySteamGe
             }
         }
         TextureAtlasSprite sheet = SteamBoilerArrayRenderer.sprite(SHEET);
-        int light = LightCoordsUtil.getLightCoords(level, shell.centre());
+        int light = ShellMultiblockRenderer.modelLight(level, shell);
         ShellStructure.Shell builtShell = model.shell;
         Built current = model;
         java.util.function.BooleanSupplier stands = () -> hrsg.isMaster() && builtShell.equals(hrsg.getShell()) && hrsg.getFacing() == current.front

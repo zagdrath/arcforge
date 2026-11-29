@@ -28,11 +28,11 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.zagdrath.arcforge.registry.ModRecipes;
 
 // The Cryogenic Distillation Column's (arcforge:cryogenic_distilling): input (a fluid and how much; none: the air round
-// it, drawn in) chilled and split into up to three outputs, one per tank, every time ticks. The column's height runs
+// it, drawn in) chilled and split into up to four outputs, one per tank, every time ticks. The column's height runs
 // that many at once (see CryogenicColumnBlockEntity).
 public record CryogenicDistillingRecipe(Optional<ChemicalReactingRecipe.FluidInput> input, List<FluidStackTemplate> outputs, int time)
         implements Recipe<CryogenicDistillingRecipe.Input> {
-    public static final int MAX_OUTPUTS = 3;
+    public static final int MAX_OUTPUTS = 4;
 
     public static final MapCodec<CryogenicDistillingRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             ChemicalReactingRecipe.FluidInput.CODEC.optionalFieldOf("input").forGetter(CryogenicDistillingRecipe::input),

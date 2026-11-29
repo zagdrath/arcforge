@@ -87,7 +87,9 @@ public final class ConfigMigration {
     private static final List<DefaultChange> DEFAULT_CHANGES = List.of(
             // Combined cycle (2.11.0): the Gas Turbine Array made realistic.
             new DefaultChange("power.steam.gasTurbineArray.simpleCycleFactor", 1.5, 7.0),
-            new DefaultChange("power.steam.gasTurbineArray.exhaustFraction", 0.25, 0.6));
+            new DefaultChange("power.steam.gasTurbineArray.exhaustFraction", 0.25, 0.6),
+            // Cryogenics (2.11.0): the Cryogenic Plant twice as fast, for a Fusion Reactor's recycled helium.
+            new DefaultChange("fusion.cryogenics.cryoPlantRatePerBlock", 4, 8));
 
     private ConfigMigration() {}
 
@@ -109,7 +111,8 @@ public final class ConfigMigration {
             int updated = 0;
             for (DefaultChange change : DEFAULT_CHANGES) {
                 if (config.get(change.path()) instanceof Number value && value.doubleValue() == change.oldDefault()) {
-                    config.set(change.path(), change.newDefault());
+                    // Kept the type it was written as (an int setting stays an int).
+                    config.set(change.path(), value instanceof Integer || value instanceof Long ? (Object) (int) change.newDefault() : change.newDefault());
                     updated++;
                 }
             }

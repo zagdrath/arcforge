@@ -1096,11 +1096,19 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
     has them, so `Y_LIT`, `Y` and `Y_DARK` land on either;
   - the heat-blued Hardened ramps (`HARD_RAMPS`, rows 368–375), laid out as the steel `RAMPS` row (a ramp 2 to 14 px
     across at `rampX(p)`), in seven tones from `#2A2036` to `#A17ECC`: the Hardened purple drawn toward the machine steel,
-    lightest just off centre. On a large model a `HARDENED` round part now carries these instead of the steel ramp.
+    lightest just off centre. On a large model a `HARDENED` round part now carries these instead of the steel ramp;
+  - safety yellow's ramps (`Y_RAMPS`, rows 88–95, the same layout, `#6E4F0A` to `#F2C94C`) for `Y_ROUND` round parts:
+    the fuel manifold (a true ring, 32 segments) and its lines;
+  - the **FE red steel** (`Steel.RED`, painted `RED_PLAIN`): the machine grain carried onto a red ramp keyed on its
+    luminances (field `#A82C22`), a 116×14 field at rows 36–49, edge columns 125–127 (rows 128–191), edge rows 237–239,
+    rivet at (6, 232). The terminal box and the fuel module's cap are plated in it, never flat red;
+  - the **dark steel** (`Steel.DEEP`, painted `DEEP_PLAIN`): the machine grain on a near-black ramp (field `#181A1E`),
+    x 8–123, rows 120–127 (on the HRSG's sheet too, for its stack's inset), bare grain with no plate edges: the exhaust
+    collector's opening, which is never flat black.
 - **Layout**, intake end (where the air is drawn in) to exhaust end (where the HRSG goes):
   - the exciter (a ribbed enamel housing) and the generator (a 16-sided enamel stator with domed end shields, girth bands,
-    two steel feet, a finned cooler on top where there's room) with its terminal box (FE red: the darker red body, a
-    brighter door panel and lid) on its front, out to the walkway;
+    two steel feet, a finned cooler on top where there's room) with its terminal box (plated in the FE red steel, with a raised door
+    panel and a lid) on its front, out to the walkway;
   - the load coupling between two bearing pedestals (steel PLATE), the shaft and coupling turning with the rotor;
   - the inlet plenum (an enamel box with stiffeners) carrying the **filter house** (an enamel box from the plenum to the
     top, reaching back over the coupling and the generator's far end on two steel legs with a cross brace): its face

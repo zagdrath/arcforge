@@ -97,6 +97,7 @@ public final class FusionMachineSpecs {
                 .tank(SlotRole.OUTPUT, FusionReactorBlockEntity::getHotLeadLithium)
                 .tank(SlotRole.INPUT, FusionReactorBlockEntity::getLiquidHelium)
                 .tank(SlotRole.INPUT, FusionReactorBlockEntity::getLiquidNitrogen)
+                .tank(SlotRole.OUTPUT, FusionReactorBlockEntity::getHeliumReturn)
                 .fluidAutomation(be -> be.getFluidHandler(null));
         for (Reading reading : READINGS) {
             spec.reading(reading.id(), be -> be.dataValue(reading.index()));

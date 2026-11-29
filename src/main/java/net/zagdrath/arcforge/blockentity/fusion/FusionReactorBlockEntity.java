@@ -111,8 +111,9 @@ import net.zagdrath.arcforge.upgrade.UpgradeType;
 public class FusionReactorBlockEntity extends MachineBlockEntity implements MultiblockController, RadiationSource {
     public static final int TANK = 256_000;
     public static final int HISTORY = 60;
-    private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.OUTPUT, SideMode.HOT_LEG, SideMode.ENERGY);
-    private static final Set<SideMode> PUSHED = EnumSet.of(SideMode.OUTPUT, SideMode.HOT_LEG);
+    private static final List<SideMode> SIDE_MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.OUTPUT, SideMode.HOT_LEG, SideMode.GAS_OUTPUT,
+            SideMode.ENERGY);
+    private static final Set<SideMode> PUSHED = EnumSet.of(SideMode.OUTPUT, SideMode.HOT_LEG, SideMode.GAS_OUTPUT);
     private static final int STRUCTURE_CHECK_INTERVAL = 40;
     private static final int SCAN_INTERVAL = 100;
     private static final int KLAXON_INTERVAL = 40;
@@ -145,10 +146,15 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
     // FE spent on the Central Solenoid and the coils this second, and last second's average a tick (for the GUI).
     private long feSpent;
     private int energyUse;
+    // The boiled Liquid Helium coming back as Helium gas (out of Gas Output ports, the helium return), and the part of a
+    // mB still owed to it.
+    private final FilteredFluidTank heliumReturn;
+    private double heliumOwed;
     private final FilteredFluidTank water, hotCoolant, leadLithium, hotLeadLithium, liquidHelium, liquidNitrogen;
     private final ResourceHandler<FluidResource> input;
     private final ResourceHandler<FluidResource> coolantOutput;
     private final ResourceHandler<FluidResource> hotLegOutput;
+    private final ResourceHandler<FluidResource> heliumReturnOutput;
     private final ResourceHandler<FluidResource> allFluids;
     // Vacuum (atm), its leak (decades a second it rises), the coils' temperature (K), the field (T), the FE paid toward
     // energising the coils and the Central Solenoid's charge (FE).
@@ -195,12 +201,14 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
         this.hotLeadLithium = new FilteredFluidTank(TANK, resource -> resource.is(ModFluids.HOT_LEAD_LITHIUM.get()), this::setChanged);
         this.liquidHelium = new FilteredFluidTank(TANK / 4, resource -> resource.is(ModFluids.LIQUID_HELIUM.get()), this::setChanged);
         this.liquidNitrogen = new FilteredFluidTank(TANK / 4, resource -> resource.is(ModFluids.LIQUID_NITROGEN.get()), this::setChanged);
+        this.heliumReturn = new FilteredFluidTank(TANK / 4, resource -> resource.is(ModFluids.HELIUM.get()), this::setChanged);
+        this.heliumReturnOutput = new SidedResourceHandler<>(heliumReturn, false, true, Integer.MAX_VALUE);
         this.input = new CombinedResourceHandler<>(new SidedResourceHandler<>(water, true, false, Integer.MAX_VALUE),
                 new SidedResourceHandler<>(leadLithium, true, false, Integer.MAX_VALUE), new SidedResourceHandler<>(liquidHelium, true, false, Integer.MAX_VALUE),
                 new SidedResourceHandler<>(liquidNitrogen, true, false, Integer.MAX_VALUE));
         this.coolantOutput = new SidedResourceHandler<>(hotCoolant, false, true, Integer.MAX_VALUE);
         this.hotLegOutput = new SidedResourceHandler<>(hotLeadLithium, false, true, Integer.MAX_VALUE);
-        this.allFluids = new CombinedResourceHandler<>(input, coolantOutput, hotLegOutput);
+        this.allFluids = new CombinedResourceHandler<>(input, coolantOutput, hotLegOutput, heliumReturnOutput);
         this.data = new WideIntContainerData(FusionReactorMenu.DATA_VALUES) {
             @Override
             protected int getValue(int index) {
@@ -573,9 +581,28 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
         return 300.0 + blanketHeat / Math.max(1.0, blankets * 600.0);
     }
 
+    // Liquid Helium just boiled (mB): heliumRecovery of it comes back as Helium gas (2 mB a mB) into the helium return,
+    // what doesn't fit venting.
+    private void recoverHelium(int liquid) {
+        heliumOwed += liquid * 2.0 * ArcforgeConfig.FUSION_HELIUM_RECOVERY.getAsDouble();
+        int whole = (int) heliumOwed;
+        if (whole <= 0) {
+            return;
+        }
+        heliumOwed -= whole;
+        int added = Math.min(whole, heliumReturn.getSpace());
+        if (added > 0) {
+            heliumReturn.set(0, FluidResource.of(ModFluids.HELIUM.get()), heliumReturn.getAmount() + added);
+        }
+    }
+
+    public FilteredFluidTank getHeliumReturn() {
+        return heliumReturn;
+    }
+
     // Hot fluids out of their ports, every tick, through the ports on the walls.
     private void pushOutputs(ServerLevel level) {
-        if (hotCoolant.getAmount() <= 0 && hotLeadLithium.getAmount() <= 0) {
+        if (hotCoolant.getAmount() <= 0 && hotLeadLithium.getAmount() <= 0 && heliumReturn.getAmount() <= 0) {
             return;
         }
         for (BlockPos pos : portBlocks) {
@@ -607,6 +634,7 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
         for (FusionModuleBlockEntity pump : cryopumps) {
             if (pump.pump()) {
                 pumps++;
+                recoverHelium(1);
                 FilteredFluidTank exhaust = pump.getExhaust();
                 pumpSpace += exhaust != null ? exhaust.getSpace() : 0;
             }
@@ -716,6 +744,7 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
             int nitrogen = (int) Math.ceil(ArcforgeConfig.FUSION_MAGNET_LN2.getAsInt() * shape.radius() * (1.0 + Math.max(0.0, coilTemp - 77.0) / 60.0));
             if (helium > 0 && liquidHelium.getAmount() >= helium) {
                 take(liquidHelium, helium);
+                recoverHelium(helium);
                 target = 4.5;
             } else if (nitrogen > 0 && liquidNitrogen.getAmount() >= nitrogen) {
                 take(liquidNitrogen, nitrogen);
@@ -790,6 +819,7 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
             double delivered = draw(injector, shot, partnerShare, got, 1.0);
             if (delivered > 0.0) {
                 injector.take(ModFluids.LIQUID_HELIUM.get(), helium);
+                recoverHelium(helium);
             }
             want -= delivered;
         }
@@ -1350,6 +1380,7 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
             case INPUT -> input;
             case OUTPUT -> coolantOutput;
             case HOT_LEG -> hotLegOutput;
+            case GAS_OUTPUT -> heliumReturnOutput;
             default -> null;
         };
     }
@@ -1367,7 +1398,7 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
     @Override
     public ConnectionMode getConduitConnection(SideMode mode, ConduitType type) {
         return switch (type) {
-            case FLUID, GAS -> mode == SideMode.INPUT ? ConnectionMode.INPUT : mode == SideMode.OUTPUT || mode == SideMode.HOT_LEG ? ConnectionMode.OUTPUT
+            case FLUID, GAS -> mode == SideMode.INPUT ? ConnectionMode.INPUT : mode == SideMode.OUTPUT || mode == SideMode.HOT_LEG || mode == SideMode.GAS_OUTPUT ? ConnectionMode.OUTPUT
                     : ConnectionMode.NONE;
             case ENERGY -> mode == SideMode.ENERGY ? ConnectionMode.INPUT : ConnectionMode.NONE;
             default -> ConnectionMode.NONE;
@@ -1602,6 +1633,8 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
         leadLithium.deserialize(in.childOrEmpty("lead_lithium"));
         hotLeadLithium.deserialize(in.childOrEmpty("hot_lead_lithium"));
         liquidHelium.deserialize(in.childOrEmpty("liquid_helium"));
+        heliumReturn.deserialize(in.childOrEmpty("helium_return"));
+        heliumOwed = in.getDoubleOr("helium_owed", 0.0);
         liquidNitrogen.deserialize(in.childOrEmpty("liquid_nitrogen"));
         vacuum = in.getDoubleOr("vacuum", 1.0);
         leak = in.getDoubleOr("leak", 0.0);
@@ -1647,6 +1680,8 @@ public class FusionReactorBlockEntity extends MachineBlockEntity implements Mult
         leadLithium.serialize(out.child("lead_lithium"));
         hotLeadLithium.serialize(out.child("hot_lead_lithium"));
         liquidHelium.serialize(out.child("liquid_helium"));
+        heliumReturn.serialize(out.child("helium_return"));
+        out.putDouble("helium_owed", heliumOwed);
         liquidNitrogen.serialize(out.child("liquid_nitrogen"));
         out.putDouble("vacuum", vacuum);
         out.putDouble("leak", leak);

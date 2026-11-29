@@ -72,7 +72,7 @@ import net.zagdrath.arcforge.transfer.item.MachineItemHandler;
 // into what touches them.
 public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
     public enum Kind {
-        CRYOGENIC_PLANT("cryogenic_plant", 1), CRYOGENIC_COLUMN("cryogenic_column", 3), TRITIUM_PLANT("tritium_plant", 4);
+        CRYOGENIC_PLANT("cryogenic_plant", 1), CRYOGENIC_COLUMN("cryogenic_column", 4), TRITIUM_PLANT("tritium_plant", 4);
 
         private final String id;
         private final int outputs;
@@ -147,7 +147,7 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
     private long lastWorked = Long.MIN_VALUE / 2;
 
     public FusionPlantBlockEntity(Kind kind, BlockPos pos, BlockState state) {
-        super(kind.type().get(), pos, state, 0, (slot, resource) -> false, SIDE_MODES);
+        super(kind.type().get(), pos, state, 0, (slot, resource) -> false, upgrades(kind), SIDE_MODES);
         this.kind = kind;
         this.energy = new ConsumerEnergyHandler(ENERGY_CAPACITY, ENERGY_CAPACITY, this::setChanged);
         int tank = tankSize(kind);
@@ -227,8 +227,19 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
         };
     }
 
-    public static MachineItemHandler clientItems() {
-        return new MachineItemHandler(0, (slot, resource) -> false, Set.of(), () -> {});
+    // The cryogenics take Speed (faster, drawing FE faster) and Energy (less FE an operation) upgrades; the Tritium Plant none.
+    public static java.util.Set<net.zagdrath.arcforge.upgrade.UpgradeType> upgrades(Kind kind) {
+        return kind == Kind.TRITIUM_PLANT ? java.util.Set.of()
+                : java.util.EnumSet.of(net.zagdrath.arcforge.upgrade.UpgradeType.SPEED, net.zagdrath.arcforge.upgrade.UpgradeType.ENERGY);
+    }
+
+    public static MachineItemHandler clientItems(Kind kind) {
+        return new MachineItemHandler(0, (slot, resource) -> false, upgrades(kind), () -> {});
+    }
+
+    // FE an operation (or a tick) costs after its Energy upgrades.
+    private int withEnergyUpgrades(int fe) {
+        return (int) Math.ceil(fe * net.zagdrath.arcforge.upgrade.UpgradeType.energyCostMultiplier(upgrades(net.zagdrath.arcforge.upgrade.UpgradeType.ENERGY)));
     }
 
     private static int fluidId(FilteredFluidTank tank) {
@@ -346,12 +357,13 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
         if (!fits(0, made)) {
             return MachineStatus.TANK_FULL;
         }
-        int rate = size() * ArcforgeConfig.CRYO_PLANT_RATE.getAsInt();
+        int rate = (int) Math.round(size() * ArcforgeConfig.CRYO_PLANT_RATE.getAsInt() * speedMultiplier());
         credit = Math.min(credit + rate, Math.max(rate, in));
         int operations = Math.min(credit / in, input.getAmount() / in);
         operations = Math.min(operations, room(0, made) / Math.max(1, made.getAmount()));
-        if (recipe.energy() > 0) {
-            operations = Math.min(operations, energy.getAmountAsInt() / recipe.energy());
+        int perOperation = withEnergyUpgrades(recipe.energy());
+        if (perOperation > 0) {
+            operations = Math.min(operations, energy.getAmountAsInt() / perOperation);
             if (operations <= 0 && credit >= in) {
                 return MachineStatus.NO_POWER;
             }
@@ -360,7 +372,7 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
         if (operations <= 0) {
             return MachineStatus.LIQUEFYING;
         }
-        int use = operations * recipe.energy();
+        int use = operations * perOperation;
         energy.consume(use);
         lastUse = use;
         credit -= operations * in;
@@ -385,7 +397,7 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
                 return recipe.isAir() ? MachineStatus.NO_FLUID : MachineStatus.TANK_FULL;
             }
         }
-        int wanted = size() * ArcforgeConfig.CRYO_COLUMN_ENERGY.getAsInt();
+        int wanted = withEnergyUpgrades((int) Math.round(size() * ArcforgeConfig.CRYO_COLUMN_ENERGY.getAsInt() * speedMultiplier()));
         if (wanted > 0 && !energy.consume(wanted)) {
             return MachineStatus.NO_POWER;
         }
@@ -396,7 +408,7 @@ public class FusionPlantBlockEntity extends VesselControllerBlockEntity {
             return MachineStatus.DISTILLING;
         }
         progress = 0;
-        int operations = size() * ArcforgeConfig.CRYO_COLUMN_OPERATIONS.getAsInt();
+        int operations = (int) Math.round(size() * ArcforgeConfig.CRYO_COLUMN_OPERATIONS.getAsInt() * speedMultiplier());
         int in = recipe.input().map(fluidInput -> fluidInput.amount()).orElse(0);
         if (in > 0) {
             operations = Math.min(operations, input.getAmount() / in);

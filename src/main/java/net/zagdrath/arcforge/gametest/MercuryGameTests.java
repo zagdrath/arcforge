@@ -159,6 +159,25 @@ public final class MercuryGameTests {
                 .thenSucceed();
     }
 
+    // Raw Uraninite retorts in the Induction Furnace into Uraninite Dust and 100 mB of the Helium its uranium's decay
+    // left in it (the first helium found on Earth came out of a uranium mineral), into the by-product tank.
+    static void heliumRetort(GameTestHelper helper) {
+        BlockPos furnacePos = new BlockPos(0, 1, 0);
+        helper.setBlock(furnacePos, ModBlocks.INDUCTION_FURNACE.get());
+        InductionFurnaceBlockEntity furnace = helper.getBlockEntity(furnacePos, InductionFurnaceBlockEntity.class);
+        CrushingGameTests.charge(furnace.getEnergy(), 20_000);
+        furnace.getItems().setStack(InductionFurnaceBlockEntity.SLOT_INPUT, new ItemStack(ModItems.RAW_URANINITE.get()));
+        helper.startSequence()
+                .thenIdle(115)
+                .thenExecute(() -> {
+                    ItemStack dust = furnace.getItems().getStack(InductionFurnaceBlockEntity.SLOT_OUTPUT);
+                    helper.assertTrue(dust.is(ModItems.URANINITE_DUST.get()) && dust.getCount() == 1, "Retorting Raw Uraninite made " + dust);
+                    helper.assertTrue(amount(furnace.getMercuryTank(), ModFluids.HELIUM.get()) == 100,
+                            "The furnace holds " + furnace.getMercuryTank().getAmount() + " mB, expected 100 mB of Helium");
+                })
+                .thenSucceed();
+    }
+
     // Mercury is a liquid that only Tempered storage and up holds: a Wrought Fluid Tank refuses it, a Tempered one takes
     // it. Sulfur Dioxide is a gas.
     static void containment(GameTestHelper helper) {

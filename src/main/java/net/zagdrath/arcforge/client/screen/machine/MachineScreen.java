@@ -97,7 +97,7 @@ public abstract class MachineScreen<M extends MachineMenu> extends AbstractConta
         tabs.add(new RedstoneTab(menu::getRedstoneMode, mode -> sendButton(MachineMenu.redstoneButtonId(mode)), redstoneModes()));
         if (menu.isMultiblock()) {
             this.sides = null;
-            this.ports = new PortsTab(menu::getPorts);
+            this.ports = new PortsTab(menu::getPorts, this::sideModeName);
             tabs.add(ports);
         } else if (!sideTab) {
             this.sides = null;

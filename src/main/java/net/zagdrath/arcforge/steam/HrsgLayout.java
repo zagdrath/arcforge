@@ -209,6 +209,122 @@ public final class HrsgLayout {
         return heightPx + 56.0F + Math.max(width, height) * 16.0F;
     }
 
+    // The caged ladder up the front: its middle (canonical u, the middle of the casing's third block from the hot end, so
+    // it spans that block), and the block in front of the casing a player climbs it from, in the world.
+    public static final float LADDER_U = INLET + PX;
+    // Half the caged ladder's width between its stiles' middles: rungs 8 px across, a little narrower than a player.
+    public static final float LADDER_HALF = 4.5F;
+    // Half the stack ladder's width: a little wider, rungs 6 px across.
+    public static final float STACK_LADDER_HALF = 3.5F;
+    // How deep the stack's open mouth is (px): the dark inset the plume rises from.
+    public static final float STACK_INSET = 4.0F;
+
+    public float ladderTop() {
+        return roof() + 13.0F;
+    }
+
+    // --- The way up the stack (canonical px): the walkway ends at a step up to the landing over the hood, the stack's
+    // ladder rises from the landing to the round sampling platform. ---
+
+    // The landing: from just clear of the hood's collar out to the walkway's outer edge, 10 px along, its deck's top at
+    // landingY (a pixel over the hood's top, so it never cuts into the hood or its collar).
+    public float landingX0() {
+        return stackX() + stackRadius() + 3.0F;
+    }
+
+    public float landingX1() {
+        return widthPx - 0.5F;
+    }
+
+    public float landingU0() {
+        return stackU() - 5.0F;
+    }
+
+    public float landingU1() {
+        return stackU() + 5.0F;
+    }
+
+    public float landingY() {
+        return hoodTop() + 1.0F;
+    }
+
+    // The step up from the walkway to the landing, across the walkway's width: half the climb, so it's walked up.
+    public float stepU0() {
+        return landingU0() - 6.0F;
+    }
+
+    public float stepY() {
+        return roof() + Math.round((landingY() - roof()) / 2.0F);
+    }
+
+    // Where the walkway ends (at the step).
+    public float walkwayEnd() {
+        return stepU0();
+    }
+
+    // The sampling platform's deck (its top) and radius, round the stack.
+    public float platformY() {
+        float base = hoodTop(), tip = stackTop();
+        return base + (tip - base) * 0.66F + 4.0F;
+    }
+
+    public float platformRadius() {
+        return stackRadius() + 6.0F;
+    }
+
+    // The stack's ladder, from the hood's top to a rail's height over the platform, against the stack's front.
+    public float stackLadderX() {
+        return stackX() + stackRadius() + 1.0F;
+    }
+
+    // --- In the world ---
+
+    // A point in the model's canonical frame (px) in the world (blocks).
+    public net.minecraft.world.phys.Vec3 world(ShellStructure.Shell shell, float canonicalX, float y, float canonicalU) {
+        float x = x(canonicalX), u = canonicalU;
+        if (!hotLow) {
+            x = widthPx - x;
+            u = lengthPx - u;
+        }
+        BlockPos min = shell.min();
+        return shell.axis() == Direction.Axis.X ? new net.minecraft.world.phys.Vec3(min.getX() + u / PX, min.getY() + y / PX, min.getZ() + (widthPx - x) / PX)
+                : new net.minecraft.world.phys.Vec3(min.getX() + x / PX, min.getY() + y / PX, min.getZ() + u / PX);
+    }
+
+    // A canonical box (px) in the world.
+    public net.minecraft.world.phys.AABB worldBox(ShellStructure.Shell shell, float x0, float y0, float u0, float x1, float y1, float u1) {
+        return new net.minecraft.world.phys.AABB(world(shell, x0, y0, u0), world(shell, x1, y1, u1));
+    }
+
+    // Where a player climbs each ladder: the caged one from the block in front of the casing, the stack's from the
+    // landing in front of it.
+    public java.util.List<net.minecraft.world.phys.AABB> climbBoxes(ShellStructure.Shell shell) {
+        float lx = stackLadderX();
+        return java.util.List.of(
+                worldBox(shell, widthPx, 0.0F, LADDER_U - PX / 2.0F, widthPx + PX, ladderTop() + 8.0F, LADDER_U + PX / 2.0F),
+                worldBox(shell, lx - 1.0F, hoodTop(), stackU() - 4.0F, lx + 8.0F, platformY() + 20.0F, stackU() + 4.0F));
+    }
+
+    // Floors a player stands on above the roof: the step, the landing, and the platform's square inside its round deck
+    // (the round edge is kept by keepOnPlatform).
+    public java.util.List<net.minecraft.world.phys.AABB> floors(ShellStructure.Shell shell) {
+        float inner = widthPx - 1.0F - WALKWAY, cx = stackX(), su = stackU(), deck = platformRadius() - 1.0F;
+        return java.util.List.of(
+                worldBox(shell, inner, roof(), stepU0(), landingX1(), stepY(), landingU0()),
+                worldBox(shell, landingX0(), landingY() - 1.0F, landingU0(), landingX1(), landingY(), landingU1()),
+                worldBox(shell, cx - deck, platformY() - 1.0F, su - deck, cx + deck, platformY(), su + deck));
+    }
+
+    // The solid parts over the roof a player is kept out of: the hood (its full footprint up to its top) and the stack.
+    // As {x, z, radius, y0, y1} cylinders (the stack) and boxes.
+    public net.minecraft.world.phys.AABB hoodBox(ShellStructure.Shell shell) {
+        return worldBox(shell, hoodX0(), roof() + 1.0F, lengthPx - stackBay() + 2.5F, hoodX1(), hoodTop(), lengthPx - 2.5F);
+    }
+
+    public net.minecraft.world.phys.Vec3 stackAxis(ShellStructure.Shell shell) {
+        return world(shell, stackX(), hoodTop(), stackU());
+    }
+
     // The middle of the stack's top in the world (where its shimmer rises).
     public net.minecraft.world.phys.Vec3 stackTopInWorld(ShellStructure.Shell shell) {
         float x = x(stackX()), u = stackU();

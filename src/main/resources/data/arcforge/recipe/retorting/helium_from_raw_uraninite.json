@@ -1,0 +1,14 @@
+{
+  "type": "arcforge:retorting",
+  "ingredient": "arcforge:raw_uraninite",
+  "result": {
+    "id": "arcforge:uraninite_dust",
+    "count": 1
+  },
+  "fluid_output": {
+    "id": "arcforge:helium",
+    "amount": 100
+  },
+  "time": 200,
+  "experience": 0.2
+}

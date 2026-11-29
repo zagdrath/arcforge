@@ -72,11 +72,11 @@ public class HrsgScreen extends MachineScreen<HrsgMenu> {
 
     @Override
     protected void drawText(GuiGraphicsExtractor graphics) {
-        row(graphics, 0, "tubes", Component.literal(ArcforgeGui.grouped(menu.get(HrsgMenu.DATA_TUBES))));
-        int celsius = menu.get(HrsgMenu.DATA_GAS_CELSIUS);
-        row(graphics, 1, "gas", Component.translatable("gui.arcforge.hrsg.gas_value", ArcforgeGui.compact(menu.get(HrsgMenu.DATA_GAS_IN)), celsius));
-        row(graphics, 2, "steam", Component.translatable("gui.arcforge.hrsg.steam_value", ArcforgeGui.compact(menu.get(HrsgMenu.DATA_HIGH_MADE)),
-                ArcforgeGui.compact(menu.get(HrsgMenu.DATA_LOW_MADE))));
+        // One value a row, so each fits beside its label: the gas taken, each drum's steam, the duct firing. The gas's
+        // temperature and the tube banks are in the Gas row's tooltip.
+        row(graphics, 0, "gas", Component.translatable("gui.arcforge.mb_per_tick", ArcforgeGui.compact(menu.get(HrsgMenu.DATA_GAS_IN))));
+        row(graphics, 1, "high", Component.translatable("gui.arcforge.mb_per_tick", ArcforgeGui.compact(menu.get(HrsgMenu.DATA_HIGH_MADE))));
+        row(graphics, 2, "low", Component.translatable("gui.arcforge.mb_per_tick", ArcforgeGui.compact(menu.get(HrsgMenu.DATA_LOW_MADE))));
         row(graphics, 3, "firing", Component.translatable("gui.arcforge.hu_per_tick", ArcforgeGui.compact(menu.get(HrsgMenu.DATA_FIRING))));
         graphics.text(font, clipped(menu.getStatus().getDescription(), RIGHT - LED_X - 8), LED_X + 8, TANK_Y + 4 * ROW, ArcforgeGui.TEXT, false);
     }
@@ -101,6 +101,10 @@ public class HrsgScreen extends MachineScreen<HrsgMenu> {
                     menu.get(HrsgMenu.DATA_LOW), capacity);
             lines.add(Component.translatable("gui.arcforge.hrsg.low_hint").withStyle(ChatFormatting.GRAY));
         } else if (isHovering(LEFT, TANK_Y + 1, RIGHT - LEFT, ROW, mouseX, mouseY)) {
+            lines.add(Component.translatable("gui.arcforge.hrsg.tubes_count", ArcforgeGui.grouped(menu.get(HrsgMenu.DATA_TUBES))));
+            if (menu.get(HrsgMenu.DATA_EXHAUST) > 0) {
+                lines.add(Component.translatable("gui.arcforge.hrsg.gas_temperature", menu.get(HrsgMenu.DATA_GAS_CELSIUS)).withStyle(ChatFormatting.GRAY));
+            }
             lines.add(Component.translatable("gui.arcforge.hrsg.tubes_hint", ArcforgeGui.grouped(menu.get(HrsgMenu.DATA_MAX_HEAT)),
                     ArcforgeGui.grouped(menu.get(HrsgMenu.DATA_RECOVERED))).withStyle(ChatFormatting.GRAY));
         } else if (isHovering(LEFT, TANK_Y + 1 + 3 * ROW, RIGHT - LEFT, ROW, mouseX, mouseY)) {

@@ -96,6 +96,7 @@ public class FusionReactorScreen extends MachineScreen<FusionReactorMenu> {
             case INPUT -> sideModeName("fusion_input");
             case OUTPUT -> sideModeName("hot_coolant_output");
             case HOT_LEG -> sideModeName("hot_lead_lithium_output");
+            case GAS_OUTPUT -> sideModeName("helium_return");
             case ENERGY -> sideModeName("energy_input");
             default -> super.sideModeName(mode);
         };

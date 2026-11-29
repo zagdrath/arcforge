@@ -56,6 +56,10 @@ def sheet():
     siding(px)
     teal(px)
     flats(px)
+    yellow_steel(px)
+    red_grain(px)
+    deep_steel(px)
+    yellow_ramps(px)
     im.save(os.path.join(OUT, 'hrsg.png'))
 
 
@@ -113,6 +117,48 @@ def teal(px):
     for dy in range(2):
         for dx in range(2):
             put(6 + dx, 232 + dy, px[dx, 232 + dy])
+
+
+# Safety yellow's grain (Steel.YELLOW, rows 376-383, also on the Gas Turbine Array's sheet), the red's grain
+# (Steel.RED_FIELD, rows 368-375) and safety yellow's ramps (Paint.Y_RAMPS, rows 88-95), keyed as the teal is.
+YELLOW_GRAIN_RAMP = ((24, '#5A4007'), (47, '#9A6F0E'), (60, '#C99418'), (68, '#D9A21B'), (76, '#E3AE2A'), (120, '#F2C94C'),
+                     (156, '#FFE08A'))
+RED_RAMP = ((24, '#3A0D0A'), (36, '#561410'), (47, '#701B15'), (60, '#93261E'), (68, '#A82C22'), (75, '#B83328'), (92, '#CF4236'),
+            (120, '#E8675A'), (156, '#FF8F80'))
+YELLOW_RAMP = ('#6E4F0A', '#8A640D', '#9A6F0E', '#B8870F', '#D9A21B', '#E8B735', '#F2C94C')
+
+
+def yellow_steel(px):
+    for y in range(8):
+        for x in range(116):
+            px[x, 376 + y] = ramp_colour(YELLOW_GRAIN_RAMP, lum(px[x, 170 + y])) + (255,)
+
+
+DEEP_RAMP = ((24, '#08090A'), (47, '#0F1113'), (60, '#131518'), (68, '#181A1E'), (76, '#1F2226'), (120, '#2E3238'), (156, '#3E434A'))
+
+
+def deep_steel(px):
+    """Steel.DEEP (as on the Gas Turbine Array's sheet): bare near-black grain at x 8-123, rows 120-127 (the stack's inset)."""
+    for y in range(8):
+        for x in range(116):
+            px[8 + x, 120 + y] = ramp_colour(DEEP_RAMP, lum(px[x, 150 + y])) + (255,)
+
+
+def red_grain(px):
+    for y in range(8):
+        for x in range(116):
+            px[x, 368 + y] = ramp_colour(RED_RAMP, lum(px[x, 180 + y])) + (255,)
+
+
+def yellow_ramps(px):
+    for p in range(2, 15):
+        x0 = (p - 1) * p // 2 - 1
+        for c in range(p):
+            t = (c + 0.5) / p
+            k = 1.0 - min(1.0, abs(t - 0.42) / 0.58)
+            colour = rgb(YELLOW_RAMP[1 + round(k * (len(YELLOW_RAMP) - 2))])
+            for y in range(88, 96):
+                px[x0 + c, y] = colour + (255,)
 
 
 # Flat tones (row 24, 4x4 each): safety yellow lit, face and shade, then the teal's lit, face and shade.

@@ -47,14 +47,22 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
   tall and 7–21 long round **HRSG Tube Banks** (400 HU/t each). Stood against a Gas Turbine Array's exhaust end it takes
   the turbine's Hot Exhaust Gas, cools it to the stack (120 °C) and boils High-Pressure Steam and Steam with the heat, at
   about 6 FE per HU through the Steam Turbine Arrays: about 10.6 FE per HU of fuel for the whole plant, against 7 for
-  the turbine alone and about 8.6 for a Firebox Array and boiler. With no Low-Pressure Steam port it runs single-pressure.
+  the turbine alone and about 8.6 for a Firebox Array and boiler. With no Low-Pressure Steam port (or nothing on it) it runs single-pressure.
   **Duct Burners** inside fire extra fuel into the exhaust for more steam (Superheated from 900 °C). Its stack gives out
   the exhaust's Carbon Dioxide through a Flue Gas port. Formed, it's one model after a packaged HRSG: the inlet duct
   with its expansion joint and feed pump skid, the casing clad in corrugated aluminium on teal skids, two steam drums
   end to end along the roof with their steam lines, safety valves and downcomers, a walkway with safety-yellow rails and
   a caged ladder, a control cabinet, and a tall stack over a tapering hood with a sampling platform and a heat shimmer
-  over it while it runs. Handbook (Steam → Combined Cycle), JEI, Jade, a quest
+  over it while it runs. Its caged ladder and the stack's ladder climb, and the walkway steps up to a landing by the
+  stack, which with the round platform can be stood on; the hood and stack keep players out. Handbook (Steam → Combined
+  Cycle), JEI, Jade, a quest
   (Turbines & Engines → Combined Cycle) and the `heatRecoverySteamGenerator` config section.
+- **Helium recycling**: a Fusion Reactor gives back 97% of the Liquid Helium it boils (coils, Cryopumps, Pellet
+  Injectors) as Helium gas out of a new Gas Output port, its helium return, to liquefy again (`heliumRecovery`). Before,
+  every mB was lost, and a reactor's 13-37 mB a second could empty a helium-rich gas cap within hours.
+- **More ways to Helium**: the Induction Furnace retorts Raw Uraninite (Uraninite Dust and 100 mB of Helium) and Monazite
+  (Monazite Dust and 60 mB), and the Cryogenic Distillation Column draws a trace of Helium (1 mB in 1,000) out of the air
+  into a new fourth tank (Gas Output).
 - **Hot Exhaust Gas**: a gas carrying its temperature and Carbon Dioxide on each stack; it holds 0.1 HU a mB for each °C
   above the HRSG's stack.
 - **Stone chemistry**, all in the machines you have (Handbook: Stone Chemistry, after Natural Stones):
@@ -99,6 +107,11 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Changed
 
+- The Cryogenic Plant liquefies twice as fast (8 mB of gas a tick per block inside), and it and the Cryogenic
+  Distillation Column take Speed and Energy upgrades.
+- A port or face set to Steam is no longer called "Steam input" when it gives steam out: the shared name is "Steam", the
+  ports list uses each machine's own names (the HRSG's "High-pressure steam output"), and the Wrench says "(input)" or
+  "(output)".
 - **Gas Turbine Array** made realistic: each HU of fuel makes 7 FE instead of 1.5 (`simpleCycleFactor` 7.0; a 3x3x9
   array now makes about 157,500 FE/t), and six tenths of the heat leaves in the exhaust instead of a quarter
   (`exhaustFraction` 0.6).
@@ -152,6 +165,8 @@ Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone c
 
 ### Upgrading
 
+- A config file still holding the old Cryogenic Plant rate (4) gets the new one (8) when it loads.
+- A Fusion Reactor recycles its helium only once a Gas Output port is added to it.
 - Gas Turbine Arrays' Heat ports become Exhaust ports the first time they load. A Steam Boiler Array or Thermodynamic
   Conduit that took its exhaust heat gets nothing now: put a Heat Recovery Steam Generator (or a Pressurized Conduit) on
   the Exhaust port instead.

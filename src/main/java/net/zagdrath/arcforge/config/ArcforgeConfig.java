@@ -4871,10 +4871,16 @@ public class ArcforgeConfig {
             .comment("Fewest mB a second an ordinary tank holding a cryogenic liquid loses.")
             .defineInRange("boilOffMinimum", 1, 0, 1000);
 
+    public static final ModConfigSpec.DoubleValue FUSION_HELIUM_RECOVERY = BUILDER
+            .comment("Share of the Liquid Helium a Fusion Reactor boils (its coils, Cryopumps and Pellet Injectors) that comes back as",
+                    "Helium gas out of its Gas Output (helium return) ports, to liquefy again in a Cryogenic Plant, as a real cryoplant",
+                    "recovers nearly all of it. 2 mB of Helium for each mB of Liquid Helium recovered; with no port, it vents.")
+            .defineInRange("heliumRecovery", 0.97, 0.0, 1.0);
+
     public static final ModConfigSpec.IntValue CRYO_PLANT_RATE = BUILDER
             .comment("mB a tick of gas the Cryogenic Plant liquefies per block inside its cold box (3x3x3 to 7x7x7). The FE it takes is",
-                    "each arcforge:liquefying recipe's.")
-            .defineInRange("cryoPlantRatePerBlock", 4, 1, 10_000);
+                    "each arcforge:liquefying recipe's. Speed upgrades run it faster (drawing its FE faster), Energy upgrades cut the FE.")
+            .defineInRange("cryoPlantRatePerBlock", 8, 1, 10_000);
 
     public static final ModConfigSpec.IntValue CRYO_PLANT_TANK = BUILDER
             .comment("mB each of the Cryogenic Plant's tanks holds.")

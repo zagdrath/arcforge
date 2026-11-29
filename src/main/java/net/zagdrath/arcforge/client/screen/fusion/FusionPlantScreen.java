@@ -44,10 +44,11 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
     private final int right;
 
     public FusionPlantScreen(FusionPlantMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, menu.kind().id(), List.of(EnergyTab.usage(() -> menu.get(FusionPlantMenu.DATA_ENERGY), () -> menu.get(FusionPlantMenu.DATA_ENERGY_USE))), false);
+        super(menu, inventory, title, menu.kind().id(), List.of(EnergyTab.usage(() -> menu.get(FusionPlantMenu.DATA_ENERGY), () -> menu.get(FusionPlantMenu.DATA_ENERGY_USE))),
+                !FusionPlantBlockEntity.upgrades(menu.kind()).isEmpty());
         this.outputX = switch (menu.kind()) {
             case CRYOGENIC_PLANT -> new int[] { 155 };
-            case CRYOGENIC_COLUMN -> new int[] { 125, 140, 155 };
+            case CRYOGENIC_COLUMN -> new int[] { 110, 125, 140, 155 };
             case TRITIUM_PLANT -> new int[] { 110, 125, 140, 155 };
         };
         // The screen's inside ends 2 short of the first output tank's inset (its text 1 inside that).
@@ -86,7 +87,7 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
     private Fluid placeholder(int i) {
         return switch (menu.kind()) {
             case CRYOGENIC_PLANT -> ModFluids.LIQUID_NITROGEN.get();
-            case CRYOGENIC_COLUMN -> ModFluids.NITROGEN.get();
+            case CRYOGENIC_COLUMN -> List.of(ModFluids.NITROGEN.get(), ModFluids.OXYGEN.get(), ModFluids.ARGON.get(), ModFluids.HELIUM.get()).get(i);
             case TRITIUM_PLANT -> List.of(ModFluids.DEUTERIUM.get(), ModFluids.TRITIUM.get(), ModFluids.HELIUM_3.get(), ModFluids.HELIUM.get()).get(i);
         };
     }
@@ -110,7 +111,9 @@ public class FusionPlantScreen extends MachineScreen<FusionPlantMenu> {
             tank(graphics, x, y, outputX[i], out == Fluids.EMPTY ? placeholder(i) : out, menu.get(FusionPlantMenu.DATA_OUTPUT + i), capacity);
         }
         int time = menu.get(FusionPlantMenu.DATA_TIME);
-        int width = time > 0 ? Math.min(PROGRESS_W, menu.get(FusionPlantMenu.DATA_PROGRESS) * PROGRESS_W / time) : 0;
+        // Across the text area only, so it stops short of the output tanks (narrower with four of them).
+        int across = Math.min(PROGRESS_W, right - LEFT);
+        int width = time > 0 ? Math.min(across, menu.get(FusionPlantMenu.DATA_PROGRESS) * across / time) : 0;
         if (width > 0) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, progressBar, PROGRESS_W, 4, 0, 0, x + LEFT, y + PROGRESS_Y, width, 4);
         }

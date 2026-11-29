@@ -45,6 +45,15 @@ public final class DerrickLadders {
             return;
         }
         Predicate<AABB> ladder = ladderNear(player.level(), player.blockPosition());
+        // A Heat Recovery Steam Generator's ladders (the stack's has nothing behind it to walk into): up while walking on.
+        boolean walkUp = false;
+        if (ladder == null) {
+            var hrsg = net.zagdrath.arcforge.blockentity.multiblock.HeatRecoverySteamGeneratorBlockEntity.near(player.level(), player.blockPosition());
+            if (hrsg != null) {
+                ladder = hrsg::onLadder;
+                walkUp = true;
+            }
+        }
         if (ladder == null || !ladder.test(player.getBoundingBox())) {
             return;
         }
@@ -55,7 +64,7 @@ public final class DerrickLadders {
         if (y < 0.0 && player.isShiftKeyDown()) {
             y = 0.0;
         }
-        if (player.horizontalCollision) {
+        if (player.horizontalCollision || walkUp && player.zza > 0.0F) {
             y = CLIMB;
         }
         player.setDeltaMovement(x, y, z);

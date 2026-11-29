@@ -40,6 +40,7 @@ public final class HrsgMesh extends ModelMesh {
     private final float w, h, l, top, u0, u1;
     private final boolean alongX;
     private List<Burner> burners = List.of();
+    private List<Port> ports = List.of();
 
     public HrsgMesh(HrsgLayout layout, boolean alongX) {
         super(alongX, !layout.hotLow(), layout.widthPx(), layout.lengthPx(), 0.0F, 0.0F, SHEET_W, SHEET_H);
@@ -61,6 +62,7 @@ public final class HrsgMesh extends ModelMesh {
     public float[][] buildStatic(List<Port> ports, List<Burner> burners) {
         startStatic();
         this.burners = burners;
+        this.ports = ports;
         skids();
         casing();
         accessDoors();
@@ -72,7 +74,7 @@ public final class HrsgMesh extends ModelMesh {
         drum(layout.lowDrumU0(), layout.lowDrumU1(), layout.lowDrumRadius(), false);
         header();
         walkway();
-        ladder(u0 + 8.0F);
+        ladder(HrsgLayout.LADDER_U);
         stack();
         cabinet();
         for (Burner burner : burners) {
@@ -126,16 +128,19 @@ public final class HrsgMesh extends ModelMesh {
             float[] a = points[i], b = points[i + 1];
             float[] d = normalize(sub(b, a));
             float rr = i % 2 == 0 ? r : r * 0.85F;
-            float ea = i == 0 ? 0.0F : rr, eb = i + 2 == points.length ? 0.0F : rr;
+            // A thick run is carried its radius past a bend, closing the elbow; a thin one only a little, so its corners stay
+            // inside the thick one (carried as far, they poke out of its sides).
+            float carry = i % 2 == 0 ? rr : r * 0.3F;
+            float ea = i == 0 ? 0.0F : carry, eb = i + 2 == points.length ? 0.0F : carry;
             float[] from = { a[0] - d[0] * ea, a[1] - d[1] * ea, a[2] - d[2] * ea };
             float[] to = { b[0] + d[0] * eb, b[1] + d[1] * eb, b[2] + d[2] * eb };
             tube(p(from[0], from[1], from[2]), p(to[0], to[1], to[2]), rr, sides, paint);
             // Close the ends carried past a bend: the thinner neighbour no longer hides them.
             if (ea > 0.0F) {
-                tubeCap(p(from[0], from[1], from[2]), p(to[0], to[1], to[2]), rr, sides, false, Paint.PLAIN, Paint.SHADE);
+                tubeCap(p(from[0], from[1], from[2]), p(to[0], to[1], to[2]), rr, sides, false, capLit(paint), capShade(paint));
             }
             if (eb > 0.0F) {
-                tubeCap(p(from[0], from[1], from[2]), p(to[0], to[1], to[2]), rr, sides, true, Paint.PLAIN, Paint.SHADE);
+                tubeCap(p(from[0], from[1], from[2]), p(to[0], to[1], to[2]), rr, sides, true, capLit(paint), capShade(paint));
             }
         }
     }
@@ -183,7 +188,20 @@ public final class HrsgMesh extends ModelMesh {
     private void casing() {
         cbox(1.5F, BASE, u0, w - 1.5F, top, u1, Paint.SIDING, Paint.EN_PLAIN, Paint.PLAIN, 0);
         solidBox(1.5F, BASE, u0, w - 1.5F, top, u1);
-        cbox(1.0F, BASE, u0, w - 1.0F, BASE + 2.0F, u1, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
+        // The base channel, broken round a port on a long side's bottom row so it doesn't cut across the port's collar.
+        float runFrom = u0;
+        for (Port port : ports.stream().sorted(java.util.Comparator.comparingInt(Port::u)).toList()) {
+            float pu0 = port.u() * PX, pu1 = pu0 + PX;
+            if (port.nx() != 0 && port.y() == 0 && pu1 > runFrom && pu0 < u1) {
+                if (pu0 > runFrom) {
+                    cbox(1.0F, BASE, runFrom, w - 1.0F, BASE + 2.0F, pu0, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
+                }
+                runFrom = Math.max(runFrom, pu1);
+            }
+        }
+        if (runFrom < u1) {
+            cbox(1.0F, BASE, runFrom, w - 1.0F, BASE + 2.0F, u1, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
+        }
         cbox(1.0F, top - 1.5F, u0, w - 1.0F, top + 0.5F, u1, Paint.EN_PLAIN, Paint.EN_PLAIN, Paint.EN_PLAIN, 0);
         for (float u = u0 + PX; u < u1 - 4.0F; u += 2.0F * PX) {
             if (!burnerNear(u, 5.0F)) {
@@ -216,7 +234,7 @@ public final class HrsgMesh extends ModelMesh {
         float feed = blockMiddle(layout.lowDrumU());
         float y0 = BASE + 4.0F, y1 = y0 + doorH;
         for (float uc = u0 + 2.0F * PX; uc + 6.0F < u1 - 2.0F; uc += 2.0F * PX) {
-            if (burnerNear(uc, 12.0F) || Math.abs(uc - feed) < 12.0F || Math.abs(uc - (u0 + 8.0F)) < 12.0F) {
+            if (burnerNear(uc, 12.0F) || Math.abs(uc - feed) < 12.0F || Math.abs(uc - HrsgLayout.LADDER_U) < 16.0F) {
                 continue;
             }
             cbox(w - 1.5F, y0, uc - 5.0F, w - 0.75F, y1, uc + 5.0F, Paint.EN_PLAIN, Paint.EN_PLAIN, Paint.EN_PLAIN, SKIP_NEG_X);
@@ -260,7 +278,7 @@ public final class HrsgMesh extends ModelMesh {
             cbox(sx, 0.0F, neck - 3.0F, sx + 2.5F, my0, neck - 0.5F, Paint.TEAL_PLAIN, Paint.TEAL_PLAIN, Paint.TEAL_DARK, 0);
             cbox(sx - 0.75F, 0.0F, neck - 3.75F, sx + 3.25F, 0.75F, neck + 0.25F, Paint.TEAL_PLAIN, Paint.TEAL_LIT, null, SKIP_DOWN);
         }
-        cbox(mx0 + 1.0F, my0 - 2.0F, neck - 3.0F, mx1 - 1.0F, my0, neck - 0.5F, Paint.TEAL_PLAIN, Paint.TEAL_PLAIN, Paint.TEAL_DARK, 0);
+        cbox(mx0 + 1.125F, my0 - 2.0F, neck - 2.875F, mx1 - 1.125F, my0, neck - 0.625F, Paint.TEAL_PLAIN, Paint.TEAL_PLAIN, Paint.TEAL_DARK, 0);
         solidBox(mx0, my0, 0.0F, mx1, my1, in);
     }
 
@@ -345,7 +363,7 @@ public final class HrsgMesh extends ModelMesh {
         float vx = (dx + back) / 2.0F;
         cbox(vx - 2.0F, lineY - lr - 0.5F, us - lr - 0.5F, vx + 2.0F, lineY + lr + 0.5F, us + lr + 0.5F, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
         prismY(x(vx), us, lineY + lr + 0.5F, lineY + lr + 3.0F, 0.5F, Paint.BANDED, Paint.PLAIN);
-        cbox(vx - 2.0F, lineY + lr + 3.0F, us - 2.0F, vx + 2.0F, lineY + lr + 3.75F, us + 2.0F, Paint.FE, Paint.FE_LIT, Paint.FE_DARK, 0);
+        cbox(vx - 1.25F, lineY + lr + 3.0F, us - 1.25F, vx + 1.25F, lineY + lr + 4.0F, us + 1.25F, Paint.RED_GRAIN, Paint.RED_GRAIN, Paint.RED_GRAIN, 0);
         cbox(back - 2.5F, top, us - lr - 1.0F, back + 2.5F, top + 1.0F, us + lr + 1.0F, Paint.PLAIN, Paint.MID, null, SKIP_DOWN);
         // Safety valves on top, off the steam line: a nozzle, the valve body, and its vent rising to a red cap.
         // On a short drum the two would land on each other: then only one.
@@ -364,7 +382,7 @@ public final class HrsgMesh extends ModelMesh {
             cbox(sx - 1.5F, sy + 2.0F, vu - 1.5F, sx + 1.5F, sy + 5.0F, vu + 1.5F, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
             float vent = sy + 5.0F + Math.min(16.0F, 6.0F + r);
             prismY(x(sx), vu, sy + 5.0F, vent, 0.7F, Paint.BANDED, Paint.PLAIN);
-            cbox(sx - 1.0F, vent, vu - 1.0F, sx + 1.0F, vent + 1.5F, vu + 1.0F, Paint.FE, Paint.FE_LIT, Paint.FE_DARK, 0);
+            cbox(sx - 1.0F, vent, vu - 1.0F, sx + 1.0F, vent + 1.5F, vu + 1.0F, Paint.RED_GRAIN, Paint.RED_GRAIN, Paint.RED_GRAIN, 0);
         }
         // Downcomers: from the drum's underside at each end, back over the roof and down the back to the bottom header.
         for (float du : new float[] { ua + 2.0F, ub - 2.0F }) {
@@ -381,7 +399,7 @@ public final class HrsgMesh extends ModelMesh {
             // The water column on the front: a red gauge pipe on two connections.
             float wx = dx + r + 2.0F, wu = ua + 3.0F;
             if (wx + 1.0F < layout.widthPx() - HrsgLayout.WALKWAY - 1.0F) {
-                cbox(wx - 0.75F, cy - r * 0.7F, wu - 0.75F, wx + 0.75F, cy + r * 0.6F, wu + 0.75F, Paint.FE, Paint.FE_LIT, Paint.FE_DARK, 0);
+                cbox(wx - 0.75F, cy - r * 0.7F, wu - 0.75F, wx + 0.75F, cy + r * 0.6F, wu + 0.75F, Paint.RED_GRAIN, Paint.RED_GRAIN, Paint.RED_GRAIN, 0);
                 for (float cyc : new float[] { cy - r * 0.45F, cy + r * 0.35F }) {
                     pipe(0.5F, 4, Paint.BANDED, new float[] { dx + r * 0.8F, cyc, wu }, new float[] { wx, cyc, wu });
                 }
@@ -397,11 +415,12 @@ public final class HrsgMesh extends ModelMesh {
     // The roof walkway along the front, the whole length: a grating strip with safety-yellow posts, top and mid rails
     // and a toe board along its outer edge (open where the ladder comes up), and end rails.
     private void walkway() {
-        float floor = top, from = u0 + 0.5F, to = l - 1.5F;
+        float floor = top, from = u0 + 0.5F, to = layout.walkwayEnd();
         float inner = w - 1.0F - HrsgLayout.WALKWAY;
         cbox(inner, floor, from, w - 0.5F, floor + 1.0F, to, Paint.DARK, Paint.GRATE, Paint.DARK, SKIP_DOWN);
-        float rail = floor + 13.0F, gap0 = u0 + 4.5F, gap1 = u0 + 11.5F;
-        for (float[] run : new float[][] { { from, gap0 }, { gap1, to } }) {
+        float rail = floor + 13.0F, gap0 = HrsgLayout.LADDER_U - HrsgLayout.LADDER_HALF + 0.5F,
+                gap1 = HrsgLayout.LADDER_U + HrsgLayout.LADDER_HALF - 0.5F;
+        for (float[] run : new float[][] { { from, gap0 - 0.125F }, { gap1 + 0.125F, to } }) {
             rail(w - 1.75F, rail - 1.0F, run[0], w - 0.5F, rail, run[1]);
             rail(w - 1.5F, floor + 6.5F, run[0], w - 0.75F, floor + 7.25F, run[1]);
             rail(w - 1.25F, floor + 1.0F, run[0], w - 0.625F, floor + 2.5F, run[1]);
@@ -415,50 +434,49 @@ public final class HrsgMesh extends ModelMesh {
         for (float u : new float[] { gap0 - 1.0F, gap1, to - 1.0F }) {
             rail(w - 1.5F, floor + 1.0F, u, w - 0.5F, rail - 1.0F, u + 1.0F);
         }
-        // The end rails at both ends of the walkway.
-        for (float u : new float[] { from, to - 1.0F }) {
+        // The end rail at the hot end (the other end runs on up the step to the landing).
+        for (float u : new float[] { from }) {
             rail(inner, rail - 1.0F, u, w - 1.75F, rail, u + 1.0F);
-            rail(inner, floor + 6.5F, u + 0.25F, w - 0.5F, floor + 7.25F, u + 0.75F);
+            rail(inner, floor + 6.5F, u + 0.25F, w - 1.5F, floor + 7.25F, u + 0.75F);
             rail(inner, floor + 1.0F, u, inner + 1.0F, rail - 1.0F, u + 1.0F);
         }
     }
 
-    // A caged safety-yellow ladder up the front at u, from the ground to the walkway: two stringers, rungs every 3 px,
-    // stand-offs to the casing, and the cage (hoops and straps) from head height up.
+    // A caged safety-yellow ladder up the front at u, from the ground to the walkway: two stiles a little narrower apart
+    // than a player (rungs 8 px across), rungs every 3 px, stand-offs to the casing, a round cage from head height (hoops
+    // on one circle through both stiles, straps up it), and at the top a handrail and knee rail from each stile over to
+    // the walkway's post beside it. Climbed from the block in front (HrsgLayout.climbBoxes).
     private void ladder(float u) {
-        float out = w + 1.0F, ladderTop = top + 13.0F;
-        rail(out - 0.5F, 0.0F, u - 3.5F, out + 0.5F, ladderTop, u - 2.5F);
-        rail(out - 0.5F, 0.0F, u + 2.5F, out + 0.5F, ladderTop, u + 3.5F);
+        float out = w + 1.5F, ladderTop = layout.ladderTop(), half = HrsgLayout.LADDER_HALF;
+        rail(out - 0.5F, 0.0F, u - half - 0.5F, out + 0.5F, ladderTop, u - half + 0.5F);
+        rail(out - 0.5F, 0.0F, u + half - 0.5F, out + 0.5F, ladderTop, u + half + 0.5F);
         for (float y = 3.0F; y < top + 1.0F; y += 3.0F) {
-            cbox(out - 0.4F, y, u - 2.5F, out + 0.4F, y + 0.5F, u + 2.5F, Paint.Y_DARK, Paint.Y, Paint.Y_DARK, 0);
+            cbox(out - 0.4F, y, u - half + 0.5F, out + 0.4F, y + 0.5F, u + half - 0.5F, Paint.Y_DARK, Paint.Y, Paint.Y_DARK, 0);
         }
         for (float y = 8.0F; y < top; y += 24.0F) {
-            cbox(w - 1.5F, y, u - 3.5F, out - 0.5F, y + 1.0F, u - 2.5F, Paint.MID, Paint.MID, Paint.SHADE, 0);
-            cbox(w - 1.5F, y, u + 2.5F, out - 0.5F, y + 1.0F, u + 3.5F, Paint.MID, Paint.MID, Paint.SHADE, 0);
+            cbox(w - 1.5F, y, u - half - 0.5F, out - 0.5F, y + 1.0F, u - half + 0.5F, Paint.MID, Paint.MID, Paint.SHADE, 0);
+            cbox(w - 1.5F, y, u + half - 0.5F, out - 0.5F, y + 1.0F, u + half + 0.5F, Paint.MID, Paint.MID, Paint.SHADE, 0);
         }
-        // The cage: hoops every 7 px from head height, round the front of the ladder, and straps up their outsides.
+        for (float s : new float[] { u - half, u + half }) {
+            rail(w - 0.5F, ladderTop - 1.0F, s - 0.5F, out - 0.5F, ladderTop, s + 0.5F);
+            rail(w - 0.5F, top + 6.5F, s - 0.5F, out - 0.5F, top + 7.25F, s + 0.5F);
+        }
         float cageFrom = 30.0F;
         if (ladderTop - cageFrom < 10.0F) {
             return;
         }
-        float cr = 3.5F, cx = out + 2.5F;
-        int segments = 6;
-        double from = Math.toRadians(-105.0), to = Math.toRadians(105.0);
+        // The circle through both stiles' middles, as deep as fits in the block in front.
+        float cr = 7.75F, cx = out + (float) Math.sqrt(cr * cr - half * half);
+        double end = Math.acos((out - cx) / cr);
         for (float y = cageFrom; y <= ladderTop - 1.0F; y += 7.0F) {
-            float[] prev = null;
-            for (int i = 0; i <= segments; i++) {
-                double a = from + (to - from) * i / segments;
-                float[] pt = { cx + (float) Math.cos(a) * cr, y, u + (float) Math.sin(a) * cr };
-                if (prev != null) {
-                    tube(p(prev[0], prev[1], prev[2]), p(pt[0], pt[1], pt[2]), 0.35F, 4, Paint.Y);
-                }
-                prev = pt;
-            }
+            hoopY(cx, y, u, cr, 0.4F, -end, end, 18, 6, Paint.Y_ROUND);
         }
-        for (double a : new double[] { -0.9, 0.0, 0.9 }) {
-            float[] s0 = { cx + (float) Math.cos(a) * cr, cageFrom, u + (float) Math.sin(a) * cr };
-            float[] s1 = { s0[0], ladderTop - 1.0F, s0[2] };
-            tube(p(s0[0], s0[1], s0[2]), p(s1[0], s1[1], s1[2]), 0.35F, 4, Paint.Y);
+        for (double a : new double[] { -1.7, -0.6, 0.6, 1.7 }) {
+            float[] s0 = p(cx + (float) Math.cos(a) * cr, cageFrom, u + (float) Math.sin(a) * cr);
+            float[] s1 = p(cx + (float) Math.cos(a) * cr, ladderTop - 1.0F, u + (float) Math.sin(a) * cr);
+            tube(s0, s1, 0.35F, 6, Paint.Y_ROUND);
+            tubeCap(s0, s1, 0.35F, 6, false, Paint.Y, Paint.Y_DARK);
+            tubeCap(s0, s1, 0.35F, 6, true, Paint.Y, Paint.Y_DARK);
         }
     }
 
@@ -472,6 +490,9 @@ public final class HrsgMesh extends ModelMesh {
         uprightTube(sx, su, new float[][] { { base, r + 1.5F }, { base + 2.0F, r + 1.5F } }, 16, 0.0, Paint.BANDED, Paint.MID);
         uprightTube(sx, su, new float[][] { { base + 2.0F, r }, { band0, r } }, 16, 0.0, Paint.BANDED, null);
         uprightTube(sx, su, new float[][] { { band0, r + 0.3F }, { band1, r + 0.3F } }, 16, 0.0, Paint.ENAMEL, null);
+        // Close the band's rims: its 0.3 px step over the stack is otherwise an open ring you can see the sky through.
+        uprightDisc(sx, band0, su, r + 0.3F, 16, 0.0, false, Paint.DARK);
+        uprightDisc(sx, band1, su, r + 0.3F, 16, 0.0, true, Paint.DARK);
         uprightTube(sx, su, new float[][] { { band1, r }, { tip - 2.0F, r } }, 16, 0.0, Paint.BANDED, null);
         for (float y = base + 18.0F; y < tip - 6.0F; y += 24.0F) {
             if (y > band0 - 1.0F && y < band1 + 1.0F) {
@@ -480,9 +501,14 @@ public final class HrsgMesh extends ModelMesh {
             uprightTube(sx, su, new float[][] { { y, r + 0.6F }, { y + 1.0F, r + 0.6F } }, 16, 0.0, Paint.BANDED, Paint.DARK);
             uprightDisc(sx, y, su, r + 0.6F, 16, 0.0, false, Paint.DARK);
         }
-        uprightTube(sx, su, new float[][] { { tip - 2.0F, r + 1.0F }, { tip, r + 1.0F } }, 16, 0.0, Paint.BANDED, Paint.DARK);
-        uprightDisc(sx, tip - 2.0F, su, r + 1.0F, 16, 0.0, false, Paint.DARK);
-        uprightInner(sx, su, tip - 5.0F, tip, r - 0.3F, 16, Paint.DEEP);
+        // The lip and the open mouth: a ring over the lip and the stack's wall, the wall's inside, and the inset's dark
+        // floor STACK_INSET down, where the plume rises from (HrsgShimmer).
+        float mouth = r - 0.6F, floorY = tip - HrsgLayout.STACK_INSET;
+        uprightTube(sx, su, new float[][] { { tip - 2.0F, r + 1.0F }, { tip, r + 1.0F } }, 16, 0.0, Paint.BANDED, null);
+        uprightAnnulus(sx, tip - 2.0F, su, r, r + 1.0F, 16, false, Paint.DARK);
+        uprightAnnulus(sx, tip, su, mouth, r + 1.0F, 16, true, Paint.DARK);
+        uprightInner(sx, su, floorY, tip, mouth, 16, Paint.DARK);
+        uprightDisc(sx, floorY, su, mouth, 16, 0.0, true, Paint.DEEP_PLAIN);
         uprights.add(new float[] { sx, su, r + 1.5F, base, tip });
         // The sampling platform: a round grating deck with its toe board, posts and two ring rails, on teal brackets.
         float py = band1 + 4.0F, deck = r + 6.0F;
@@ -501,31 +527,35 @@ public final class HrsgMesh extends ModelMesh {
             float[] to = { cx + (float) Math.cos(a) * (deck - 1.5F), py - 1.0F, su + (float) Math.sin(a) * (deck - 1.5F) };
             tube(p(from[0], from[1], from[2]), p(to[0], to[1], to[2]), 0.6F, 4, Paint.TEAL);
         }
-        // The landing on the stack's front over the hood, from the walkway: a grating deck on teal posts, yellow rails.
-        // Its deck 1/8 px over the hood collar's top, so the two never share a face.
-        float landX0 = cx + r + 1.5F, landX1 = w - 1.0F, landY = base + 0.125F;
-        if (landX1 - landX0 >= 4.0F) {
-            cbox(landX0, landY - 1.0F, su - 5.0F, landX1, landY, su + 5.0F, Paint.DARK, Paint.GRATE, Paint.DARK, 0);
-            for (float pu : new float[] { su - 5.0F, su + 4.0F }) {
-                cbox(landX1 - 1.0F, top + 1.0F, pu, landX1, landY - 1.0F, pu + 1.0F, Paint.TEAL, Paint.TEAL_LIT, null, 0);
-                rail(landX0, landY + 11.0F, pu, landX1, landY + 12.0F, pu + 1.0F);
-                rail(landX0, landY, pu, landX1, landY + 1.5F, pu + 1.0F);
-            }
-            // The ladder from the walkway up to the landing, on its outer edge.
-            float lx = landX1 - 2.5F;
-            float lu = su + 5.5F;
-            rail(lx - 2.5F, top + 1.0F, lu, lx - 1.5F, landY + 12.0F, lu + 1.0F);
-            rail(lx + 1.5F, top + 1.0F, lu, lx + 2.5F, landY + 12.0F, lu + 1.0F);
-            for (float y = top + 3.0F; y < landY; y += 3.0F) {
-                cbox(lx - 1.5F, y, lu + 0.1F, lx + 1.5F, y + 0.5F, lu + 0.9F, Paint.Y_DARK, Paint.Y, Paint.Y_DARK, 0);
-            }
+        // The landing on the stack's front over the hood (a pixel over the hood's top, clear of its collar), and the step
+        // up to it from the walkway's end, both walked up: grating decks, the landing's on teal posts, a safety-yellow rail
+        // along their outer edge and across the landing's far end. The landing's other end is open to the step.
+        float landX0 = layout.landingX0(), landX1 = layout.landingX1(), landY = layout.landingY();
+        float lu0 = layout.landingU0(), lu1 = layout.landingU1(), stepU = layout.stepU0(), stepY = layout.stepY();
+        float walkInner = w - 1.0F - HrsgLayout.WALKWAY;
+        cbox(walkInner, top, stepU, landX1, stepY, lu0, Paint.DARK, Paint.GRATE, Paint.DARK, SKIP_DOWN);
+        cbox(landX0, landY - 1.0F, lu0, landX1, landY, lu1, Paint.DARK, Paint.GRATE, Paint.DARK, 0);
+        for (float pu : new float[] { lu0, lu1 - 1.0F }) {
+            cbox(landX1 - 1.0F, top + 1.0F, pu, landX1, landY - 1.0F, pu + 1.0F, Paint.TEAL, Paint.TEAL_LIT, null, 0);
         }
+        rail(w - 1.75F, landY + 11.0F, stepU, w - 0.5F, landY + 12.0F, lu1);
+        rail(w - 1.5F, landY + 6.5F, stepU, w - 0.75F, landY + 7.25F, lu1);
+        rail(w - 1.5F, stepY, stepU, w - 0.5F, landY + 11.0F, stepU + 1.0F);
+        rail(w - 1.5F, landY, lu0, w - 0.5F, landY + 11.0F, lu0 + 1.0F);
+        rail(w - 1.5F, landY, lu1 - 1.0F, w - 0.5F, landY + 11.0F, lu1);
+        rail(landX0, landY + 11.0F, lu1 - 1.0F, w - 1.75F, landY + 12.0F, lu1);
+        rail(landX0, landY + 6.5F, lu1 - 0.75F, w - 1.5F, landY + 7.25F, lu1 - 0.25F);
+        rail(landX0, landY, lu1 - 1.0F, landX0 + 1.0F, landY + 11.0F, lu1);
         // The ladder up the stack's front from the landing to the platform.
-        float lx = cx + r + 1.0F;
-        rail(lx - 0.5F, base, su - 2.5F, lx + 0.5F, py + 12.0F, su - 1.5F);
-        rail(lx - 0.5F, base, su + 1.5F, lx + 0.5F, py + 12.0F, su + 2.5F);
-        for (float y = base + 3.0F; y < py - 1.0F; y += 3.0F) {
-            cbox(lx - 0.4F, y, su - 1.5F, lx + 0.4F, y + 0.5F, su + 1.5F, Paint.Y_DARK, Paint.Y, Paint.Y_DARK, 0);
+        float lx = layout.stackLadderX();
+        float sh = HrsgLayout.STACK_LADDER_HALF;
+        rail(lx - 0.5F, base, su - sh - 0.5F, lx + 0.5F, py + 12.0F, su - sh + 0.5F);
+        rail(lx - 0.5F, base, su + sh - 0.5F, lx + 0.5F, py + 12.0F, su + sh + 0.5F);
+        for (float y = base + 3.0F; y < py + 11.0F; y += 3.0F) {
+            if (y > py - 1.5F && y < py + 0.5F) {
+                continue;
+            }
+            cbox(lx - 0.4F, y, su - sh + 0.5F, lx + 0.4F, y + 0.5F, su + sh - 0.5F, Paint.Y_DARK, Paint.Y, Paint.Y_DARK, 0);
         }
         // A sampling port on the platform's side of the stack.
         pipe(0.8F, 6, Paint.BANDED, new float[] { cx - r + 0.5F, py + 5.0F, su }, new float[] { cx - r - 1.5F, py + 5.0F, su });
@@ -534,13 +564,31 @@ public final class HrsgMesh extends ModelMesh {
 
     // A round rail of 16 safety-yellow runs at height y.
     private void ringRail(float cx, float su, float y, float radius) {
-        int sides = 16;
-        for (int i = 0; i < sides; i++) {
-            double a0 = i * 2.0 * Math.PI / sides, a1 = (i + 1) * 2.0 * Math.PI / sides;
-            float[] from = { cx + (float) Math.cos(a0) * radius, y, su + (float) Math.sin(a0) * radius };
-            float[] to = { cx + (float) Math.cos(a1) * radius, y, su + (float) Math.sin(a1) * radius };
-            tube(p(from[0], from[1], from[2]), p(to[0], to[1], to[2]), 0.45F, 4, Paint.Y);
+        hoopY(cx, y, su, radius, 0.45F, 0.0, 2.0 * Math.PI, 24, 6, Paint.Y_ROUND);
+    }
+
+    // A round hoop about an upright axis at (canonical) x, u, at height y: major radius big, a tube r round (sides
+    // facets), from angle a0 to a1 (from +x toward +u) in segments straight pieces, each facet through roundFacet as a
+    // tube's, so a round paint is ramped and no joint opens. A part ring's ends are left open (they go into a stile).
+    private void hoopY(float cx, float y, float cu, float big, float r, double a0, double a1, int segments, int sides, Paint paint) {
+        float fw = 2.0F * r * (float) Math.sin(Math.PI / sides), along = 2.0F * big * (float) Math.sin((a1 - a0) / segments / 2.0);
+        for (int k = 0; k < segments; k++) {
+            double t0 = a0 + (a1 - a0) * k / segments, t1 = a0 + (a1 - a0) * (k + 1) / segments, tm = (t0 + t1) / 2.0;
+            for (int f = 0; f < sides; f++) {
+                double f0 = 2.0 * Math.PI * f / sides, f1 = 2.0 * Math.PI * (f + 1) / sides, fm = (f0 + f1) / 2.0;
+                float[] p0 = hoopPoint(cx, y, cu, big, r, t0, f0), p1 = hoopPoint(cx, y, cu, big, r, t0, f1);
+                float[] p2 = hoopPoint(cx, y, cu, big, r, t1, f1), p3 = hoopPoint(cx, y, cu, big, r, t1, f0);
+                float[] centre = p(cx + (float) Math.cos(tm) * big, y, cu + (float) Math.sin(tm) * big);
+                float[] tip = p(cx + (float) (Math.cos(tm) * (big + Math.cos(fm))), y + (float) Math.sin(fm),
+                        cu + (float) (Math.sin(tm) * (big + Math.cos(fm))));
+                roundFacet(p0, p1, p2, p3, sub(tip, centre), paint, f, sides, fw, along);
+            }
         }
+    }
+
+    private float[] hoopPoint(float cx, float y, float cu, float big, float r, double around, double round) {
+        float reach = big + r * (float) Math.cos(round);
+        return p(cx + (float) Math.cos(around) * reach, y + r * (float) Math.sin(round), cu + (float) Math.sin(around) * reach);
     }
 
     // The control cabinet: a teal cabinet on the ground against the outlet section's front, its door seam, hinges,
@@ -567,9 +615,9 @@ public final class HrsgMesh extends ModelMesh {
         cbox(w - 1.5F, y - 4.0F, u - 4.0F, w + 1.0F, y + 4.0F, u + 4.0F, Paint.PLAIN, Paint.MID, Paint.SHADE, SKIP_NEG_X);
         cbox(w + 1.0F, y - 2.5F, u - 2.5F, w + 1.5F, y + 2.5F, u + 2.5F, Paint.VENT, Paint.MID, Paint.SHADE, SKIP_NEG_X);
         float gx = w + 1.75F, gu = u + 5.0F;
-        pipe(0.7F, 4, Paint.Y, new float[] { w + 1.0F, y, u + 4.0F }, new float[] { gx, y, gu }, new float[] { gx, top - 1.0F, gu });
+        pipe(0.7F, 4, Paint.Y_ROUND, new float[] { w + 1.0F, y, u + 4.0F }, new float[] { gx, y, gu }, new float[] { gx, top - 1.0F, gu });
         float vy = Math.min(top - 4.0F, y + 6.0F);
         cbox(gx - 1.0F, vy - 1.0F, gu - 1.0F, gx + 1.0F, vy + 1.0F, gu + 1.0F, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
-        cbox(gx + 1.0F, vy - 0.25F, gu - 2.0F, gx + 1.5F, vy + 0.25F, gu + 2.0F, Paint.FE, Paint.FE_LIT, Paint.FE_DARK, 0);
+        cbox(gx + 1.0F, vy - 0.25F, gu - 2.0F, gx + 1.5F, vy + 0.25F, gu + 2.0F, Paint.RED_GRAIN, Paint.RED_GRAIN, Paint.RED_GRAIN, 0);
     }
 }

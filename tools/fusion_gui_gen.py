@@ -177,7 +177,7 @@ def main():
     # Cryogenic Plant: the gas in, the screen, the liquid out.
     small("cryogenic_plant", [24], [155], (39, 150))
     # Cryogenic Distillation Column: the feed in, the screen, three products out.
-    small("cryogenic_column", [24], [125, 140, 155], (39, 120))
+    small("cryogenic_column", [24], [110, 125, 140, 155], (39, 105))
     # Tritium Plant: the exhaust in, the screen, four products out (deuterium, tritium, helium-3, helium).
     small("tritium_plant", [24], [110, 125, 140, 155], (39, 105))
 

@@ -1,0 +1,14 @@
+{
+  "type": "arcforge:retorting",
+  "ingredient": "arcforge:monazite",
+  "result": {
+    "id": "arcforge:monazite_dust",
+    "count": 1
+  },
+  "fluid_output": {
+    "id": "arcforge:helium",
+    "amount": 60
+  },
+  "time": 200,
+  "experience": 0.2
+}

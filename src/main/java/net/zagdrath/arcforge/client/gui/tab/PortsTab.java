@@ -42,12 +42,20 @@ public class PortsTab extends SideTab {
     private static final Identifier FACE_HOVER = ArcforgeGui.widget("face_hover");
 
     private final Supplier<List<PortsPayload.Entry>> ports;
+    // A port's mode as the machine names it (its screen's side-mode names: "High-pressure steam output", not the shared
+    // "Steam").
+    private final java.util.function.Function<net.zagdrath.arcforge.machine.config.SideMode, Component> names;
     private @Nullable BooleanSupplier autoEject;
     private @Nullable Runnable toggleAutoEject;
 
     public PortsTab(Supplier<List<PortsPayload.Entry>> ports) {
+        this(ports, net.zagdrath.arcforge.machine.config.SideMode::getDescription);
+    }
+
+    public PortsTab(Supplier<List<PortsPayload.Entry>> ports, java.util.function.Function<net.zagdrath.arcforge.machine.config.SideMode, Component> names) {
         super(ArcforgeGui.widget("icon_side_config"), Component.translatable("gui.arcforge.tab.ports"), MIN_WIDTH, ROWS_Y + ROW_HEIGHT + HINT_GAP + 4 * LINE_HEIGHT + BOTTOM);
         this.ports = ports;
+        this.names = names;
     }
 
     // Shows the auto-eject button, reading its state from state and sending toggle when clicked.
@@ -99,7 +107,7 @@ public class PortsTab extends SideTab {
         Font font = Minecraft.getInstance().font;
         int width = MIN_WIDTH;
         for (PortsPayload.Entry port : ports.get()) {
-            int line = Math.max(font.width(port.mode().getDescription()), font.width(location(port)));
+            int line = Math.max(font.width(names.apply(port.mode())), font.width(location(port)));
             width = Math.max(width, TEXT_X + line + CONTENT_INSET);
         }
         return width;
@@ -130,7 +138,7 @@ public class PortsTab extends SideTab {
             PortsPayload.Entry port = list.get(i);
             int rowY = rowsY + i * ROW_HEIGHT;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ArcforgeGui.widget("face_" + port.mode().getSerializedName()), x + EJECT_X, rowY, BUTTON_SIZE, BUTTON_SIZE);
-            graphics.text(font, port.mode().getDescription(), x + TEXT_X, rowY, ArcforgeGui.TEXT, false);
+            graphics.text(font, names.apply(port.mode()), x + TEXT_X, rowY, ArcforgeGui.TEXT, false);
             graphics.text(font, location(port), x + TEXT_X, rowY + 9, ArcforgeGui.LABEL, false);
         }
         if (list.size() > MAX_ROWS) {

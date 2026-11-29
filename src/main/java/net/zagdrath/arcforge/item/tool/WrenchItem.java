@@ -213,15 +213,25 @@ public class WrenchItem extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    // A machine face's mode. An Energy face says which way the energy goes: consumers take it in, generators give it out.
+    // A machine face's mode, with which way things go through it (as a port's): an Energy face says whether the machine
+    // takes energy in or gives it out, a mode used both ways (Steam) says "(input)" or "(output)".
     private static Component faceName(BlockEntity blockEntity, Direction face, SideMode mode) {
-        if (mode == SideMode.ENERGY && blockEntity instanceof net.zagdrath.arcforge.conduit.ConduitConnectable connectable) {
-            ConnectionMode connection = connectable.getConduitConnection(face, ConduitType.ENERGY);
-            if (connection != ConnectionMode.NONE) {
-                return energyName(connection == ConnectionMode.INPUT);
-            }
+        if (mode == SideMode.NONE || !(blockEntity instanceof net.zagdrath.arcforge.conduit.ConduitConnectable connectable)) {
+            return mode.getDescription();
         }
-        return mode.getDescription();
+        boolean in = false, out = false;
+        for (ConduitType type : ConduitType.values()) {
+            ConnectionMode connection = connectable.getConduitConnection(face, type);
+            in |= connection == ConnectionMode.INPUT;
+            out |= connection == ConnectionMode.OUTPUT;
+        }
+        if (mode == SideMode.ENERGY && in != out) {
+            return energyName(in);
+        }
+        if (mode != SideMode.STEAM || in == out) {
+            return mode.getDescription();
+        }
+        return Component.translatable(out ? "message.arcforge.wrench.port_out" : "message.arcforge.wrench.port_in", mode.getDescription());
     }
 
     private static Component energyName(boolean input) {

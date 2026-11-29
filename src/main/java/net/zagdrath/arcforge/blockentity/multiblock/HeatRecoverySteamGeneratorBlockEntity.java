@@ -199,6 +199,40 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
         return hotEnd;
     }
 
+    // Whether box (a player's) is on one of the formed HRSG's ladders: the caged one in the block in front of its casing,
+    // or the stack's (see DerrickLadders, HrsgLayout.climbBoxes). Asked of the master.
+    public boolean onLadder(net.minecraft.world.phys.AABB box) {
+        ShellStructure.Shell shell = getShell();
+        HrsgLayout layout = layout();
+        if (shell == null || layout == null) {
+            return false;
+        }
+        for (net.minecraft.world.phys.AABB zone : layout.climbBoxes(shell)) {
+            if (zone.intersects(box)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // The formed HRSG whose casing is within reach below or beside pos (the stack's ladder and platform stand up to about
+    // 12 blocks over the roof), or null.
+    public static @Nullable HeatRecoverySteamGeneratorBlockEntity near(net.minecraft.world.level.Level level, BlockPos pos) {
+        for (int dy = 1; dy >= -14; dy--) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos at = pos.offset(dx, dy, dz);
+                    if (level.getBlockState(at).is(net.zagdrath.arcforge.registry.ModBlocks.HRSG_CASING.get())
+                            && level.getBlockEntity(at) instanceof HeatRecoverySteamGeneratorBlockEntity casing
+                            && casing.getMaster() instanceof HeatRecoverySteamGeneratorBlockEntity master) {
+                        return master;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     @Override
     public void setShell(ShellStructure.@Nullable Shell shell) {
         super.setShell(shell);
@@ -364,7 +398,9 @@ public class HeatRecoverySteamGeneratorBlockEntity extends ShellMultiblockBlockE
         // Heat to each section: above the split to high pressure, below it to low pressure (or, with no low-pressure
         // port, preheating the feedwater for high pressure).
         double high = mb * cp * Math.max(0.0, fired - split) , low = mb * cp * Math.max(0.0, Math.min(fired, split) - stack);
-        if (!hasLowPort) {
+        // An Output port with nothing on it counts as none, so a Steam tank nothing drains never stops the whole HRSG.
+        boolean lowConnected = hasLowPort && lowTargets.stream().anyMatch(target -> target.getCapability() != null);
+        if (!lowConnected) {
             high += low;
             low = 0;
         }

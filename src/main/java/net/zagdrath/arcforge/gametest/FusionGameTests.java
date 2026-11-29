@@ -25,6 +25,7 @@ import net.zagdrath.arcforge.fusion.Tritium;
 import net.zagdrath.arcforge.nuclear.RadiationField;
 import net.zagdrath.arcforge.registry.ModBlocks;
 import net.zagdrath.arcforge.registry.ModFluids;
+import net.zagdrath.arcforge.upgrade.UpgradeType;
 import net.zagdrath.arcforge.registry.ModItems;
 
 // The fusion tier: the plasma model (the smallest tokamak, R3, ignites to a few hundred MW and ends its pulse cleanly; too dense a
@@ -291,6 +292,13 @@ public final class FusionGameTests {
                     FusionPlantBlockEntity distiller = helper.getBlockEntity(column, FusionPlantBlockEntity.class);
                     helper.assertTrue(distiller.getOutput(0).getResource(0).is(ModFluids.NITROGEN.get())
                             && distiller.getOutput(2).getResource(0).is(ModFluids.ARGON.get()), "Air didn't distil to Nitrogen and Argon");
+                    // A trace of Helium out of air, in its fourth tank, a thousandth of the air (1 mB to 780 of Nitrogen).
+                    helper.assertTrue(distiller.getOutput(3).getResource(0).is(ModFluids.HELIUM.get())
+                            && distiller.getOutput(3).getAmount() * 780 == distiller.getOutput(0).getAmount(),
+                            "Air gave " + distiller.getOutput(3).getAmount() + " mB of Helium to " + distiller.getOutput(0).getAmount() + " of Nitrogen");
+                    // The cryogenics take Speed and Energy upgrades; the Tritium Plant none.
+                    helper.assertTrue(FusionPlantBlockEntity.upgrades(FusionPlantBlockEntity.Kind.CRYOGENIC_PLANT).contains(UpgradeType.SPEED)
+                            && FusionPlantBlockEntity.upgrades(FusionPlantBlockEntity.Kind.TRITIUM_PLANT).isEmpty(), "Wrong upgrades for the fusion plants");
                 })
                 .thenSucceed();
     }

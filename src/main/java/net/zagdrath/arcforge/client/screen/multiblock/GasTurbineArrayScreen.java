@@ -97,7 +97,9 @@ public class GasTurbineArrayScreen extends MachineScreen<GasTurbineArrayMenu> {
     }
 
     private Component exhaustText() {
-        return Component.translatable("gui.arcforge.gas_turbine.exhaust", ArcforgeGui.grouped(menu.getExhaustHu()));
+        int hu = menu.getExhaustHu();
+        // Compact from 10,000 (as the output is), so a big array's exhaust stays under the dial, clear of the status.
+        return Component.translatable("gui.arcforge.gas_turbine.exhaust", hu < 10_000 ? ArcforgeGui.grouped(hu) : ArcforgeGui.compact(hu));
     }
 
     @Override
@@ -105,7 +107,7 @@ public class GasTurbineArrayScreen extends MachineScreen<GasTurbineArrayMenu> {
         Component rpm = Component.translatable("gui.arcforge.gas_turbine.rpm", oneDecimal(menu.getRpm() / 1000.0));
         graphics.text(font, rpm, RPM_CENTER_X - font.width(rpm) / 2, RPM_Y, ArcforgeGui.WHITE, false);
         if (menu.getExhaustHu() > 0) {
-            Component exhaust = exhaustText();
+            Component exhaust = clipped(exhaustText(), EXHAUST_MAX_W);
             int width = Math.min(EXHAUST_MAX_W, font.width(exhaust));
             graphics.text(font, exhaust, RPM_CENTER_X - width / 2, EXHAUST_Y, menu.isVenting() ? VENTING_COLOR : ArcforgeGui.LABEL, false);
         }

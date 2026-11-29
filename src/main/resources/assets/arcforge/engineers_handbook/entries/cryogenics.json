@@ -11,7 +11,7 @@
   "pages": [
     {
       "type": "text",
-      "text": "The superconducting magnets and the fuel pellets need cold: Liquid Nitrogen (77 K) and Liquid Helium (4 K).\n# Boil-off\nAn ordinary tank loses 5% of a cryogenic liquid a minute (at least 1 mB a second) and steams at the top. The Cryogenic Tank, an insulated upgrade of the Hardened Fluid Tank, holds 256,000 mB and loses nothing.\n# Cryogenic Plant\nA cold box of Cryogenic Plant Casing, 3 to 7 blocks each way, empty inside, the controller in a wall. It liquefies the gas in its input: 2 mB of Nitrogen into 1 mB of Liquid Nitrogen for 400 FE, 2 mB of Helium into 1 mB of Liquid Helium for 4,000 FE. It handles 4 mB of gas a tick for every block inside it."
+      "text": "The superconducting magnets and the fuel pellets need cold: Liquid Nitrogen (77 K) and Liquid Helium (4 K).\n# Boil-off\nAn ordinary tank loses 5% of a cryogenic liquid a minute (at least 1 mB a second) and steams at the top. The Cryogenic Tank, an insulated upgrade of the Hardened Fluid Tank, holds 256,000 mB and loses nothing.\n# Cryogenic Plant\nA cold box of Cryogenic Plant Casing, 3 to 7 blocks each way, empty inside, the controller in a wall. It liquefies the gas in its input: 2 mB of Nitrogen into 1 mB of Liquid Nitrogen for 400 FE, 2 mB of Helium into 1 mB of Liquid Helium for 4,000 FE. It handles 8 mB of gas a tick for every block inside it. Speed upgrades run it faster (drawing its FE faster), Energy upgrades cut the FE."
     },
     {
       "type": "multiblock",
@@ -19,7 +19,7 @@
     },
     {
       "type": "text",
-      "text": "# Cryogenic Distillation Column\nA tower of Cryogenic Column Casing, always 3 across and 6 to 16 tall, empty inside. Formed, it's a cold tower with a platform every four blocks and a deck on top round the condenser: climb the ladder up its left side to reach it. Every block of its inside's height is a stage; every second, each stage twice:\n- splits 100 mB of Helium-Rich Natural Gas into 90 mB of Natural Gas and 10 mB of Helium, or\n- with no feed, splits the air round it into 780 mB of Nitrogen, 210 mB of Oxygen and 10 mB of Argon.\nA 3×3×16 has 14 stages. It uses 80 FE/t per block of its height. Products leave by port: Output (first), By-product (second), Tails (third)."
+      "text": "# Cryogenic Distillation Column\nA tower of Cryogenic Column Casing, always 3 across and 6 to 16 tall, empty inside. Formed, it's a cold tower with a platform every four blocks and a deck on top round the condenser: climb the ladder up its left side to reach it. Every block of its inside's height is a stage; every second, each stage twice:\n- splits 100 mB of Helium-Rich Natural Gas into 90 mB of Natural Gas and 10 mB of Helium, or\n- with no feed, splits the air round it into 780 mB of Nitrogen, 210 mB of Oxygen, 10 mB of Argon and a trace, 1 mB, of Helium.\nA 3×3×16 has 14 stages. It uses 80 FE/t per block of its height. Speed and Energy upgrades work on it as on the plant. Products leave by port: Output (first), By-product (second), Tails (third), Gas Output (fourth)."
     },
     {
       "type": "multiblock",
@@ -27,7 +27,7 @@
     },
     {
       "type": "text",
-      "text": "# Helium\nA quarter of gas caps are helium-rich (the Seismic Survey Tool tells you which): their wellheads give Helium-Rich Natural Gas. It burns like natural gas, but the helium in it is worth more."
+      "text": "# Helium\nA quarter of gas caps are helium-rich (the Seismic Survey Tool tells you which): their wellheads give Helium-Rich Natural Gas. It burns like natural gas, but the helium in it is worth more.\n# Other helium\n- The air: a trace, 1 mB from each 1,000 mB a column draws.\n- Uranium and thorium minerals: their decay leaves helium in them. The Induction Furnace retorts Raw Uraninite into Uraninite Dust and 100 mB of Helium, Monazite into Monazite Dust and 60 mB, out of its By-product face.\n- The Fusion Reactor's own ash (the Tritium Plant takes it out of Fusion Exhaust).\n# Recycling it\nA Fusion Reactor gives back 97% of the Liquid Helium it boils (its coils, Cryopumps and Pellet Injectors) as Helium gas, 2 mB a mB, out of a Gas Output port (its helium return): pipe it to a Cryogenic Plant to liquefy again. With no port it vents, and a reactor goes through 13 to 37 mB of Liquid Helium a second."
     }
   ]
 }

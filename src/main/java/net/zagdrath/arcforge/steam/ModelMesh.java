@@ -75,6 +75,16 @@ public abstract class ModelMesh {
         // The Gas Turbine Array's sheet only (tools/gas_turbine_sheet_gen.py, rows 368-375): the heat-blued Hardened ramps
         // for HARDENED round parts on a large model, laid out as RAMPS.
         HARD_RAMPS(0, 368, 104, 8, Kind.TILED),
+        // On the Gas Turbine Array's and the HRSG's sheets: safety yellow's ramps (rows 88-95, laid out as RAMPS) for
+        // Y_ROUND round parts (the manifold, cage hoops, ring rails, gas lines) and bare dark steel grain (DEEP_PLAIN: x
+        // 8-123, rows 120-127, an opening's dark). The Gas Turbine Array's only: the red steel (RED_PLAIN: the FE red's
+        // grain, rows 36-49, edge columns 125-127, edge rows 237-239, rivet at x 6). Each falls back to its flat tone off
+        // a large model.
+        Y_RAMPS(0, 88, 104, 8, Kind.TILED), Y_ROUND(0, 0, 0, 0, Kind.BANDED), RED_PLAIN(52, 0), DEEP_PLAIN(0, 0),
+        // The HRSG's sheet only: the FE red as bare grain (rows 368-375), for its handwheels, vent caps and water column.
+        // Safety yellow's flat faces (Y_LIT, Y, Y_DARK) are plated in Steel.YELLOW's grain on both these sheets (rows
+        // 376-383), and Y_RAMPS is on both.
+        RED_GRAIN(52, 0),
         SIDING(0, 360), Y_LIT(48, 24), Y(52, 24), Y_DARK(56, 24), TEAL_LIT(60, 24), TEAL(64, 24), TEAL_DARK(68, 24), TEAL_PLAIN(64, 24),
         PLATE(0, 8, 16, 16, true, Cuts.SPLIT, Cuts.CORNERS),
         PLAIN(16, 8, 16, 16, false, Cuts.SPLIT_PLAIN, Cuts.EDGES),
@@ -490,7 +500,7 @@ public abstract class ModelMesh {
                 return;
             }
         }
-        Paint p = paint.kind == Kind.BANDED ? (paint == Paint.ENAMEL ? Paint.EN_FACE : Paint.FACE) : paint;
+        Paint p = paint.kind == Kind.BANDED ? (paint == Paint.ENAMEL ? Paint.EN_FACE : paint == Paint.Y_ROUND ? Paint.Y : Paint.FACE) : paint;
         // A large model stretches nothing: a panel not plated (the FE band) drops to its flat colour.
         while (p.kind == Kind.PANEL && (modules && !glass || w < p.least(true) || h < p.least(false) || p.riveted && Math.min(w, h) < 9.0F)) {
             p = p.fallback();
@@ -552,7 +562,14 @@ public abstract class ModelMesh {
         // The Heat Recovery Steam Generator's sheet only: its corrugated aluminium cladding (with the aluminium's edges),
         // and the structural teal.
         SIDING(0, 320, 116, 32, 122, 234, 4),
-        TEAL(0, 40, 116, 24, 125, 237, 6);
+        TEAL(0, 40, 116, 24, 125, 237, 6),
+        // The Gas Turbine Array's sheet only: the FE red steel (its edges and rivet where the HRSG's sheet has the teal's),
+        // and (on both these sheets) the dark steel grain (bare, no edges of its own) at x 8-123, rows 120-127.
+        RED(0, 36, 116, 14, 125, 237, 6),
+        DEEP(8, 120, 116, 8, 125, 237, 6),
+        // The Gas Turbine Array's and the HRSG's sheets: safety yellow's grain (bare). The HRSG's only: the red's grain (bare).
+        YELLOW(0, 376, 116, 8, 125, 237, 6),
+        RED_FIELD(0, 368, 116, 8, 125, 237, 6);
 
         final int fieldX, fieldY, fieldW, fieldH, edgeColumn, edgeRow, rivetX;
 
@@ -594,6 +611,10 @@ public abstract class ModelMesh {
             case EN_WORN -> new Plating(Steel.ENAMEL_WORN, false, false);
             case SIDING -> new Plating(Steel.SIDING, false, false);
             case TEAL_PLAIN -> new Plating(Steel.TEAL, false, false);
+            case RED_PLAIN -> new Plating(Steel.RED, false, false);
+            case DEEP_PLAIN -> new Plating(Steel.DEEP, false, false, false);
+            case Y, Y_LIT, Y_DARK -> new Plating(Steel.YELLOW, false, false, false);
+            case RED_GRAIN -> new Plating(Steel.RED_FIELD, false, false, false);
             case TEAL, TEAL_LIT, TEAL_DARK -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.TEAL, false, false) : null;
             case ENAMEL, EN_FACE -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.ENAMEL, false, false) : null;
             default -> null;
@@ -1013,7 +1034,8 @@ public abstract class ModelMesh {
         int rx = side == Paint.POLISHED ? Paint.POLISHED.x : rampX(period);
         // The turbine enamel has its own ramps (the Nuclear Steam Turbine's sheet), in the same places on their row, and
         // the Hardened heat-blue its own (the Gas Turbine Array's sheet).
-        Paint ramps = side == Paint.ENAMEL ? Paint.EN_RAMPS : side == Paint.HARDENED ? Paint.HARD_RAMPS : Paint.RAMPS;
+        Paint ramps = side == Paint.ENAMEL ? Paint.EN_RAMPS : side == Paint.HARDENED ? Paint.HARD_RAMPS
+                : side == Paint.Y_ROUND ? Paint.Y_RAMPS : Paint.RAMPS;
         boolean flipped = dot(cross(sub(p2, p0), sub(p3, p1)), out) < 0;
         if (fw >= 3.0F && length < fw) {
             // A band wider round than it is long (a flange, a ring): its width is its length, so the ramp runs across
@@ -1123,11 +1145,33 @@ public abstract class ModelMesh {
         slab(p0, p1, p2, p3, w, h, paint, glass);
     }
 
+    // The lit and shaded halves of a cap closing a tube painted side: its own colour, so a joint never shows a steel end.
+    static Paint capLit(Paint side) {
+        return switch (side) {
+            case Y, Y_LIT, Y_DARK, Y_ROUND -> Paint.Y;
+            case ENAMEL, EN_PLAIN, EN_FACE -> Paint.EN_PLAIN;
+            case TEAL, TEAL_LIT, TEAL_DARK, TEAL_PLAIN -> Paint.TEAL_PLAIN;
+            default -> Paint.PLAIN;
+        };
+    }
+
+    static Paint capShade(Paint side) {
+        return switch (side) {
+            case Y, Y_LIT, Y_DARK, Y_ROUND -> Paint.Y_DARK;
+            case ENAMEL, EN_PLAIN, EN_FACE -> Paint.EN_PLAIN;
+            case TEAL, TEAL_LIT, TEAL_DARK, TEAL_PLAIN -> Paint.TEAL_PLAIN;
+            default -> Paint.SHADE;
+        };
+    }
+
     // The band tone (or casing strip) for a facet facing n.
     static Paint band(Paint marker, float[] n) {
         float d = dot(normalize(n), LIGHT);
         // The game shades faces turned away from the light as well, so the darkest band is never used on round parts.
         int tone = d > 0.85F ? 5 : d > 0.55F ? 4 : d > 0.2F ? 3 : d > -0.2F ? 2 : 1;
+        if (marker == Paint.Y_ROUND) {
+            return tone >= 4 ? Paint.Y_LIT : tone >= 2 ? Paint.Y : Paint.Y_DARK;
+        }
         return marker == Paint.CASING ? STRIPS[tone] : marker == Paint.HARDENED ? HARD[tone] : TONES[tone];
     }
 
@@ -1466,6 +1510,19 @@ public abstract class ModelMesh {
             float[] p2 = { p1[0], y1, p1[2] };
             float[] p3 = { p0[0], y1, p0[2] };
             orient(p0, p1, p2, p3, new float[] { -(float) Math.cos(mid), 0, -(float) Math.sin(mid) }, paint);
+        }
+    }
+
+    // A flat ring at y round an upright axis (x, u), from inner to outer, facing up or down, its corners on the tubes' own (an
+    // open mouth's rim, a lip's underside).
+    void uprightAnnulus(float x, float y, float u, float inner, float outer, int sides, boolean up, Paint paint) {
+        double step = 2.0 * Math.PI / sides;
+        for (int f = 0; f < sides; f++) {
+            double a0 = f * step, a1 = a0 + step;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            float[] p0 = { x + c0 * inner, y, u + s0 * inner }, p1 = { x + c1 * inner, y, u + s1 * inner };
+            float[] p2 = { x + c1 * outer, y, u + s1 * outer }, p3 = { x + c0 * outer, y, u + s0 * outer };
+            orient(p0, p1, p2, p3, new float[] { 0, up ? 1 : -1, 0 }, paint);
         }
     }
 

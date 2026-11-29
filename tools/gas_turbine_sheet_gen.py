@@ -63,6 +63,81 @@ def heat_ramps(px):
                 px[x0 + c, y] = colour + (255,)
 
 
+def lum(p):
+    return 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]
+
+
+def ramp_colour(keys, value):
+    """value (a luminance) through a ramp of (luminance, '#rrggbb') keys, blended between neighbours (as the HRSG's)."""
+    if value <= keys[0][0]:
+        return rgb(keys[0][1])
+    for (l0, c0), (l1, c1) in zip(keys, keys[1:]):
+        if value <= l1:
+            t = (value - l0) / (l1 - l0)
+            a, b = rgb(c0), rgb(c1)
+            return tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3))
+    return rgb(keys[-1][1])
+
+
+# The FE red steel (the terminal box) and the dark steel (the exhaust opening), keyed on the machine steel ramp's
+# luminances so the grain (and the red's edges and rivet) carry over step for step.
+RED_RAMP = ((24, '#3A0D0A'), (36, '#561410'), (47, '#701B15'), (60, '#93261E'), (68, '#A82C22'), (75, '#B83328'), (92, '#CF4236'),
+            (120, '#E8675A'), (156, '#FF8F80'))
+DEEP_RAMP = ((24, '#08090A'), (47, '#0F1113'), (60, '#131518'), (68, '#181A1E'), (76, '#1F2226'), (120, '#2E3238'), (156, '#3E434A'))
+# Safety yellow's ramp for round parts, darkest first.
+YELLOW_RAMP = ('#6E4F0A', '#8A640D', '#9A6F0E', '#B8870F', '#D9A21B', '#E8B735', '#F2C94C')
+
+
+def red_steel(px):
+    """Steel.RED: the machine grain (rows 128-141) as a 116x14 red field at rows 36-49, its edge columns (116-118) at
+    125-127, its edge rows (224-226) at 237-239 and its rivet head at (6, 232)."""
+    def put(x, y, src):
+        px[x, y] = ramp_colour(RED_RAMP, lum(src)) + (255,)
+    for y in range(14):
+        for x in range(116):
+            put(x, 36 + y, px[x, 128 + y])
+    for i in range(3):
+        for y in range(64):
+            put(125 + i, 128 + y, px[116 + i, 128 + y])
+        for x in range(128):
+            put(x, 237 + i, px[x, 224 + i])
+    for dy in range(2):
+        for dx in range(2):
+            put(6 + dx, 232 + dy, px[dx, 232 + dy])
+
+
+def deep_steel(px):
+    """Steel.DEEP (this sheet and the HRSG's): the machine grain (rows 150-157) as a 116x8 near-black field at x 8-123,
+    rows 120-127 (bare grain, no edges)."""
+    for y in range(8):
+        for x in range(116):
+            px[8 + x, 120 + y] = ramp_colour(DEEP_RAMP, lum(px[x, 150 + y])) + (255,)
+
+
+def yellow_ramps(px):
+    """Paint.Y_RAMPS: safety yellow's ramps at rows 88-95, laid out as the heat-blued ones."""
+    for p in range(2, 15):
+        x0 = ramp_x(p)
+        for c in range(p):
+            t = (c + 0.5) / p
+            k = 1.0 - min(1.0, abs(t - 0.42) / 0.58)
+            colour = rgb(YELLOW_RAMP[1 + round(k * (len(YELLOW_RAMP) - 2))])
+            for y in range(88, 96):
+                px[x0 + c, y] = colour + (255,)
+
+
+YELLOW_GRAIN_RAMP = ((24, '#5A4007'), (47, '#9A6F0E'), (60, '#C99418'), (68, '#D9A21B'), (76, '#E3AE2A'), (120, '#F2C94C'),
+                     (156, '#FFE08A'))
+
+
+def yellow_steel(px):
+    """Steel.YELLOW (this sheet and the HRSG's): the machine grain (rows 170-177) as a 116x8 safety-yellow field at rows
+    376-383, bare (no edges): every flat yellow face (rails, ladders, the walkway's handrail) is plated in it."""
+    for y in range(8):
+        for x in range(116):
+            px[x, 376 + y] = ramp_colour(YELLOW_GRAIN_RAMP, lum(px[x, 170 + y])) + (255,)
+
+
 def flats(px):
     for x0, colour in zip((48, 52, 56), YELLOW):
         for y in range(24, 28):
@@ -79,6 +154,10 @@ def sheet():
                 px[x, y] = sand(px[x, y])
     flats(px)
     heat_ramps(px)
+    red_steel(px)
+    deep_steel(px)
+    yellow_ramps(px)
+    yellow_steel(px)
     im.save(os.path.join(ROOT, 'gas_turbine_array', 'turbine.png'))
 
 

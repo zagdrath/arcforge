@@ -12,6 +12,10 @@
     {
       "id": "arcforge:argon",
       "amount": 10
+    },
+    {
+      "id": "arcforge:helium",
+      "amount": 1
     }
   ],
   "time": 20

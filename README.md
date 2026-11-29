@@ -465,7 +465,7 @@ end a Gas Turbine Array stands against when it forms.
 
 - **Recovery.** Each tube bank takes up to 400 HU/t from the gas, which it cools to the 120°C stack: the heat above
   260°C boils High-Pressure Steam (6 HU a mB; Superheated at 9.33 from gas at 900°C or hotter), the heat below it Steam
-  (3.33 HU a mB), each worth about 6 FE per HU in a Steam Turbine Array. With no Output (Low-Pressure Steam) port it
+  (3.33 HU a mB), each worth about 6 FE per HU in a Steam Turbine Array. With no Output (Low-Pressure Steam) port, or nothing on it, it
   runs single-pressure, everything as High-Pressure Steam. A mB of feedwater per mB of steam.
 - **Duct firing.** Each Duct Burner fires a Fuel Burner fuel (Input port) into the gas, up to 5,000 HU/t, into tube
   capacity the exhaust leaves spare, never past the fuel's burn temperature or 1,000°C.

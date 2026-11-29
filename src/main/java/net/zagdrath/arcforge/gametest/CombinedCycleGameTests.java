@@ -87,6 +87,13 @@ public final class CombinedCycleGameTests {
                     HeatRecoverySteamGeneratorBlockEntity hrsg = hrsg(helper, hrsgMin);
                     helper.assertTrue(turbine.isMaster() && hrsg.isMaster(), "Something did not form");
                     helper.assertTrue(hrsg.getHotEnd() == Direction.AxisDirection.NEGATIVE, "The HRSG's hot end isn't against the turbine");
+                    // A cylinder on its Output port, so it runs dual-pressure (with nothing there it would run single).
+                    for (var port : MultiblockPorts.list(helper.getLevel(), hrsg)) {
+                        if (port.mode() == SideMode.OUTPUT) {
+                            helper.getLevel().setBlockAndUpdate(port.pos().relative(port.face()),
+                                    ModBlocks.pressurizedCylinder(net.zagdrath.arcforge.conduit.ConduitTier.ARCFORGED).get().defaultBlockState());
+                        }
+                    }
                     SteamGameTests.fill(hrsg.getFluidHandler(SideMode.INPUT), FluidResource.of(Fluids.WATER), 30_000);
                     SteamGameTests.fill(turbine.getFluidHandler(SideMode.INPUT), FluidResource.of(ModFluids.NAPHTHA.get()), 20_000);
                 })
@@ -114,6 +121,15 @@ public final class CombinedCycleGameTests {
 
     // With its Low-Pressure Steam (Output) port cleared it runs single-pressure: all the heat into High-Pressure Steam.
     static void singlePressure(GameTestHelper helper) {
+        singlePressure(helper, true);
+    }
+
+    // With its Output port left on but nothing on it, the same: a Steam tank nothing drains never stops it.
+    static void singlePressureUnconnected(GameTestHelper helper) {
+        singlePressure(helper, false);
+    }
+
+    private static void singlePressure(GameTestHelper helper, boolean clearPort) {
         BlockPos min = new BlockPos(1, 1, 1);
         buildHrsg(helper, min, false);
         helper.startSequence()
@@ -122,7 +138,7 @@ public final class CombinedCycleGameTests {
                     HeatRecoverySteamGeneratorBlockEntity hrsg = hrsg(helper, min);
                     helper.assertTrue(hrsg.isMaster(), "The HRSG did not form");
                     for (var port : MultiblockPorts.list(helper.getLevel(), hrsg)) {
-                        if (port.mode() == SideMode.OUTPUT) {
+                        if (clearPort && port.mode() == SideMode.OUTPUT) {
                             MultiblockPorts.set(helper.getLevel(), hrsg, port.pos(), SideMode.NONE, port.face());
                         }
                     }

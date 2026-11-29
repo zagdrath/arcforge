@@ -158,7 +158,7 @@ public class GasTurbineArrayRenderer implements ShellMultiblockRenderer<GasTurbi
             }
         }
         TextureAtlasSprite sheet = SteamBoilerArrayRenderer.sprite(SHEET);
-        int light = LightCoordsUtil.getLightCoords(level, shell.centre());
+        int light = ShellMultiblockRenderer.modelLight(level, shell);
         state.sheet = sheet;
         state.light = light;
         ShellStructure.Shell builtShell = model.shell;

@@ -124,17 +124,44 @@ public final class GasTurbineMesh extends ModelMesh {
             float[] a = points[i], b = points[i + 1];
             float[] d = normalize(sub(b, a));
             float rr = i % 2 == 0 ? radius : radius * 0.85F;
-            float ea = i == 0 ? 0.0F : rr, eb = i + 2 == points.length ? 0.0F : rr;
+            // A thick run is carried its radius past a bend, closing the elbow; a thin one only a little, so its corners stay
+            // inside the thick one (carried as far, they poke out of its sides).
+            float carry = i % 2 == 0 ? rr : radius * 0.3F;
+            float ea = i == 0 ? 0.0F : carry, eb = i + 2 == points.length ? 0.0F : carry;
             float[] from = p(a[0] - d[0] * ea, a[1] - d[1] * ea, a[2] - d[2] * ea), to = p(b[0] + d[0] * eb, b[1] + d[1] * eb, b[2] + d[2] * eb);
             tube(from, to, rr, sides, paint);
             // Close the ends carried past a bend: the thinner neighbour no longer hides them.
             if (ea > 0.0F) {
-                tubeCap(from, to, rr, sides, false, Paint.PLAIN, Paint.SHADE);
+                tubeCap(from, to, rr, sides, false, capLit(paint), capShade(paint));
             }
             if (eb > 0.0F) {
-                tubeCap(from, to, rr, sides, true, Paint.PLAIN, Paint.SHADE);
+                tubeCap(from, to, rr, sides, true, capLit(paint), capShade(paint));
             }
         }
+    }
+
+    // A round ring about the shaft axis at (canonical) x, y: major radius big at u, a tube r round (sides facets) bent
+    // through segments straight pieces. Each facet goes through roundFacet as a tube's does, so a round paint is ramped.
+    private void torusU(float cx, float cy, float u, float big, float r, int segments, int sides, Paint paint) {
+        float fw = 2.0F * r * (float) Math.sin(Math.PI / sides), along = 2.0F * big * (float) Math.sin(Math.PI / segments);
+        for (int k = 0; k < segments; k++) {
+            double t0 = 2.0 * Math.PI * k / segments, t1 = 2.0 * Math.PI * (k + 1) / segments, tm = (t0 + t1) / 2.0;
+            for (int f = 0; f < sides; f++) {
+                double f0 = 2.0 * Math.PI * f / sides, f1 = 2.0 * Math.PI * (f + 1) / sides, fm = (f0 + f1) / 2.0;
+                float[] p0 = torusPoint(cx, cy, u, big, r, t0, f0), p1 = torusPoint(cx, cy, u, big, r, t0, f1);
+                float[] p2 = torusPoint(cx, cy, u, big, r, t1, f1), p3 = torusPoint(cx, cy, u, big, r, t1, f0);
+                // The outward normal at the facet's middle, through the same frame as the points.
+                float[] centre = p(cx + (float) Math.cos(tm) * big, cy + (float) Math.sin(tm) * big, u);
+                float[] tip = p(cx + (float) (Math.cos(tm) * (big + Math.cos(fm))), cy + (float) (Math.sin(tm) * (big + Math.cos(fm))),
+                        u + (float) Math.sin(fm));
+                roundFacet(p0, p1, p2, p3, sub(tip, centre), paint, f, sides, fw, along);
+            }
+        }
+    }
+
+    private float[] torusPoint(float cx, float cy, float u, float big, float r, double around, double round) {
+        float reach = big + r * (float) Math.cos(round);
+        return p(cx + (float) Math.cos(around) * reach, cy + (float) Math.sin(around) * reach, u + r * (float) Math.sin(round));
     }
 
     // A ring band round the shaft from u0 to u1 at radius rr (a flange or a stage joint).
@@ -272,9 +299,9 @@ public final class GasTurbineMesh extends ModelMesh {
         // raised door panel in the brighter red, a cable gland on its front.
         float tu = layout.terminalU(), bx0 = sx + rs * 0.55F, bx1 = layout.walkwayX() - 0.5F;
         float top = Math.max(BASE + 12.0F, Math.min(sy, BASE + 18.0F));
-        cbox(bx0, BASE, tu - 6.0F, bx1, top, tu + 6.0F, Paint.FE_DARK, Paint.FE_DARK, null, SKIP_DOWN);
-        cbox(bx1, BASE + 2.0F, tu - 4.5F, bx1 + 0.4F, top - 2.0F, tu + 4.5F, Paint.FE, Paint.FE_LIT, Paint.FE_DARK, SKIP_NEG_X);
-        cbox(bx0 - 0.5F, top, tu - 6.5F, bx1 + 0.5F, top + 1.0F, tu + 6.5F, Paint.FE, Paint.FE_LIT, Paint.FE_DARK, 0);
+        cbox(bx0, BASE, tu - 6.0F, bx1, top, tu + 6.0F, Paint.RED_PLAIN, Paint.RED_PLAIN, null, SKIP_DOWN);
+        cbox(bx1, BASE + 2.0F, tu - 4.5F, bx1 + 0.4F, top - 2.0F, tu + 4.5F, Paint.RED_PLAIN, Paint.RED_PLAIN, Paint.RED_PLAIN, SKIP_NEG_X);
+        cbox(bx0 - 0.5F, top, tu - 6.5F, bx1 + 0.5F, top + 1.0F, tu + 6.5F, Paint.RED_PLAIN, Paint.RED_PLAIN, Paint.RED_PLAIN, 0);
         solidBox(bx0, BASE, tu - 6.0F, bx1, top + 1.0F, tu + 6.0F);
     }
 
@@ -360,13 +387,12 @@ public final class GasTurbineMesh extends ModelMesh {
         int n = layout.canCount();
         float cu0 = b.u0() + 2.0F, cu1 = b.u1() - 1.5F, ring = circle + can + 1.6F, ringU = cu0 - 0.6F;
         float[] prev = null, first = null;
+        // The fuel manifold: a round ring, its safety yellow ramped across it as the other round parts are.
+        torusU(sx, sy, ringU, ring, 0.55F, 32, 6, Paint.Y_ROUND);
         for (int i = 0; i <= n; i++) {
             double a = 2.0 * Math.PI * i / n + Math.PI / n;
             float c = (float) Math.cos(a), s = (float) Math.sin(a);
             float[] pt = { sx + c * ring, sy + s * ring, ringU };
-            if (prev != null) {
-                pipe(0.55F, 4, Paint.Y, prev, pt);
-            }
             prev = pt;
             if (i == n) {
                 break;
@@ -380,7 +406,7 @@ public final class GasTurbineMesh extends ModelMesh {
             tube(p(f0[0], f0[1], f0[2]), p(f1[0], f1[1], f1[2]), can + 0.7F, PIPE, Paint.BANDED);
             tubeCap(p(f0[0], f0[1], f0[2]), p(f1[0], f1[1], f1[2]), can + 0.7F, PIPE, false, Paint.PLAIN, Paint.SHADE);
             tubeCap(p(f0[0], f0[1], f0[2]), p(f1[0], f1[1], f1[2]), can + 0.7F, PIPE, true, Paint.PLAIN, Paint.SHADE);
-            pipe(0.4F, 4, Paint.Y, pt, new float[] { f0[0], f0[1], f0[2] - 0.2F });
+            pipe(0.4F, 4, Paint.Y_ROUND, pt, new float[] { f0[0], f0[1], f0[2] - 0.2F });
             if (first == null) {
                 first = pt;
             }
@@ -392,9 +418,9 @@ public final class GasTurbineMesh extends ModelMesh {
         solidBox(mx0, BASE, fu - 5.0F, mx1, mtop, fu + 5.0F);
         float fx = mx0 + 2.0F, ringFront = sx + ring * 0.75F;
         float[] lowest = { Math.min(fx, ringFront), sy - ring * 0.66F, ringU };
-        pipe(0.6F, 4, Paint.Y, new float[] { fx, mtop, fu }, new float[] { fx, mtop + 2.0F, fu }, new float[] { fx, mtop + 2.0F, ringU },
+        pipe(0.6F, 4, Paint.Y_ROUND, new float[] { fx, mtop, fu }, new float[] { fx, mtop + 2.0F, fu }, new float[] { fx, mtop + 2.0F, ringU },
                 new float[] { lowest[0], Math.max(mtop + 2.0F, lowest[1]), ringU });
-        cbox(fx - 1.0F, mtop, fu - 1.5F, fx + 1.0F, mtop + 1.0F, fu + 1.5F, Paint.FE, Paint.FE_LIT, Paint.FE_DARK, 0);
+        cbox(fx - 1.0F, mtop, fu - 1.5F, fx + 1.0F, mtop + 1.0F, fu + 1.5F, Paint.RED_PLAIN, Paint.RED_PLAIN, Paint.RED_PLAIN, 0);
     }
 
     // The turbine: a 16-sided casing flaring from its inlet to its exhaust end, heat-blued, with flanges at both ends and
@@ -451,7 +477,7 @@ public final class GasTurbineMesh extends ModelMesh {
         cbox(x0 + 0.5F, 0.0F, c.u0(), x1 - 0.5F, BASE, l - 0.5F, Paint.STRAP, Paint.DECK, Paint.FOOTING, SKIP_UP);
         // The end face: the opening, and the flange round it.
         float ox0 = w * 0.22F, ox1 = w - w * 0.22F, oy0 = Math.max(BASE + 2.0F, h * 0.2F), oy1 = h * 0.78F;
-        cbox(ox0, oy0, end - 0.5F, ox1, oy1, end, Paint.DEEP, Paint.DEEP, Paint.DEEP, SKIP_NEG_U);
+        cbox(ox0, oy0, end - 0.5F, ox1, oy1, end, Paint.DEEP_PLAIN, Paint.DEEP_PLAIN, Paint.DEEP_PLAIN, SKIP_NEG_U);
         cbox(x0, BASE, end, x1, oy0, l, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
         cbox(x0, oy1, end, x1, top, l, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);
         cbox(x0, oy0, end, ox0, oy1, l, Paint.PLAIN, Paint.MID, Paint.SHADE, 0);

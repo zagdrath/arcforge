@@ -175,6 +175,7 @@ public final class ArcforgeGameTests {
         TESTS.put("mercury_roast_cinnabar", MercuryGameTests::roastCinnabar);
         TESTS.put("mercury_contact_process", MercuryGameTests::contactProcess);
         TESTS.put("mercury_amalgam_and_retort", MercuryGameTests::amalgamAndRetort);
+        TESTS.put("helium_from_uraninite_retort", MercuryGameTests::heliumRetort);
         TESTS.put("mercury_containment", MercuryGameTests::containment);
         TESTS.put("mercury_poisons", MercuryGameTests::mercuryPoisons);
         TESTS.put("mercury_vapour_lamp", MercuryGameTests::vapourLamp);
@@ -293,6 +294,7 @@ public final class ArcforgeGameTests {
         LARGE_TESTS.put("hrsg_forms", CombinedCycleGameTests::forms);
         LARGE_TESTS.put("hrsg_turbine_feeds_hrsg", CombinedCycleGameTests::turbineFeedsHrsg);
         LARGE_TESTS.put("hrsg_single_pressure", CombinedCycleGameTests::singlePressure);
+        LARGE_TESTS.put("hrsg_single_pressure_unconnected", CombinedCycleGameTests::singlePressureUnconnected);
         LARGE_TESTS.put("hrsg_duct_firing", CombinedCycleGameTests::ductFiring);
         TESTS.put("gas_turbine_exhaust_through_pressurized_conduit", GasTurbineGameTests::exhaustThroughPressurizedConduit);
         TESTS.put("throttle_lever_drives_gas_turbine", GasTurbineGameTests::throttleLeverDrivesTurbine);

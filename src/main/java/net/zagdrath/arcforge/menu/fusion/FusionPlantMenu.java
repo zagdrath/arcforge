@@ -42,7 +42,7 @@ public class FusionPlantMenu extends MachineMenu {
     private final FusionPlantBlockEntity.Kind kind;
 
     public static FusionPlantMenu client(FusionPlantBlockEntity.Kind kind, int containerId, Inventory inventory, RegistryFriendlyByteBuf extraData) {
-        return new FusionPlantMenu(kind, containerId, inventory, extraData.readBlockPos(), FusionPlantBlockEntity.clientItems(),
+        return new FusionPlantMenu(kind, containerId, inventory, extraData.readBlockPos(), FusionPlantBlockEntity.clientItems(kind),
                 WideIntContainerData.client(DATA_VALUES));
     }
 
