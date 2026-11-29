@@ -236,6 +236,7 @@ Chemistry · The Chemical Reactor, acids and plastics · gate: arcforge_steelmak
 The Electrolyzer and the Chemical Reactor: hydrogen and oxygen, acids and leaching, plastics from oil, carbon capture and synthetic fuel from Syngas.
 
 - ★ **Electrolyzer** `electrolyzer`: Make Hydrogen; Make Oxygen. After: arcforge_steelmaking/hardened_alloy. Rewards: 2× Wrought Pressurized Cylinder, 6 lvl
+- **Electrolysis in Bulk** `electrolyzing_array`: Form an Electrolyzing Array. After: electrolyzer. Rewards: 1× Hardened Pressurized Cylinder, 10 lvl
 - ★ **Chemical Reactor** `chemical_reactor`: Place Chemical Reactor. After: arcforge_steelmaking/hardened_alloy. Rewards: 1× Hardened Fluid Tank, 8 lvl
 - **Sulfuric Acid** `sulfuric_acid`: Make Sulfuric Acid. After: chemical_reactor. Rewards: 16× Sulfur Dust, 5 lvl
 - ★ **Leaching** `leaching`: Leach a raw ore; Precipitate a dust. After: sulfuric_acid. Rewards: 2× Sulfuric Acid Bucket, 8 lvl

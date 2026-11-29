@@ -97,6 +97,15 @@ public abstract class ModelMesh {
         // The same sheet's grained materials, plated at 1:1 with their own edges (see Steel): copper, graphite, safety
         // yellow, FE red and soot black (the dark of an opening). Flat tones as fallbacks off a large model.
         CU_PLAIN(40, 384), GR_PLAIN(36, 384), Y_PLAIN(52, 24), FE_PLAIN(52, 0), SOOT_PLAIN(44, 384),
+        // The Electrolyzing Array's sheet only (tools/electrolyzing_array_sheet_gen.py: the Arcforge Furnace Array's sheet,
+        // rows 0-735, and rows 736-959): porcelain (the busbars' insulators), hydrogen's pale blue (its separator's marker
+        // band) and a neutral pale grey (the other separator's band and the electrolyzer's tinted parts, tinted in code by
+        // the gas it holds) as grained materials (rows 736-927, a block of 64 rows each, as the furnace's), their ramps (rows
+        // 928-951, laid out as RAMPS) and flat tones (row 952: porcelain, hydrogen blue, the marker grey, a bubble's white).
+        // PORCELAIN, H2_ROUND and MARKER mark round parts that carry those ramps.
+        PO_PLAIN(0, 952), H2_PLAIN(4, 952), MK_PLAIN(8, 952), BUBBLE(12, 952),
+        PO_RAMPS(0, 928, 104, 8, Kind.TILED), H2_RAMPS(0, 936, 104, 8, Kind.TILED), MK_RAMPS(0, 944, 104, 8, Kind.TILED),
+        PORCELAIN(0, 0, 0, 0, Kind.BANDED), H2_ROUND(0, 0, 0, 0, Kind.BANDED), MARKER(0, 0, 0, 0, Kind.BANDED),
         SIDING(0, 360), Y_LIT(48, 24), Y(52, 24), Y_DARK(56, 24), TEAL_LIT(60, 24), TEAL(64, 24), TEAL_DARK(68, 24), TEAL_PLAIN(64, 24),
         PLATE(0, 8, 16, 16, true, Cuts.SPLIT, Cuts.CORNERS),
         PLAIN(16, 8, 16, 16, false, Cuts.SPLIT_PLAIN, Cuts.EDGES),
@@ -513,7 +522,9 @@ public abstract class ModelMesh {
             }
         }
         Paint p = paint.kind == Kind.BANDED ? (paint == Paint.ENAMEL ? Paint.EN_FACE : paint == Paint.Y_ROUND ? Paint.Y
-                : paint == Paint.GRAPHITE ? Paint.GRAPHITE_FACE : paint == Paint.COPPER ? Paint.COPPER_FACE : Paint.FACE) : paint;
+                : paint == Paint.GRAPHITE ? Paint.GRAPHITE_FACE : paint == Paint.COPPER ? Paint.COPPER_FACE
+                : paint == Paint.PORCELAIN ? Paint.PO_PLAIN : paint == Paint.H2_ROUND ? Paint.H2_PLAIN : paint == Paint.MARKER ? Paint.MK_PLAIN
+                : Paint.FACE) : paint;
         // A large model stretches nothing: a panel not plated (the FE band) drops to its flat colour.
         while (p.kind == Kind.PANEL && (modules && !glass || w < p.least(true) || h < p.least(false) || p.riveted && Math.min(w, h) < 9.0F)) {
             p = p.fallback();
@@ -591,7 +602,12 @@ public abstract class ModelMesh {
         GRAPHITE(0, 480, 116, 61, 116, 541, 0, 480, 61),
         AF_YELLOW(0, 544, 116, 61, 116, 605, 0, 544, 61),
         FE_RED(0, 608, 116, 61, 116, 669, 0, 608, 61),
-        SOOT(0, 672, 116, 61, 116, 733, 0, 672, 61);
+        SOOT(0, 672, 116, 61, 116, 733, 0, 672, 61),
+        // The Electrolyzing Array's sheet only (tools/electrolyzing_array_sheet_gen.py): porcelain, hydrogen's pale blue and
+        // the neutral marker grey, laid out as the furnace's materials from row 736.
+        PORCELAIN(0, 736, 116, 61, 116, 797, 0, 736, 61),
+        H2_BLUE(0, 800, 116, 61, 116, 861, 0, 800, 61),
+        NEUTRAL(0, 864, 116, 61, 116, 925, 0, 864, 61);
 
         final int fieldX, fieldY, fieldW, fieldH, edgeColumn, edgeRow, rivetX;
         // Where its edge columns start and how tall they are (EDGE_COLUMN_Y and 64 for the shared ones).
@@ -651,6 +667,9 @@ public abstract class ModelMesh {
             case Y_PLAIN -> new Plating(Steel.AF_YELLOW, false, false);
             case FE_PLAIN -> new Plating(Steel.FE_RED, false, false);
             case SOOT_PLAIN -> new Plating(Steel.SOOT, false, false, false);
+            case PO_PLAIN -> new Plating(Steel.PORCELAIN, false, false);
+            case H2_PLAIN -> new Plating(Steel.H2_BLUE, false, false);
+            case MK_PLAIN -> new Plating(Steel.NEUTRAL, false, false);
             case ENAMEL, EN_FACE -> Math.max(w, h) > FLAT_MOST ? new Plating(Steel.ENAMEL, false, false) : null;
             default -> null;
         };
@@ -1097,7 +1116,8 @@ public abstract class ModelMesh {
         // the Hardened heat-blue its own (the Gas Turbine Array's sheet).
         Paint ramps = side == Paint.ENAMEL ? Paint.EN_RAMPS : side == Paint.HARDENED ? Paint.HARD_RAMPS
                 : side == Paint.Y_ROUND ? Paint.Y_RAMPS : side == Paint.GRAPHITE ? Paint.GRAPHITE_RAMPS
-                : side == Paint.COPPER ? Paint.COPPER_RAMPS : Paint.RAMPS;
+                : side == Paint.COPPER ? Paint.COPPER_RAMPS : side == Paint.PORCELAIN ? Paint.PO_RAMPS
+                : side == Paint.H2_ROUND ? Paint.H2_RAMPS : side == Paint.MARKER ? Paint.MK_RAMPS : Paint.RAMPS;
         boolean flipped = dot(cross(sub(p2, p0), sub(p3, p1)), out) < 0;
         if (fw >= 3.0F && length < fw) {
             // A band wider round than it is long (a flange, a ring): its width is its length, so the ramp runs across
@@ -1210,6 +1230,9 @@ public abstract class ModelMesh {
     // The lit and shaded halves of a cap closing a tube painted side: its own colour, so a joint never shows a steel end.
     static Paint capLit(Paint side) {
         return switch (side) {
+            case PORCELAIN, PO_PLAIN -> Paint.PO_PLAIN;
+            case H2_ROUND, H2_PLAIN -> Paint.H2_PLAIN;
+            case MARKER, MK_PLAIN -> Paint.MK_PLAIN;
             case Y, Y_LIT, Y_DARK, Y_ROUND -> Paint.Y;
             case ENAMEL, EN_PLAIN, EN_FACE -> Paint.EN_PLAIN;
             case TEAL, TEAL_LIT, TEAL_DARK, TEAL_PLAIN -> Paint.TEAL_PLAIN;
@@ -1219,6 +1242,9 @@ public abstract class ModelMesh {
 
     static Paint capShade(Paint side) {
         return switch (side) {
+            case PORCELAIN, PO_PLAIN -> Paint.PO_PLAIN;
+            case H2_ROUND, H2_PLAIN -> Paint.H2_PLAIN;
+            case MARKER, MK_PLAIN -> Paint.MK_PLAIN;
             case Y, Y_LIT, Y_DARK, Y_ROUND -> Paint.Y_DARK;
             case ENAMEL, EN_PLAIN, EN_FACE -> Paint.EN_PLAIN;
             case TEAL, TEAL_LIT, TEAL_DARK, TEAL_PLAIN -> Paint.TEAL_PLAIN;
@@ -1236,6 +1262,9 @@ public abstract class ModelMesh {
         }
         if (marker == Paint.GRAPHITE || marker == Paint.COPPER) {
             return marker == Paint.GRAPHITE ? Paint.GRAPHITE_FACE : Paint.COPPER_FACE;
+        }
+        if (marker == Paint.PORCELAIN || marker == Paint.H2_ROUND || marker == Paint.MARKER) {
+            return marker == Paint.PORCELAIN ? Paint.PO_PLAIN : marker == Paint.H2_ROUND ? Paint.H2_PLAIN : Paint.MK_PLAIN;
         }
         return marker == Paint.CASING ? STRIPS[tone] : marker == Paint.HARDENED ? HARD[tone] : TONES[tone];
     }

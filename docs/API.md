@@ -267,6 +267,7 @@ or `REJECTED` (it can't be changed right now). `succeeded()` is true for the fir
 | Machine | Option id | Type |
 |---|---|---|
 | Electrolyzer | `vent_hydrogen`, `vent_oxygen` | Boolean |
+| Electrolyzing Array | `vent_hydrogen`, `vent_oxygen` | Boolean: vent the primary (Hydrogen) or the secondary gas |
 | Hydrothermal Carbonizer | `discard_water` | Boolean |
 | Vacuum Collector | `range` | Integer, 1 to 16; values above the server's configured maximum are `REJECTED` |
 | Arc Quarry | `running` | Boolean: start/resume or stop, like its Start/Stop button |
@@ -304,6 +305,8 @@ returns `REJECTED` for any other value). They are fixed-point, as below:
 | Arcforge Furnace Array | `temperature` | The bath, °C (20 cold) |
 | Arcforge Furnace Array | `max_temperature` | The hottest it gets, °C (its `maxHeat`) |
 | Arcforge Furnace Array | `working_lanes` | Lanes smelting or recycling now (0 to 3) |
+| Electrolyzing Array | `working_lanes` | Lanes splitting now (0 to 3) |
+| Electrolyzing Array | `batch_cost` | FE one batch of the input's recipe costs now (at least the floor) |
 
 The Fusion Reactor's tanks are, in order, Water or Helium (input), Hot Coolant or Hot Helium (output), Lead-Lithium (input), Hot Lead-Lithium
 (output), Liquid Helium and Liquid Nitrogen (inputs). The Cryogenic Plant has its gas in and its liquid out, the
@@ -315,6 +318,12 @@ The Arcforge Furnace Array (`arcforge:arcforge_furnace_array`) reports its three
 by lane (metal, two additives, result, slag: the first three inputs, the last two outputs), then the shared coke slot (an
 input: coke is only ever a reagent there). Its tanks are its Oxygen (input) and its banked Liquid Experience
 (output).
+
+The Electrolyzing Array (`arcforge:electrolyzing_array`) reports its three lanes' progress as one: the FE paid into the
+busiest lane's batch over the batch's cost. It has no machine slots (only upgrades). Its tanks are, in order, its input
+(water, Brine...), the primary gas (Hydrogen, or Deuterium), the secondary gas (Oxygen, Chlorine or Fluorine) and the
+liquid by-product (Lye). Its ports can only be set in its fitted bays, each in its one mode: `setPort` anywhere else, or in another mode, returns
+`REJECTED`.
 
 ### `MachineStatistics` (`api.machine.status`)
 

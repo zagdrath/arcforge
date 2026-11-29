@@ -234,9 +234,15 @@ public class WrenchItem extends Item {
             tell(context.getPlayer(), Component.translatable("message.arcforge.wrench.link_locked"));
             return InteractionResult.SUCCESS;
         }
+        java.util.List<SideMode> bay = controller.portModesAt(pos, face);
+        if (bay != null && bay.isEmpty()) {
+            // A structure with fitted bays: ports go only on its flanges.
+            tell(context.getPlayer(), Component.translatable("message.arcforge.wrench.not_bay"));
+            return InteractionResult.SUCCESS;
+        }
         SideMode current = MultiblockPorts.get(level, pos, face);
         if (change) {
-            SideMode next = MultiblockPorts.next(controller, current, false);
+            SideMode next = MultiblockPorts.next(controller, pos, face, current, false);
             MultiblockPorts.set(level, controller, pos, next, face);
             tell(context.getPlayer(), Component.translatable("message.arcforge.wrench.port_set", portName(controller, next)));
         } else {

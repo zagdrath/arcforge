@@ -5,6 +5,7 @@
 
 package net.zagdrath.arcforge.multiblock;
 
+import java.util.List;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
@@ -102,6 +103,13 @@ public interface MultiblockController extends ConfigurableMachine {
 
     // A port was set or cleared (the capabilities round the structure have been refreshed already).
     default void onPortsChanged() {}
+
+    // The modes a port on this outer face may take, or null when a port may go on any face in any allowed mode. A
+    // structure with fitted bays (the Electrolyzing Array) gives its bay's mode on a bay's face and an empty list on
+    // every other face, so the Wrench, Settings Cards and the machine control API can only set its bays.
+    default @Nullable List<SideMode> portModesAt(BlockPos pos, Direction face) {
+        return null;
+    }
 
     // Where a port for one side of the structure goes by default: the middle of it.
     default @Nullable BlockPos defaultPortPos(Level level, Direction side) {

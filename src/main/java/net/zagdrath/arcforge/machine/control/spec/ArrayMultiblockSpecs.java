@@ -93,6 +93,29 @@ public final class ArrayMultiblockSpecs {
                         be -> lane -> be.getTotal(lane)))
                 .build());
 
+        // The Electrolyzing Array: no machine slots (only upgrades), its input and three product tanks, its vents, and its
+        // lanes' progress as FE paid of each batch's cost.
+        MachineControls.register(ModBlockEntityTypes.ELECTROLYZING_ARRAY.get(),
+                MachineControlSpec.builder(net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity.class)
+                        .primary(net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::isFormed)
+                        .energy(EnergyRole.CONSUMER, net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getEnergy,
+                                net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getUsage)
+                        .items(net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getItems, null)
+                        .tank(SlotRole.INPUT, net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getInput)
+                        .tank(SlotRole.OUTPUT, net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getPrimary)
+                        .tank(SlotRole.OUTPUT, net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getSecondary)
+                        .tank(SlotRole.OUTPUT, net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getLiquid)
+                        .fluidAutomation(be -> be.getFluidHandler(null))
+                        .reading("working_lanes", net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::workingLanes)
+                        .reading("batch_cost", net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::getCost)
+                        .progress(lanes(net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity.LANES, be -> lane -> be.getSpent(lane),
+                                be -> lane -> be.getLaneCost(lane)))
+                        .booleanOption("vent_hydrogen", net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::isVentingPrimary,
+                                (be, on) -> be.setVenting(true, on))
+                        .booleanOption("vent_oxygen", net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::isVentingSecondary,
+                                (be, on) -> be.setVenting(false, on))
+                        .build());
+
         // Item inputs go to the lane holding the fewest, fluid inputs through the router, as from input ports.
         MachineControls.register(ModBlockEntityTypes.CHEMICAL_REACTOR_ARRAY.get(), MachineControlSpec.builder(ChemicalReactorArrayBlockEntity.class)
                 .primary(ChemicalReactorArrayBlockEntity::isFormed)

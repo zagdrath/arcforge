@@ -11,6 +11,13 @@ ch.q("electrolyzer", "Electrolyzer", "electrolyzer",
      [produced(fluid="hydrogen", icon="electrolyzer", label="Make Hydrogen"), produced(fluid="oxygen", icon="electrolyzer", label="Make Oxygen")],
      rewards=[item("wrought_pressurized_cylinder", 2), xp(6)], frame="goal", items=["electrolyzer"])
 
+ch.q("electrolyzing_array", "Electrolysis in Bulk", "electrolyzing_array_casing",
+     "Copper plates, glass, Hardened Alloy and an Electrolyzer make four casings; a solid 3x3x3 of them is an alkaline "
+     "electrolysis plant running every Electrolyzer recipe in three lanes. About 15.7 mB/t of Hydrogen on 24,600 FE/t: faster, "
+     "never cheaper. Ports go only in its fitted bays.",
+     [formed("electrolyzing_array", icon="electrolyzing_array_casing", label="Form an Electrolyzing Array")], deps=["electrolyzer"],
+     rewards=[item("hardened_pressurized_cylinder", 1), xp(10)], items=["electrolyzing_array_casing"])
+
 ch.q("chemical_reactor", "Chemical Reactor", "chemical_reactor",
      "Hardened Alloy, glass, Hardened Fluid Tanks, nickel plates and a thermocouple: three item and three fluid inputs. "
      "Acids, leaching and precipitating, plastics, fertilizer, lithium and every step of uranium chemistry run through it. "

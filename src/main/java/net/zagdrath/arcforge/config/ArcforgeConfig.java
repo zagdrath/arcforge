@@ -2720,6 +2720,50 @@ public class ArcforgeConfig {
     }
 
     static {
+        BUILDER.comment("Electrolyzing Array: a solid 3x3x3 that does the Electrolyzer's work in bulk, running every arcforge:electrolyzing",
+                "recipe in three lanes that share its tanks. A batch costs what the Electrolyzer charges (the recipe's energy, cut by",
+                "Energy upgrades but never below the electrolysis floor, electrolyzer.balanceSafetyFactor): the array is faster, never",
+                "cheaper. Ports go only in its fitted bays.")
+                .push("electrolyzingArray");
+    }
+
+    public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_ENERGY_CAPACITY = BUILDER
+            .comment("Internal FE buffer size.")
+            .defineInRange("energyCapacity", 200_000, 1_000, 1_000_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_MAX_INPUT = BUILDER
+            .comment("Most FE/t its Energy bay takes in. Three lanes at energyPerTickPerLane draw 24,576 FE/t; with Speed upgrades they",
+                    "draw more than this lets in, so raise it to let them run flat out (8 Speed upgrades: 393,216).")
+            .defineInRange("maxEnergyInput", 32_768, 1, 1_000_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_ENERGY_PER_TICK_PER_LANE = BUILDER
+            .comment("FE/t each working lane pays into its batch (Speed upgrades draw it 2^(n/2) times as fast). A batch takes",
+                    "its cost / this ticks: on water at the default floor (314,087 FE a batch) the three lanes make about 15.7 mB/t of",
+                    "Hydrogen and 7.8 of Oxygen.")
+            .defineInRange("energyPerTickPerLane", 8_192, 1, 100_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_INPUT_CAPACITY = BUILDER
+            .comment("The input tank (water, Brine, Heavy Water...), in mB.")
+            .defineInRange("inputTankCapacity", 32_000, 1_000, 100_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_GAS_CAPACITY = BUILDER
+            .comment("Each gas tank (the primary gas: Hydrogen or Deuterium; the secondary: Oxygen, Chlorine or Fluorine), in mB. A full",
+                    "one stops the array unless its vent is on.")
+            .defineInRange("gasTankCapacity", 64_000, 1_000, 100_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_LIQUID_CAPACITY = BUILDER
+            .comment("The liquid by-product's tank (Lye, Potassium Hydroxide Solution), in mB. It can't be vented: a full one stops it.")
+            .defineInRange("liquidTankCapacity", 16_000, 1_000, 100_000_000);
+
+    public static final ModConfigSpec.IntValue ELECTROLYZING_ARRAY_OUTPUT_RATE = BUILDER
+            .comment("Most mB/t each of its Hydrogen, secondary gas and Output bays pushes out (they always push).")
+            .defineInRange("outputRate", 4_000, 1, 1_000_000);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
         BUILDER.comment("Distillation Array: a refinery column 2x2 or 3x3 across and 4 to 16 tall that splits creosote and Crude Oil",
                 "into fractions with heat. Recipes are data-driven (arcforge:distilling) and set what each height makes. The feed rate,",
                 "heat buffer and tanks scale with the column: the rate and heat buffer by its cross-section (a 3x3 x2.25) and height",

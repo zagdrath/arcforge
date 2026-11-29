@@ -79,6 +79,7 @@ public final class MultiblockBlueprints {
                 carbonizer(),
                 arcforgeFurnace(),
                 cube("arcforge_furnace_array", ModBlocks.ARCFORGE_FURNACE_ARRAY_CASING.get()),
+                cube("electrolyzing_array", ModBlocks.ELECTROLYZING_ARRAY_CASING.get()),
                 steamBoilerArray(),
                 steamTurbineArray(),
                 nuclearSteamTurbine(),

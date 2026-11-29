@@ -86,6 +86,26 @@ public final class MultiblockPorts {
                 && holder.holdsPorts(level.getBlockState(pos)) && !outerFaces(controller, pos).isEmpty();
     }
 
+    // Whether this outer face of pos may hold a port at all (a structure with fitted bays allows only its bays).
+    public static boolean canHoldFace(Level level, MultiblockController controller, BlockPos pos, Direction face) {
+        List<SideMode> modes = controller.portModesAt(pos, face);
+        return canHold(level, controller, pos) && (modes == null || !modes.isEmpty());
+    }
+
+    // The mode after current on this face: its bay's modes (wrapping through NONE), or the structure's allowed modes.
+    public static SideMode next(MultiblockController controller, BlockPos pos, Direction face, SideMode current, boolean backward) {
+        List<SideMode> bay = controller.portModesAt(pos, face);
+        if (bay == null) {
+            return next(controller, current, backward);
+        }
+        List<SideMode> allowed = new ArrayList<>(bay);
+        allowed.remove(SideMode.NONE);
+        allowed.addFirst(SideMode.NONE);
+        int index = allowed.indexOf(current);
+        int step = backward ? allowed.size() - 1 : 1;
+        return allowed.get(index < 0 ? 0 : (index + step) % allowed.size());
+    }
+
     // The mode after current in the structure's allowed modes (wrapping through NONE).
     public static SideMode next(MultiblockController controller, SideMode current, boolean backward) {
         List<SideMode> allowed = new ArrayList<>(controller.getAllowedSideModes());
@@ -102,6 +122,11 @@ public final class MultiblockPorts {
     public static void set(Level level, MultiblockController controller, BlockPos pos, SideMode mode, Direction face) {
         if (isLinkFace(controller, pos, face) || mode == SideMode.MACHINE_LINK) {
             // Locked while its Link Conduit is there (see MachineLinks).
+            return;
+        }
+        List<SideMode> bay = controller.portModesAt(pos, face);
+        if (bay != null && mode != SideMode.NONE && !bay.contains(mode)) {
+            // Not this face's bay (or no bay at all): a structure with fitted bays takes ports only there.
             return;
         }
         if (PortStore.set(level, pos, faces(level, pos).with(face, mode))) {

@@ -90,6 +90,7 @@
         "mercury",
         "silica",
         "electrolyzer",
+        "electrolyzing_array",
         "carbon_capture",
         "syngas",
         "chlor_alkali",

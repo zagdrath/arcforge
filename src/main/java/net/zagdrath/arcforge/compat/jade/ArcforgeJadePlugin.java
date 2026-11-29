@@ -98,6 +98,7 @@ public class ArcforgeJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(SteamCycleProvider.INSTANCE, net.zagdrath.arcforge.blockentity.multiblock.SteamBoilerArrayBlockEntity.class);
         registration.registerBlockDataProvider(GasTurbineProvider.INSTANCE, GasTurbineArrayBlockEntity.class);
         registration.registerBlockDataProvider(ArcforgeFurnaceArrayProvider.INSTANCE, net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity.class);
+        registration.registerBlockDataProvider(ElectrolyzingArrayProvider.INSTANCE, net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity.class);
         registration.registerBlockDataProvider(MeterProviders.Meter.INSTANCE, net.zagdrath.arcforge.blockentity.logistics.MeterBlockEntity.class);
         registration.registerBlockDataProvider(MeterProviders.Chargepad.INSTANCE, net.zagdrath.arcforge.blockentity.logistics.ChargepadBlockEntity.class);
         registration.registerBlockDataProvider(MeterProviders.MercuryLamp.INSTANCE, net.zagdrath.arcforge.blockentity.logistics.MercuryVapourLampBlockEntity.class);
@@ -259,6 +260,7 @@ public class ArcforgeJadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(SteamCycleProvider.Client.INSTANCE, net.zagdrath.arcforge.block.multiblock.SteamBoilerArrayCasingBlock.class);
         registration.registerBlockComponent(GasTurbineProvider.Client.INSTANCE, GasTurbineArrayCasingBlock.class);
         registration.registerBlockComponent(ArcforgeFurnaceArrayProvider.Client.INSTANCE, net.zagdrath.arcforge.block.multiblock.ArcforgeFurnaceArrayCasingBlock.class);
+        registration.registerBlockComponent(ElectrolyzingArrayProvider.Client.INSTANCE, net.zagdrath.arcforge.block.multiblock.ElectrolyzingArrayCasingBlock.class);
         registration.registerBlockComponent(MeterProviders.Meter.Client.INSTANCE, net.zagdrath.arcforge.block.logistics.MeterBlock.class);
         registration.registerBlockComponent(MeterProviders.Chargepad.Client.INSTANCE, net.zagdrath.arcforge.block.logistics.ChargepadBlock.class);
         registration.registerBlockComponent(MeterProviders.MercuryLamp.Client.INSTANCE, net.zagdrath.arcforge.block.logistics.MercuryVapourLampBlock.class);

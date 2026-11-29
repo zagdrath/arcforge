@@ -22,10 +22,24 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, renewable amethyst, and the Arcforge Furnace Array with gear recycling).
+Suggested version: **2.11.0** (minor: nine natural stones and Quicklime, stone chemistry, combined-cycle power, the Battery Curios slot, renewable amethyst, the Arcforge Furnace Array with gear recycling, and the Electrolyzing Array).
 
 ### Added
 
+- **Electrolyzing Array**: a solid 3x3x3 of the new Electrolyzing Array Casings (Hardened; four from copper plates,
+  glass, Hardened Alloy and an Electrolyzer) that does the Electrolyzer's work in bulk. It runs every
+  `arcforge:electrolyzing` recipe in three lanes sharing one input tank, one Hydrogen tank, one tank for the second gas
+  and one liquid tank, each lane paying its batch at up to 8,192 FE/t: on water about 15.7 mB/t of Hydrogen and 7.8 of
+  Oxygen for about 24,600 FE/t. A batch never costs less than the Electrolyzer charges or the electrolysis floor, Energy
+  upgrades or not: faster, never cheaper. Vents under its gas tanks, as the Electrolyzer's. Config section
+  `electrolyzingArray`. Formed, it's drawn as one solid machine filling its cube (a plinth, the cell stack with a
+  window and copper busbars on porcelain, two gas holders with sight strips and the rectifier cabinet), the electrolyte
+  and bubbles showing while it runs. Ports go only in its fitted bays (Input, Energy, Hydrogen, the second
+  gas, Output), and a new array has one in each. GUI, Jade, JEI (as an Electrolyzing station), the machine control API
+  (`vent_hydrogen`, `vent_oxygen`, `working_lanes`, `batch_cost`), a Handbook entry and a quest after the Electrolyzer.
+- Multiblocks can have **fitted bays**: a structure may say which faces take a port and in which mode
+  (`MultiblockController.portModesAt`). The Wrench, Settings Cards and the machine control API refuse a port anywhere
+  else; the Wrench says "Not a bay".
 - The Wrench's **Rotate** mode turns a formed Gas Turbine Array or Heat Recovery Steam Generator round: right-click
   swaps its ends (the turbine's intake and exhaust, the HRSG's hot and cold ends), sneak-right-click moves its front
   (walkway or ladder side) to the other long side. It's kept as your choice when the structure forms again, and the

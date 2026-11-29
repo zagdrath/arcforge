@@ -499,6 +499,15 @@ public final class ModBlocks {
             ArcforgeFurnacePortBlock::new,
             p -> furnaceBrickProperties(p).lightLevel(state -> state.getValue(ArcforgeFurnacePortBlock.LIT) ? 9 : 0));
 
+    // The Electrolyzing Array: a solid 3x3x3 that does the Electrolyzer's work in bulk (see ElectrolyzingArrayCasingBlock).
+    // Only the rectifier's screen glows (drawn full-bright); the casings give off no light.
+    public static final DeferredBlock<net.zagdrath.arcforge.block.multiblock.ElectrolyzingArrayCasingBlock> ELECTROLYZING_ARRAY_CASING =
+            BLOCKS.registerBlock("electrolyzing_array_casing", net.zagdrath.arcforge.block.multiblock.ElectrolyzingArrayCasingBlock::new,
+                    p -> p.mapColor(MapColor.METAL)
+                            .strength(3.5F, 6.0F)
+                            .requiresCorrectToolForDrops()
+                            .sound(SoundType.METAL));
+
     // The Arcforge Furnace Array: a solid 3x3x3 electric arc furnace (see ArcforgeFurnaceArrayCasingBlock). It gives off no light:
     // only the slag door's slot glows (drawn full-bright), so the rest of the model keeps the world's light.
     public static final DeferredBlock<net.zagdrath.arcforge.block.multiblock.ArcforgeFurnaceArrayCasingBlock> ARCFORGE_FURNACE_ARRAY_CASING =

@@ -1,0 +1,92 @@
+{
+  "variants": {
+    "facing=north,lit=false,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=north,lit=false,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=north,lit=false,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=north,lit=true,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=north,lit=true,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=north,lit=true,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=east,lit=false,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=east,lit=false,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=east,lit=false,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=east,lit=true,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=east,lit=true,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=east,lit=true,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=south,lit=false,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=south,lit=false,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=south,lit=false,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=south,lit=true,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=south,lit=true,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=south,lit=true,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=west,lit=false,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=west,lit=false,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=west,lit=false,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=west,lit=true,part=none": {
+      "model": "arcforge:block/electrolyzing_array/casing"
+    },
+    "facing=west,lit=true,part=center": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    },
+    "facing=west,lit=true,part=other": {
+      "type": "arcforge:ported",
+      "model": "arcforge:block/electrolyzing_array/hidden"
+    }
+  }
+}

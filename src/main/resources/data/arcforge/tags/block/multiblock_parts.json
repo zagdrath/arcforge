@@ -11,6 +11,7 @@
     "arcforge:distillation_array_controller",
     "arcforge:induction_furnace_array_casing",
     "arcforge:arcforge_furnace_array_casing",
+    "arcforge:electrolyzing_array_casing",
     "arcforge:metal_pressing_array_casing",
     "arcforge:pressure_glass",
     "arcforge:solar_collector",

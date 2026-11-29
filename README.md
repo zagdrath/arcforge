@@ -746,6 +746,27 @@ it; switch on the vent under that tank in its GUI and the gas that doesn't fit i
 carries Chlorine too) and the tertiary its 8,000 mB liquid tank, which empties through Output faces (the bottom by
 default).
 
+**Electrolyzing Array** (Hardened). The Electrolyzer in bulk: a solid 3×3×3 cube of Electrolyzing Array Casings (four from
+copper plates, glass, Hardened Alloy and an Electrolyzer) that runs every `arcforge:electrolyzing` recipe in three lanes.
+Formed, it's one solid machine filling its cube: a plinth, the cell stack across the front with a window into it and
+copper busbars on porcelain over its top, and at the back the hydrogen and oxygen holders (a sight strip down each one's
+back, a band in its gas's colour) and the rectifier cabinet with its screen.
+
+- **Lanes:** three, sharing one input tank (32,000 mB), one Hydrogen tank and one tank for the second gas (64,000 mB each)
+  and one liquid tank (16,000 mB). All three split what the input tank holds, each claiming a batch as it starts.
+- **Speed and cost:** each lane pays its batch at up to 8,192 FE/t (`energyPerTickPerLane`), about 24,600 FE/t in all.
+  A batch costs what the Electrolyzer charges for it, never below the floor (below), even with 8 Energy upgrades: on
+  water about 15.7 mB/t of Hydrogen and 7.8 of Oxygen, at about 1,570 FE per mB of Hydrogen. It's faster, never cheaper.
+  Speed upgrades make each lane draw 2^(n/2) as fast; its Energy bay takes `maxEnergyInput` (32,768 FE/t) at most, so
+  raise that to run them flat out.
+- **Bays:** ports go only where the model has a flange for one, each in its own mode, and a new array has one in every
+  bay: Input on the plinth's left side, Energy at the red terminal panel on the plinth's back, Hydrogen and the second
+  gas on the holders' caps (top), Output (Lye) on the plinth's front. A bay without a port shows a blind
+  flange; the Wrench sets or clears a bay's port and refuses a port anywhere else. Its products always push out.
+- **Vents:** a full gas tank stops it unless the vent under that tank is on, which releases the overflow (a wisp from
+  the holder's cap). The liquid can't be vented.
+- Config: `electrolyzingArray`.
+
 **Hydrogen is a battery, not a power source.** Burnt in a Fuel Burner it gives 60 HU per mB at up to 1,400°C.
 The Electrolyzer never charges less than 1.25× (`balanceSafetyFactor`) the most FE the best heat-to-FE setup
 could get back from what it makes, worked out from the live config and data maps (every Heat upgrade in the

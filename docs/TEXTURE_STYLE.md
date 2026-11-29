@@ -438,7 +438,7 @@ Array**, the **Nuclear Steam Turbine** (built that way, in the turbine enamel), 
 **Cracking Unit**, the **Steam Cracker**, the **Diesel Generator** and the **Flare Stack**'s stack). Their renderers shade
 each face as a block face turned its way is, so the models sit in the light like the blocks round them. The **Gas Turbine
 Array** is one now too (built that way, in a sand enamel: see "Gas Turbine Array model"), and so is the **Arcforge
-Furnace Array** (see "Arcforge Furnace Array model"). Still to bring into line: the **Industrial Water Intake**.
+Furnace Array** (see "Arcforge Furnace Array model") and the **Electrolyzing Array** (see "Electrolyzing Array model"). Still to bring into line: the **Industrial Water Intake**.
 
 ### Natural materials: ores, raw items, raw blocks, crystals (VANILLA texture language)
 
@@ -1186,6 +1186,55 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
 - **Loose casing** (`block/arcforge_furnace_array/casing`): the Arcforge Furnace Bricks framed in the array casings' steel
   edge (the Induction Furnace Array casing's frame and corner rivets), a 1 px shadow where the bricks meet it. The item
   uses the casing.
+
+## Electrolyzing Array model
+- Formed, the array's 27 casings draw nothing but their port plates (`electrolyzing_array/hidden`, the `arcforge:ported`
+  loader); collision stays full blocks. ElectrolyzingArrayRenderer draws, from the centre, the model from
+  ElectrolyzingArrayLayout, built by ElectrolyzingArrayMesh on its own sheet `block/electrolyzing_array/electrolyzer`
+  (128×960, `tools/electrolyzing_array_sheet_gen.py`). A large model ("Large model texturing"), a fixed 48 px cube turned
+  with the array's front (u from the back to the front, `ModelFrame.toward`).
+- **Form: one solid machine filling its cube,** as Mekanism's large machines and Immersive Engineering's multiblocks are
+  built. Its depth comes from stepped tiers, recesses and parts set into it, never from parts standing apart with empty
+  space between them. Keep it calm: big plain plates and a handful of focal details. (A first version as a skid of
+  separate vessels, pipes and a pump read as too busy and too empty, and was replaced.)
+- **Sheet:** the Arcforge Furnace Array's (rows 0–735: machine and generator steel, the steel ramps and tones, the screen
+  module, FE red, safety yellow, and its grained copper, graphite, yellow, FE red and soot), with:
+  - rows 736–927: three more grained materials, one 64-row block each, made as the furnace's (ModelMesh `Steel` PORCELAIN,
+    H2_BLUE, NEUTRAL; paints `PO_PLAIN`, `H2_PLAIN`, `MK_PLAIN`): porcelain `#5E5A52 … #F0EEE7` (the busbars' bushings),
+    hydrogen's pale blue `#2F4A66 … #C6E2F1` (its holder's marker band) and a neutral pale grey `#5A5C60 … #E6E7E9` (the
+    other holder's marker band, tinted in code by the gas its tank holds: rule "parts tinted in code use neutral greys");
+  - rows 928–951: their ramps (`PO_RAMPS`, `H2_RAMPS`, `MK_RAMPS`), laid out as the steel `RAMPS` row (unused by this
+    model, which has no round parts; kept for others);
+  - row 952, x 0–15: their flat tones (fallbacks off a large model) and `BUBBLE` `#EEF6FA`.
+- **No flat colours:** every face is plated in grain at 1:1, with its own edges where it's 4 px or more. Only the bubbles
+  (1 px) are a flat tone. Rivets only where they mean something (the stack's end plates, the rectifier); the plinth,
+  cell groups and holders are plain plates.
+- **Layout** (x across, +x on your right as you face the front):
+  - the toe (3 px in), and the plinth over the whole footprint, 14 px tall, 1 px in from the cube's faces, a DECK top; a
+    raised access panel on its front right of the drain bay, and the Energy bay's FE-red terminal panel on its back;
+  - the body on it, 2 px in from the cube's faces, in two rows;
+  - the cell stack across the front, from the plinth to 38 px: riveted end plates 2 px wide at each side, a pixel proud
+    on the front and top; three generator-steel ribs (1.5 px, half a pixel proud) splitting it into four cell groups, the
+    middle one split round the window's frame; the inspection window in the middle of its front, a plain frame half a
+    pixel proud round an opening recessed 2.5 px, its back `SOOT_PLAIN`, the glass at 1:1;
+  - on the stack's top: two copper busbars across (`CU_PLAIN`) on porcelain bushings at each end, through the terminal
+    box (riveted generator steel, an FE-red band round its top, a lid step);
+  - at the back: the hydrogen holder (left, to 45 px), the secondary gas's holder (middle, to 43 px) and the rectifier
+    cabinet (right, to 46 px), 2 px apart. Each holder: a plain box, a stepped cap (its gas bay sits on it), a marker
+    band half a pixel proud all round near its top (seen over the stack from the front), and a sight strip down its back
+    (a housing a pixel proud, an opening recessed 1.5 px, a dark back, the glass). The rectifier: riveted generator
+    steel, a lid step, louvre slats down its outer side, a bezel round its status screen on its front over the stack.
+- **Bays:** Input on the plinth's left side, Energy at the terminal panel (plinth, back), Hydrogen and the secondary gas
+  on the holders' caps (top), Output on the plinth's front under the window. A bay with a port gets the PLAIN collar
+  from the port in to the part; a bay without one shows its bare blind flange (a plain 8 px plate, up to 1 px proud).
+- **Running (drawn by the renderer):** the screen full-bright (`M_SCREEN`); the electrolyte behind the window and both
+  sight strips in the input fluid's own texture and tint, its level following the input tank (and sloshing a little up
+  close); bubbles (`BUBBLE`, 1 px) rising through all three; a faint white wisp (cloud particles) from a holder's cap
+  while its gas vents. Past the simple-parts distance the bubbles and the slosh stop; past the still-parts distance the
+  screen isn't drawn.
+- **Loose casing** (`block/electrolyzing_array/casing`): the Chemical Reactor Array casing's frame round its recess onto a
+  small electrolysis cell: dark air over water (`#3F6FAE`, its surface line `#6F9CC2`), two copper electrodes standing in
+  it (`#C67A3C` lit, `#92502A` in shade) and three `#DCE8EE` bubbles between them. The item uses the casing.
 
 ## Lithium and the Battery Array
 - **Spodumene** follows the ore method: Cody's green ore (as for fluorite, without the alternate purple clusters), his green

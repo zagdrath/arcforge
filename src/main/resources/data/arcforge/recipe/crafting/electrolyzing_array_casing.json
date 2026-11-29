@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "HXH",
+    "CGC"
+  ],
+  "key": {
+    "C": "#c:plates/copper",
+    "G": "#c:glass_blocks",
+    "H": "arcforge:hardened_alloy",
+    "X": "arcforge:electrolyzer"
+  },
+  "result": {
+    "id": "arcforge:electrolyzing_array_casing",
+    "count": 4
+  }
+}

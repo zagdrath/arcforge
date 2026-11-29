@@ -180,6 +180,15 @@ public final class ModCapabilities {
             InductionFurnaceArrayBlockEntity array = InductionFurnaceArrayCasingBlock.STRUCTURE.findController(casing.getLevel(), casing.getBlockPos());
             return array != null ? array.fluidHandlerAt(casing.getBlockPos(), side) : null;
         });
+        // Every casing of a formed Electrolyzing Array exposes the bay it lies on (served by the centre): FE and fluids.
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModBlockEntityTypes.ELECTROLYZING_ARRAY.get(), (casing, side) -> {
+            var array = net.zagdrath.arcforge.block.multiblock.ElectrolyzingArrayCasingBlock.STRUCTURE.findController(casing.getLevel(), casing.getBlockPos());
+            return array != null ? array.energyHandlerAt(casing.getBlockPos(), side) : null;
+        });
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, ModBlockEntityTypes.ELECTROLYZING_ARRAY.get(), (casing, side) -> {
+            var array = net.zagdrath.arcforge.block.multiblock.ElectrolyzingArrayCasingBlock.STRUCTURE.findController(casing.getLevel(), casing.getBlockPos());
+            return array != null ? array.fluidHandlerAt(casing.getBlockPos(), side) : null;
+        });
         // Every casing of a formed Arcforge Furnace Array exposes the cube face it lies on (served by the centre).
         event.registerBlockEntity(Capabilities.Item.BLOCK, ModBlockEntityTypes.ARCFORGE_FURNACE_ARRAY.get(), (casing, side) -> {
             var array = net.zagdrath.arcforge.block.multiblock.ArcforgeFurnaceArrayCasingBlock.STRUCTURE.findController(casing.getLevel(), casing.getBlockPos());

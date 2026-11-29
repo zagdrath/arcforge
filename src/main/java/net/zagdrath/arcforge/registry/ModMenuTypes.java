@@ -335,6 +335,8 @@ public final class ModMenuTypes {
     public static final Supplier<MenuType<ArcforgeFurnaceMenu>> ARCFORGE_FURNACE = MENU_TYPES.register("arcforge_furnace",
             () -> IMenuTypeExtension.create(ArcforgeFurnaceMenu::new));
 
+    public static final Supplier<MenuType<net.zagdrath.arcforge.menu.multiblock.ElectrolyzingArrayMenu>> ELECTROLYZING_ARRAY = MENU_TYPES.register(
+            "electrolyzing_array", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.multiblock.ElectrolyzingArrayMenu::new));
     public static final Supplier<MenuType<net.zagdrath.arcforge.menu.multiblock.ArcforgeFurnaceArrayMenu>> ARCFORGE_FURNACE_ARRAY = MENU_TYPES.register(
             "arcforge_furnace_array", () -> IMenuTypeExtension.create(net.zagdrath.arcforge.menu.multiblock.ArcforgeFurnaceArrayMenu::new));
 

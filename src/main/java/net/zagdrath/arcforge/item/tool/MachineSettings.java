@@ -167,8 +167,9 @@ public final class MachineSettings {
             BlockPos pos = frame.world(packed[i], packed[i + 1], packed[i + 2]);
             Direction face = frame.worldFace(packed[i + 3]);
             SideMode mode = old ? SideMode.beforeExperience(packed[i + 4]) : SideMode.byId(packed[i + 4]);
+            java.util.List<SideMode> bay = controller.portModesAt(pos, face);
             if (!MultiblockPorts.canHold(level, controller, pos) || !MultiblockPorts.outerFaces(controller, pos).contains(face)
-                    || !controller.getAllowedSideModes().contains(mode)) {
+                    || !controller.getAllowedSideModes().contains(mode) || bay != null && !bay.contains(mode)) {
                 skipped++;
                 continue;
             }

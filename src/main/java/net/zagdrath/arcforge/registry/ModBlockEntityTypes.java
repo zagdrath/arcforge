@@ -475,6 +475,9 @@ public final class ModBlockEntityTypes {
     public static final Supplier<BlockEntityType<ArcforgeFurnaceBlockEntity>> ARCFORGE_FURNACE = BLOCK_ENTITY_TYPES.register("arcforge_furnace",
             () -> new BlockEntityType<>(ArcforgeFurnaceBlockEntity::new, ModBlocks.ARCFORGE_FURNACE_PORT.get()));
 
+    public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity>> ELECTROLYZING_ARRAY =
+            BLOCK_ENTITY_TYPES.register("electrolyzing_array", () -> new BlockEntityType<>(
+                    net.zagdrath.arcforge.blockentity.multiblock.ElectrolyzingArrayBlockEntity::new, ModBlocks.ELECTROLYZING_ARRAY_CASING.get()));
     public static final Supplier<BlockEntityType<net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity>> ARCFORGE_FURNACE_ARRAY =
             BLOCK_ENTITY_TYPES.register("arcforge_furnace_array", () -> new BlockEntityType<>(
                     net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity::new, ModBlocks.ARCFORGE_FURNACE_ARRAY_CASING.get()));

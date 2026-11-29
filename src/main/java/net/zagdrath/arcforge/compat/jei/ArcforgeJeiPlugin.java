@@ -526,7 +526,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
         registration.addCraftingStation(MachineCategories.Greenhouse.TYPE, ModBlocks.GREENHOUSE_CONTROLLER.get(), ModBlocks.PLANTING_BED.get());
         registration.addCraftingStation(MachineCategories.ConduitDyeingCategory.TYPE, net.minecraft.world.level.block.Blocks.CRAFTING_TABLE);
         registration.addCraftingStation(MachineCategories.ChemicalReacting.TYPE, ModBlocks.CHEMICAL_REACTOR.get(), ModBlocks.CHEMICAL_REACTOR_ARRAY_CASING.get());
-        registration.addCraftingStation(MachineCategories.Electrolyzing.TYPE, ModBlocks.ELECTROLYZER.get());
+        registration.addCraftingStation(MachineCategories.Electrolyzing.TYPE, ModBlocks.ELECTROLYZER.get(), ModBlocks.ELECTROLYZING_ARRAY_CASING.get());
         registration.addCraftingStation(MachineCategories.Evaporating.TYPE, ModBlocks.THERMAL_EVAPORATOR_CONTROLLER.get(),
                 ModBlocks.THERMAL_EVAPORATOR_CASING.get());
         registration.addCraftingStation(MachineCategories.ArcforgeSmelting.TYPE, ModBlocks.ARCFORGE_FURNACE_PORT.get(),

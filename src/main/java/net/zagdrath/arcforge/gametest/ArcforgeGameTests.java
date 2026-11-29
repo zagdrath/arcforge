@@ -495,6 +495,8 @@ public final class ArcforgeGameTests {
         TESTS.put("arcforge_furnace_array_forms", ArcforgeFurnaceArrayGameTests::forms);
         TESTS.put("arcforge_furnace_array_wrench_turns", ArcforgeFurnaceArrayGameTests::wrenchTurns);
         TESTS.put("arcforge_furnace_array_model_in_box", ArcforgeFurnaceArrayGameTests::modelInBox);
+        TESTS.put("electrolyzing_array_forms", ElectrolyzingArrayGameTests::forms);
+        TESTS.put("electrolyzing_array_model_in_box", ElectrolyzingArrayGameTests::modelInBox);
         TESTS.put("quarry_needs_room", ArcQuarryGameTests::needsRoom);
         TESTS.put("quarry_shape_follows_model", ArcQuarryGameTests::shapeFollowsModel);
         TESTS.put("quarry_tag_allowlist", ArcQuarryGameTests::tagAllowlist);
@@ -609,6 +611,10 @@ public final class ArcforgeGameTests {
         LONG_TESTS.put("arcforge_furnace_array_recycles_pickaxes", ArcforgeFurnaceArrayGameTests::recyclesPickaxes);
         LONG_TESTS.put("arcforge_furnace_array_oxygen_boost", ArcforgeFurnaceArrayGameTests::oxygenBoost);
         LONG_TESTS.put("arcforge_furnace_array_conduit_fed", ArcforgeFurnaceArrayGameTests::conduitFed);
+        LONG_TESTS.put("electrolyzing_array_water_rate", ElectrolyzingArrayGameTests::waterRate);
+        LONG_TESTS.put("electrolyzing_array_brine", ElectrolyzingArrayGameTests::brine);
+        LONG_TESTS.put("electrolyzing_array_cost_never_below_electrolyzer", ElectrolyzingArrayGameTests::costNeverBelowElectrolyzer);
+        LONG_TESTS.put("electrolyzing_array_full_tank_stops_vent_runs", ElectrolyzingArrayGameTests::fullTankStopsVentRuns);
         LONG_TESTS.put("fiberizer_needs_heat", FiberGameTests::fiberizerNeedsHeat);
         LONG_TESTS.put("infuser_treats_planks", InfusionGameTests::infuserTreatsPlanks);
         LONG_TESTS.put("press_presses", PressingGameTests::pressPresses);

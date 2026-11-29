@@ -58,6 +58,42 @@
             ]
         },
         {
+            id: "electrolyzing_array",
+            title: "Electrolysis in Bulk",
+            icon: "arcforge:electrolyzing_array_casing",
+            description: [
+                "Copper plates, glass, Hardened Alloy and an Electrolyzer make four casings; a solid 3x3x3 of them is an alkaline electrolysis plant running every Electrolyzer recipe in three lanes. About 15.7 mB/t of Hydrogen on 24,600 FE/t: faster, never cheaper. Ports go only in its fitted bays.",
+                "",
+                "**Covers:** {item:arcforge:electrolyzing_array_casing}"
+            ],
+            x: 1.5d,
+            y: 2.5d,
+            dependencies: ["electrolyzer"],
+            tasks: [
+                {
+                    type: "criterion",
+                    criterion: {
+                        trigger: "arcforge:multiblock_formed",
+                        conditions: {
+                            multiblock: "arcforge:electrolyzing_array"
+                        }
+                    },
+                    title: "Form an Electrolyzing Array",
+                    icon: "arcforge:electrolyzing_array_casing"
+                }
+            ],
+            rewards: [
+                {
+                    type: "item",
+                    item: "arcforge:hardened_pressurized_cylinder"
+                },
+                {
+                    type: "xp_levels",
+                    levels: 10
+                }
+            ]
+        },
+        {
             id: "chemical_reactor",
             title: "Chemical Reactor",
             icon: "arcforge:chemical_reactor",
@@ -149,7 +185,7 @@
                 "**Covers:** {item:arcforge:iron_slurry_bucket}, {item:arcforge:copper_slurry_bucket}, {item:arcforge:gold_slurry_bucket}, {item:arcforge:silver_slurry_bucket}, {item:arcforge:nickel_slurry_bucket}, {item:arcforge:tungsten_slurry_bucket}, {item:arcforge:bismuth_slurry_bucket}, {item:arcforge:lead_slurry_bucket}"
             ],
             x: 3d,
-            y: 8.75d,
+            y: 5d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["sulfuric_acid"],
@@ -199,7 +235,7 @@
                 "**Covers:** {item:arcforge:plastic_sheet}"
             ],
             x: 1.5d,
-            y: 3.75d,
+            y: 1.25d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["chemical_reactor", "electrolyzer"],
@@ -231,7 +267,7 @@
                 "**Covers:** {item:arcforge:settings_card}, {item:arcforge:security_terminal}"
             ],
             x: 3d,
-            y: 6.25d,
+            y: 1.25d,
             dependencies: ["plastic"],
             tasks: [
                 {
@@ -272,7 +308,7 @@
                 "**Covers:** {item:arcforge:steam_cracker_casing}, {item:arcforge:steam_cracker_controller}"
             ],
             x: 3d,
-            y: 7.5d,
+            y: 2.5d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["plastic"],
@@ -309,7 +345,7 @@
                 "Ethylene also comes from Ethanol over Sulfuric Acid. 120 mB is two Plastic Sheets, and with Chlorine it's PVC."
             ],
             x: 4.5d,
-            y: 7.5d,
+            y: 2.5d,
             dependencies: ["steam_cracker"],
             tasks: [
                 {
@@ -346,7 +382,7 @@
                 "**Covers:** {item:arcforge:pvc_sheet}"
             ],
             x: 6d,
-            y: 7.5d,
+            y: 2.5d,
             dependencies: ["ethylene"],
             tasks: [
                 {
@@ -376,7 +412,7 @@
                 "**Covers:** {item:arcforge:polypropylene_sheet}"
             ],
             x: 4.5d,
-            y: 8.75d,
+            y: 3.75d,
             dependencies: ["steam_cracker"],
             tasks: [
                 {
@@ -415,7 +451,7 @@
                 "**Covers:** {item:arcforge:synthetic_rubber}"
             ],
             x: 6d,
-            y: 8.75d,
+            y: 3.75d,
             dependencies: ["polypropylene"],
             tasks: [
                 {
@@ -454,7 +490,7 @@
                 "**Covers:** {item:arcforge:carbon_reclaimer}"
             ],
             x: 1.5d,
-            y: 2.5d,
+            y: 3.75d,
             dependencies: ["electrolyzer"],
             tasks: [
                 {
@@ -529,7 +565,7 @@
                 "**Covers:** {item:arcforge:fischer_tropsch_reactor}"
             ],
             x: 3d,
-            y: 11.25d,
+            y: 7.5d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["gasifier"],
@@ -568,7 +604,7 @@
                 "**Covers:** {item:arcforge:silica_dust}"
             ],
             x: 1.5d,
-            y: 1.25d,
+            y: 7.5d,
             dependencies: ["chemical_reactor"],
             tasks: [
                 {
@@ -598,7 +634,7 @@
                 "**Covers:** {item:arcforge:ferrosilicon}"
             ],
             x: 3d,
-            y: 1.25d,
+            y: 10d,
             dependencies: ["silica"],
             tasks: [
                 {
@@ -628,7 +664,7 @@
                 "**Covers:** {item:arcforge:sodium_silicate_bucket}, {item:arcforge:silica_gel}"
             ],
             x: 3d,
-            y: 5d,
+            y: 8.75d,
             dependencies: ["silica", "sulfuric_acid"],
             tasks: [
                 {
@@ -678,7 +714,7 @@
                 "**Covers:** {item:arcforge:silicon_carbide_blend}, {item:arcforge:silicon_carbide}, {item:arcforge:silicon_carbide_mesh}"
             ],
             x: 3d,
-            y: 2.5d,
+            y: 11.25d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["silica"],
@@ -710,7 +746,7 @@
                 "**Covers:** {item:arcforge:metallurgical_silicon}, {item:arcforge:trichlorosilane_bucket}, {item:arcforge:polysilicon}"
             ],
             x: 3d,
-            y: 3.75d,
+            y: 6.25d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["silica", "electrolyzer"],
@@ -755,7 +791,7 @@
                 "**Covers:** {item:arcforge:cinnabar_dust}"
             ],
             x: 1.5d,
-            y: 7.5d,
+            y: 0d,
             dependencies: ["chemical_reactor"],
             tasks: [
                 {
@@ -785,7 +821,7 @@
                 "**Covers:** {item:arcforge:mercury_bucket}"
             ],
             x: 3d,
-            y: 10d,
+            y: 0d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["cinnabar", "electrolyzer"],
@@ -834,7 +870,7 @@
                 "**Covers:** {item:arcforge:gold_amalgam}, {item:arcforge:silver_amalgam}"
             ],
             x: 4.5d,
-            y: 10d,
+            y: 1.25d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["mercury", "leaching"],
@@ -877,7 +913,7 @@
                 "**Covers:** {item:arcforge:mercury_vapour_lamp}"
             ],
             x: 4.5d,
-            y: 11.25d,
+            y: 0d,
             dependencies: ["mercury"],
             tasks: [
                 {
@@ -921,7 +957,7 @@
                 "**Covers:** {item:arcforge:chemical_reactor_array_casing}"
             ],
             x: 1.5d,
-            y: 0d,
+            y: 8.75d,
             shape: "gear",
             size: 1.5d,
             dependencies: ["chemical_reactor"],
@@ -958,7 +994,7 @@
                 "Plastic, PVC, Polypropylene and Synthetic Rubber from your own olefins, and carbon that goes round in a circle."
             ],
             x: 7.5d,
-            y: 7.5d,
+            y: 5d,
             shape: "gear",
             size: 1.5d,
             dependencies: ["pvc", "synthetic_rubber", "carbon_capture", "fischer_tropsch", "leaching"],

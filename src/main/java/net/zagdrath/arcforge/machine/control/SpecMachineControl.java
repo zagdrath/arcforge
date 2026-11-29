@@ -792,8 +792,9 @@ final class SpecMachineControl<T extends BlockEntity> implements MachineControl 
             }
             // As the Wrench in Port mode: a part of this structure that holds ports, on a face pointing out of it.
             // A Link Conduit's face is locked while the cable is there.
+            java.util.List<SideMode> bay = controller.portModesAt(pos, face);
             if (!controller.isInside(pos) || !MultiblockPorts.canHold(level, controller, pos) || controller.isInside(pos.relative(face))
-                    || MultiblockPorts.isLinkFace(controller, pos, face)) {
+                    || MultiblockPorts.isLinkFace(controller, pos, face) || bay != null && own != SideMode.NONE && !bay.contains(own)) {
                 return SettingResult.REJECTED;
             }
             if (MultiblockPorts.get(level, pos, face) == own) {

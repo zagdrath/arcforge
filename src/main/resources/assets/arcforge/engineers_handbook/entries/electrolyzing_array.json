@@ -1,0 +1,29 @@
+{
+  "title": "Electrolyzing Array",
+  "icon": "arcforge:electrolyzing_array_casing",
+  "items": [
+    "arcforge:electrolyzing_array_casing"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "text": "The Electrolyzer in bulk: an alkaline electrolysis plant that runs every Electrolyzer recipe in three lanes at once.\nBuild a solid 3x3x3 cube of Electrolyzing Array Casings; you face its front when you finish it. Formed, it's one solid machine: a plinth, the cell stack across the front (cell groups between two heavy end plates, a window into it, copper busbars on its top), and at the back the hydrogen holder, the oxygen holder and the rectifier cabinet.\n# How it works\nIts three lanes share one input tank (water, Brine, Heavy Water...), one Hydrogen tank, one tank for the second gas (Oxygen, Chlorine or Fluorine) and one liquid tank (Lye). All three split whatever the input tank holds, each claiming a batch as it starts and paying for it at up to 8,192 FE/t: about 24,600 FE/t in all."
+    },
+    {
+      "type": "text",
+      "text": "# Faster, never cheaper\nA batch costs what the Electrolyzer charges for it: the recipe's energy, cut by Energy upgrades, but never below the floor. On water that's about 1,570 FE per mB of Hydrogen, so a full array makes about 15.7 mB/t of Hydrogen and 7.8 of Oxygen. Speed upgrades make each lane draw faster (raise its max energy input in the config to feed them); Energy upgrades can't take it under the floor.\n# Why hydrogen is a battery\nThe floor is set above the most FE any setup can get back by burning the hydrogen, so electrolysis always loses energy. Turn spare FE into Hydrogen and burn it later for about half back: a store, never a power source."
+    },
+    {
+      "type": "text",
+      "text": "# Bays\nPorts go only where the model has a flange for one, each in its own mode, and a new array has one in every bay:\n- Input: the plinth's left side.\n- Energy: the red terminal panel on the plinth's back.\n- Hydrogen: the hydrogen holder's cap (the taller one, back left), on top.\n- Oxygen (or Chlorine, Fluorine): the other holder's cap, on top.\n- Output (Lye): the plinth's front, under the window.\nA bay without a port shows a blind flange. The Wrench sets or clears a bay's port; anywhere else takes none. Its products always push out of their bays.\n# Vents\nA full gas tank stops it. Switch on the vent under a gas's tank to let what doesn't fit escape (a wisp from that holder's cap) so splitting carries on. The liquid can't be vented."
+    },
+    {
+      "type": "text",
+      "text": "# Uses\n- Energy storage: surplus FE to Hydrogen, burned back later at about half.\n- Oxygen for the Arcforge Furnace and the Arcforge Furnace Array, Oxy-Acetylene and Sulfur Recovery.\n- Hydrogen for hydrocracking, hydrotreating, plastics, the uranium line and the Carbon Reclaimer.\n- Chlorine and Lye from Brine (chlor-alkali), and Potassium Hydroxide Solution from potash brine."
+    },
+    {
+      "type": "multiblock",
+      "structure": "electrolyzing_array"
+    }
+  ]
+}
