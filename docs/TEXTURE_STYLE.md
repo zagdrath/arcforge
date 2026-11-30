@@ -438,7 +438,7 @@ Array**, the **Nuclear Steam Turbine** (built that way, in the turbine enamel), 
 **Cracking Unit**, the **Steam Cracker**, the **Diesel Generator** and the **Flare Stack**'s stack). Their renderers shade
 each face as a block face turned its way is, so the models sit in the light like the blocks round them. The **Gas Turbine
 Array** is one now too (built that way, in a sand enamel: see "Gas Turbine Array model"), and so is the **Arcforge
-Furnace Array** (see "Arcforge Furnace Array model") and the **Electrolyzing Array** (see "Electrolyzing Array model"). Still to bring into line: the **Industrial Water Intake**.
+Furnace Array** (see "Arcforge Furnace Array model") and the **Electrolyzing Array** (see "Electrolyzing Array model"). The **Carbonizer** follows the plating and grain rules too, in block models (see "Carbonizer"), and so do the connected **Firebox Array**, **Battery Array** and **Steam Boiler Array** casing (see their entries). Still to bring into line: the **Industrial Water Intake**.
 
 ### Natural materials: ores, raw items, raw blocks, crystals (VANILLA texture language)
 
@@ -944,17 +944,33 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
   (the side-config `face_none` / `face_input` / `face_output` tiles at 12×12); the loader's 5×5 chunk map and FE row.
 
 ## Firebox Array and the bigger steam arrays
-- **Firebox Array** (`block/firebox_array/`), connected like the Thermal Evaporator Array (ConnectedModel
-  "firebox_array": a thin skin with window quadrants and the Distillation `ctm/column_beam` on the outer edges only).
-  - `plate` (walls): the wall plate (split face, two top rivets, the riveted strap on rows 13–15) with a firebrick band set
-    into rows 5–6: a `#16181B` lip on row 4, the furnace brick tones (`#553F34` face row, `#3A2C23` shade row) with a
-    `#2B211B` mortar joint every 4 px, offset row to row, and a `#727982` lit lip on row 7. Across a formed wall the bands
-    join into one brick course per block.
-  - `top`: the plain lid, split face with four rivets. `casing` / `casing_top`: the same with the single-block bevel, for
-    loose casings.
-  - `controller`: the plate with a recessed fire door (x3..12, y2..11): steel, lit on its left and top, two `#383C42`
-    hinge pins, a `#959DA6` handle and a 4×2 sight slot in `#16181B`. `controller_on` is 4 frames (frametime 4) with the
-    slot glowing in the Heat row (`#FFB02E #F26A16 #C73A0E`), flickering.
+- **Firebox Array** (`block/firebox_array/`, `tools/firebox_array_texture_gen.py`), connected like the Thermal Evaporator
+  Array (ConnectedModel "firebox_array": a thin skin with window quadrants, its own grained `beam` on the outer edges only).
+  Textured by "Large model texturing" as the Carbonizer is (its grain and helpers): the machine steel's brushed grain on
+  every steel face, no lit / shade split, every lip, strap, rivet strip, brick and coal stepped by the same grain.
+  - `plate` (walls): the original design kept: two rivets, the heat strap (a deep line on row 4, two courses of furnace
+    brick `#553F34` / `#3A2C23` with a `#2B211B` joint every 4 px on rows 5–6, a lit lip on row 7) and the riveted bottom
+    strap on rows 13–15 that sections the wall block by block.
+  - `top`: the lid with four rivets. `casing` / `casing_top`: the same inside a bevelled frame, for loose casings.
+  - `plate` and `top` come in four grain versions (`_v1`…`_v3`); the formed models list them as `base_v<k>` / `top_v<k>`
+    and ConnectedModel picks one per block from a hash of its position, so the grain doesn't repeat block by block.
+  - `beam`: the outer edges' 2 px beam (lit row over a mid row) in the grain, with the column beam's soft shadow
+    (`beam_shadow`).
+  - **The fire mouth** (`mouth`, `mouth_on`: 32×32, drawn by ConnectedModel centred on the formed controller, over its
+    block and half of each of the eight blocks round it, under the beams; on a 3×3 wall it sits dead in the middle): a
+    large semi-elliptical arch springing at row 14, 30 px wide (x 1–30) and 22 tall (rows 5–26, centred both ways), its
+    opening 20 px wide and 16 tall, in a ring of brick voussoirs (a radial `#2B211B` joint every 15°, a joint every 3
+    rows down the jambs, each stone lit on its outer side, shaded where it meets the opening) inside a deep outline; a
+    two-course brick hearth under it (rows 25–26, the top course lit). Inside: the soot back wall, shadowed under the arch
+    and down its left, over a bed of coals (rows 21–24, steel-dark lumps lit on top). `mouth_on` (8 frames, frametime 2,
+    `width` / `height` 32): the coals glowing in the Heat row, the back wall red-hot (the Carbonizer's refractory reds)
+    and two of the Firebox's flames side by side, three frames apart, their feet in the coals. Clear round the arch, so
+    the wall's grain and straps show and run up to it.
+  - `controller` / `controller_on`: the formed controller's own face, the plate (the mouth makes the opening).
+    `controller_unformed`: a loose controller: a one-block arch of the same make (brick voussoirs, hearth, coals) inside
+    the frame.
+  - `lining` (the firebrick inside, drawn by the renderer): the original bricks (`tools/firebox_array_sources/lining.png`)
+    stepped by the grain.
   - Each wall casing leaves out its face toward the inside (the `inward` state); FireboxArrayRenderer draws the inside:
     `lining` (16×16 firebrick, 4 px courses, 7×3 bricks: `#2B211B` mortar, `#553F34` face, `#3A2C23` bottom row), a coal
     bed (`coals`: steel-dark lumps on `#16181B`; `coals_lit`: Heat-row lumps on `#7A1B0A`, each a 3×2 block with a lit top
@@ -971,6 +987,16 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
     `#AE6632` shade column) over the `#2B2F34` floor.
   - `box_top` (both): the lid with four rivets and a panel seam across rows 7–8 (`#2B2F34` / `#575D65`).
   - The 3×3×3 keeps its 48 px model.
+- **Steam Boiler Array casing** (`block/steam_boiler_array/`), under "Large model texturing", painted by
+  `tools/steam_boiler_array_texture_gen.py` from the original designs (kept in `tools/steam_boiler_array_sources/`):
+  every steel pixel takes the machine steel's brushed grain at its own luminance (field tones a full step; edges, lips,
+  straps and rivet strips a softer one; rivet highlights over 140 and the status LED keep their tones).
+  - `formed_base` (the formed shell's plate, and the drum SteamBoilerArrayRenderer draws inside): the field with its
+    welded seam (x 11-12, a step below the field) and the riveted bottom strap. Four grain versions (`formed_base`,
+    `_v1`…`_v3`), listed by `casing_formed` as `base_v<k>`; ConnectedModel's "structure" model picks one per block by
+    position (see `grainVariant`).
+  - `beam`: the shell's own frame beam (lit row, rivet strip, deep row, rivets where `ctm/frame_beam` has them, so it
+    meets the Pressure Glass's beam), grained. `casing`: the loose casing's two riveted panels in its frame, grained.
 - **Bigger Steam Boiler Arrays** use the existing shell textures; nothing new is painted. A wall casing leaves
   out its face toward the hollow inside however big the shell is, so the liner and reveal (`ctm/shell_liner`,
   `ctm/shell_jamb`) still line the inside. The Steam Turbine Array is a model of its own now (see "Steam Turbine Array
@@ -1252,15 +1278,30 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
   row and right column, one glint. Cathode: slate LFP `#7A8496 #566074 #465064 #2E3646` on an aluminium tab; anode:
   graphite `#6A707A #3E434C #30343B #1E2126` on a copper tab (the Tempered row).
 - **Battery Array** (`block/battery_array/`), connected (ConnectedModel "battery_array": the digester's solid skin, rims on
-  the outer edges only with the Distillation `ctm/column_beam`). It's solid, not a skin: casings keep their faces and
-  beams toward their windows, so the glass shows the cells inside and never the inside of a casing; the formed Pressure
-  Glass counts the array as its structure and draws no beam against it.
-  - `plate` / `casing`: the Firebox Array's wall plate and loose casing with the firebrick band re-tiled as an insulated FE
-    band (`#8E231C` face row, `#5A1712` shade row, a `#3A100C` joint every 4 px). `top` / `casing_top`: the Firebox
-    Array's lids.
-  - `controller_0`…`controller_4`: the plate with a recessed charge display (x3..12, y2..11, `#3A100C` floor) of four
-    bars lit from the bottom like the Energy Cell's (`#FF8577` first column, `#E5483C`; unlit `#8E231C` / `#5A1712`);
-    picked by the controller's CHARGE. `controller_unformed`: the same display, dark, in the loose casing.
+  the outer edges only). It's solid, not a skin: casings keep their faces and beams toward their windows, so the glass
+  shows the cells inside and never the inside of a casing; the formed Pressure Glass counts the array as its structure
+  and draws no beam against it. Under "Large model texturing", painted by `tools/battery_array_texture_gen.py` (which
+  reuses the Firebox Array's and the Carbonizer's generators): the steel's brushed grain everywhere, no lit / shade split,
+  every strap, lip, band and terminal stepped by the grain.
+  - `plate` (walls) and `top` (roof and floor) come in four grain versions (`name`, `name_v1`…`_v3`), listed by the formed
+    models as `base_v<k>` / `top_v<k>` and picked per block by position. `beam`: its own grained 2 px beam (rows 0 / 1 at
+    120 / 92) with the column beam's soft shadow (`beam_shadow`).
+  - `plate`: two 1 px rivets, the insulated FE busbar (row 4 deep; rows 5-6 the red sheath, `#8E231C` face over `#5A1712`
+    shade; row 7 a lit lip) with a copper clamp every 8 px (x 3-4 and 11-12, the Tempered ramp, wrapping the deep row and
+    the lip), and the Firebox Array's riveted bottom strap (rows 13-15).
+  - `top`: the cells' tops: a copper series busbar (rows 7-8, `#E0A062` over `#AE6632`, a deep row over it and a shade row
+    under it) right across, so it runs on from block to block; on it each cell's two 4x4 rounded terminal caps, + in FE
+    red at x 3 and - in graphite at x 9, lit top and left, shaded bottom and right, each with a deep shadow pixel; corner
+    rivets.
+  - `gauge_0`…`gauge_4` (32x32): the controller's charge gauge, drawn by ConnectedModel centred on the formed controller
+    (its block and half of each block round it, as the Firebox Array's mouth; picked by CHARGE). A square recess
+    (x and rows 2-29, 28 px, centred on the controller both ways) with a deep outline, a 2 px hazard frame (`#E0B020` / `#1A1A1A` diagonal stripes), inverted lips and a dark
+    steel floor; in it a battery (casing x 12-19, rows 8-24, lit top and left, a nub on row 7, `#3A100C` inside) whose four
+    cells (3 rows each) light from the bottom (`#FF8577` top row and left column, `#E5483C`; unlit `#8E231C` / `#5A1712`),
+    between two lightning bolts (safety yellow `#F2C94C` / `#E0B020` / `#9A6F0E`; `#4A3A14` when empty). Clear elsewhere.
+  - `controller_0`…`controller_4`: the formed controller's own face behind the gauge, the plate. `controller_unformed`: a
+    small dark battery in a recess on the plate, in the loose frame. `casing` / `casing_top`: the plate and the top in
+    the Firebox Array's bevelled frame.
 - **Lithium Cells** (`block/lithium_cell/<tier>_<0-4>`, `<tier>_top`): the single-block casing with a 2-row tier band (top /
   front tones, rim highlight at the left end) on rows 2–3, two side rivets, and a recessed window (x5..10, y5..13) of
   four bars lit from the bottom as above, all a formed array's cells showing its fill. The top is a tier plate with two
@@ -1490,6 +1531,36 @@ rules above are for machines, casings and GUIs. Natural materials follow vanilla
   Quantum Tunnel's rows) with three recesses: the name field (7,29)–(100,45), the channel list (7,51)–(169,108, five rows
   of 11) and a two-line read-out (7,112)–(169,137). The padlock toggle, Create, the mode button and Delete are house
   buttons; the signal reads in `#FF8577` when above 0.
+
+## Carbonizer
+Its block textures follow "Large model texturing" (`tools/carbonizer_texture_gen.py`), in block models, since each block of
+a Carbonizer has its own model (CarbonizerBlock's row, half and depth):
+- **Sides, back and roof** (`casing_<mask>`, `top_<mask>`): each face of the structure is one riveted plate. A block's mask
+  (1 top, 2 right, 4 bottom, 8 left) says which of its edges are the face's outer edges; only those get the plate's 1 px
+  lit top / left or dark bottom / right edge and its row of 2×2 rivets (every 4 px, carrying on from block to block, a
+  corner head 2 px in at each end), so no seam runs along the block lines inside a face. The field is the machine steel's
+  brushed grain (tones 63–72) with no lit / shade split.
+  - The walls keep the original casing's ribs, which section them every 8 px: a 2 px groove (x 3–4, 11–12) and its lit
+    crest (x 5, 13), a small bolt between them at (7, 3) and (7, 11). On a ribbed wall the rivets run only along its top
+    and bottom edges, in the flat between the ribs (x 0 and 8).
+  - Every roof block keeps its louvred vent, as the original did (x 4–11, y 4–11: shadowed top and left lips, lit bottom
+    and right lips, three slats).
+  - Nothing is a flat line: the ribs, the vents' lips and slats, the door jambs and lips and every steel tone of the door
+    leaves carry a step of the same grain (0.6–1.2 of the field's). The back of a long Carbonizer is
+  one plate wider than 64 px: splitting it every 4 chambers would need the slice index in the block state.
+- **Chamber fronts** (`front<3>_<top|middle|bottom>_<idle|lit>`): each chamber's front is its own plate (lit left and top
+  edges, dark right and bottom edges, the darkest seam to the next chamber) round the recessed door opening (x 4–11; its
+  jamb and lintel deep, its right and bottom lips lit). Inside, idle: soot `#0E0A08 … #1A140F` in the grain, an ash bed
+  (`#140C0B … #201712`) with two `#5A1E14` embers in the bottom block. Lit: the red-hot refractory `#4E0D05 #560F06
+  #5E1107 #661308` in the grain, shadowed `#3C0904` down its left side and under the lintel, lit `#74190A` down its right
+  side, under the original flames (`tools/carbonizer_sources/*_flames.png`, 8 frames, frametime 2); the right lip glows
+  `#7A3A1A`.
+- **Doors** (`door<3>_<piece>`, CarbonizerDoorRenderer): the original leaves (`tools/carbonizer_sources/door*.png`) with
+  the grain laid over every steel pixel: a full step on their panels, a softer one on their edges, frames and bands; the
+  highlights and the red viewport keep their tones.
+- **No repeat:** every texture but the doors comes in four versions (`name`, `name_v1` … `_v3`), each a different window
+  of the grain, with the models to match (`<model>_v<k>`). The blockstate's `"grain_variants": 4` has PortedModel pick
+  one per block from a hash of its position, so it's the same every frame and every load.
 
 ## Crude oil and the oilfield
 - **Fluids** (`block/fluid/<name>_still` / `_flow`, each keeping its source's `.mcmeta`): re-toned by rank from an

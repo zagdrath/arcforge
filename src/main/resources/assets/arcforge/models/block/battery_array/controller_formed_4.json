@@ -6,8 +6,19 @@
     "particle": "arcforge:block/battery_array/plate",
     "base": "arcforge:block/battery_array/plate",
     "top": "arcforge:block/battery_array/top",
-    "beam": "arcforge:block/ctm/column_beam",
-    "front": "arcforge:block/battery_array/controller_4"
+    "beam": "arcforge:block/battery_array/beam",
+    "front": "arcforge:block/battery_array/controller_4",
+    "base_v1": "arcforge:block/battery_array/plate_v1",
+    "top_v1": "arcforge:block/battery_array/top_v1",
+    "base_v2": "arcforge:block/battery_array/plate_v2",
+    "top_v2": "arcforge:block/battery_array/top_v2",
+    "base_v3": "arcforge:block/battery_array/plate_v3",
+    "top_v3": "arcforge:block/battery_array/top_v3",
+    "gauge_0": "arcforge:block/battery_array/gauge_0",
+    "gauge_1": "arcforge:block/battery_array/gauge_1",
+    "gauge_2": "arcforge:block/battery_array/gauge_2",
+    "gauge_3": "arcforge:block/battery_array/gauge_3",
+    "gauge_4": "arcforge:block/battery_array/gauge_4"
   },
   "fallback": "arcforge:block/battery_array/controller"
 }

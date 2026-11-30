@@ -55,6 +55,24 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Changed
 
+- **Steam Boiler Array casing** follows the large-model rules: the steel's brushed grain on the shell's plates, seams,
+  straps, frame beams and the loose casing, with the designs kept and the grain picked per block so it doesn't repeat.
+- **Battery Array textures** follow the large-model rules: the steel's brushed grain on the walls, roof, beams and
+  straps, picked per block so it doesn't repeat. The walls' FE band is now an insulated busbar held by copper clamps, and
+  the roof shows the cells' tops: a copper series busbar across every block with a red + and a dark - terminal on each.
+  The controller now sits in the middle of a large charge gauge spanning the wall round it: a big battery in a
+  hazard-striped recess, its four cells lit from the bottom by the array's charge, between two lightning bolts that light
+  once it holds any charge.
+- **Firebox Array textures** follow the large-model rules: the steel's brushed grain on the walls, roof, beams, straps
+  and lining, its heat strap and riveted straps kept, the grain picked per block so it doesn't repeat. Its controller
+  now sits in the middle of a large arched fire mouth spanning the wall round it (brick voussoirs over a brick hearth, a bed of coals
+  inside), which glows red-hot with flames rising in it while the array burns.
+- **Carbonizer textures** follow the large-model rules: each face of the casing and roof is one riveted plate with the
+  steel's brushed grain (rivets and edges only round the outside, no seams on block lines), keeping the walls' ribs and a
+  vent on every roof block, all in the grain; each chamber's front its own
+  plate round its recessed door, the doors grained, and the chamber inside given a grain of its own: soot and an ash bed
+  when cold, red-hot refractory under the flames when running. Each block picks one of four grain versions by its
+  position, so the grain doesn't repeat block by block.
 - **The Reactor Autopilot stages the control rod banks** instead of moving them all together: the outermost bank comes
   out first and the innermost last, regulating. With every bank part way in, the fission crowded into the bottom of the
   core and the hottest fuel ran far hotter than the average, so the Autopilot backed off early for fuel temperature; a

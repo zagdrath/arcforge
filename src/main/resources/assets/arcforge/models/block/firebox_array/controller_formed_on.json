@@ -6,10 +6,18 @@
     "particle": "arcforge:block/firebox_array/plate",
     "base": "arcforge:block/firebox_array/plate",
     "top": "arcforge:block/firebox_array/top",
-    "beam": "arcforge:block/ctm/column_beam",
+    "beam": "arcforge:block/firebox_array/beam",
     "window": "arcforge:block/ctm/pressure_glass_base",
     "lip": "arcforge:block/ctm/window_lip",
-    "front": "arcforge:block/firebox_array/controller_on"
+    "front": "arcforge:block/firebox_array/controller_on",
+    "base_v1": "arcforge:block/firebox_array/plate_v1",
+    "top_v1": "arcforge:block/firebox_array/top_v1",
+    "base_v2": "arcforge:block/firebox_array/plate_v2",
+    "top_v2": "arcforge:block/firebox_array/top_v2",
+    "base_v3": "arcforge:block/firebox_array/plate_v3",
+    "top_v3": "arcforge:block/firebox_array/top_v3",
+    "mouth": "arcforge:block/firebox_array/mouth",
+    "mouth_on": "arcforge:block/firebox_array/mouth_on"
   },
   "fallback": "arcforge:block/firebox_array/controller"
 }

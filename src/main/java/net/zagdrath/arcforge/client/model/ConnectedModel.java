@@ -45,8 +45,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.UnbakedModelLoader;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
+import net.zagdrath.arcforge.block.multiblock.BatteryArrayControllerBlock;
 import net.zagdrath.arcforge.block.multiblock.BiogasDigesterControllerBlock;
 import net.zagdrath.arcforge.block.multiblock.CubeCasingBlock;
+import net.zagdrath.arcforge.block.multiblock.FireboxArrayControllerBlock;
 import net.zagdrath.arcforge.block.multiblock.FireboxArrayPart;
 import net.zagdrath.arcforge.block.multiblock.DistillationArrayControllerBlock;
 import net.zagdrath.arcforge.block.multiblock.PressureGlassBlock;
@@ -110,6 +112,9 @@ public final class ConnectedModel {
 
     // Overlays sit just outside the face they decorate, so they never z-fight with it.
     private static final float WINDOW_OFFSET = 0.0F, LIP_OFFSET = 0.02F, BEAM_OFFSET = 0.04F;
+    // A controller's big face picture (the Firebox Array's fire mouth, the Battery Array's charge gauge), over the plate
+    // and under the beams.
+    private static final float MOUTH_OFFSET = 0.01F;
     // Where a face's overlays for two sides meet (a frame's corners), the left and right ones stand this much further
     // out, so they cover the top and bottom ones instead of z-fighting with them: the corner posts run unbroken.
     private static final float SIDE_STEP = 0.01F;
@@ -120,6 +125,15 @@ public final class ConnectedModel {
     }
 
     private ConnectedModel() {}
+
+    // Which of a model's n grain versions a block shows: a hash of its position, the same every frame and every load.
+    static int grainVariant(BlockPos pos, int n) {
+        if (n <= 1) {
+            return 0;
+        }
+        long h = pos.asLong() * 0x9E3779B97F4A7C15L;
+        return (int) Math.floorMod(h ^ (h >>> 29), (long) n);
+    }
 
     // --- The model JSON ---
 
@@ -248,7 +262,10 @@ public final class ConnectedModel {
     static final class Baked implements DynamicBlockStateModel {
         private final boolean glass;
         private final Material.Baked particle;
-        private final Map<Direction, List<BakedQuad>[]> base = new EnumMap<>(Direction.class);
+        private final Map<Direction, List<BakedQuad>[]> base;
+        // The base's quadrants in each of the model's grain versions ("base", "base_v1" ...; see grainVariant), the first
+        // the model's own: a formed block picks one by its position, so a big shell's grain doesn't repeat block by block.
+        private final List<Map<Direction, List<BakedQuad>[]>> baseVersions = new ArrayList<>();
         private final Map<Direction, List<BakedQuad>[]> window = new EnumMap<>(Direction.class);
         // Lips of a window quadrant toward its horizontal / vertical neighbour.
         private final Map<Direction, List<BakedQuad>[]> lipAcross = new EnumMap<>(Direction.class);
@@ -264,6 +281,14 @@ public final class ConnectedModel {
             Identifier particleId = unbaked.textures().getOrDefault("particle", unbaked.textures().get("base"));
             this.particle = material(baker, particleId, name);
             Material.Baked baseTexture = material(baker, unbaked.textures().get("base"), name);
+            List<Material.Baked> baseTextures = new ArrayList<>(List.of(baseTexture));
+            while (unbaked.textures().containsKey("base_v" + baseTextures.size())) {
+                baseTextures.add(material(baker, unbaked.textures().get("base_v" + baseTextures.size()), name));
+            }
+            for (int k = 0; k < baseTextures.size(); k++) {
+                baseVersions.add(new EnumMap<>(Direction.class));
+            }
+            this.base = baseVersions.getFirst();
             Material.Baked beamTexture = material(baker, unbaked.textures().get("beam"), name);
             Material.Baked beamShadow = shadow(baker, unbaked.textures().get("beam"), name);
             Material.Baked lipTexture = material(baker, unbaked.textures().get("lip"), name);
@@ -294,6 +319,15 @@ public final class ConnectedModel {
                     edges[side.ordinal()] = bakeShadowed(baker, face, 0, 0, 16, 16, offset(LIP_OFFSET, side), lipTexture, lipShadow, 0, 0, 16, 16, side.rotation);
                 }
                 base.put(face, baseQuads);
+                for (int k = 1; k < baseTextures.size(); k++) {
+                    List<BakedQuad>[] versionQuads = new List[4];
+                    for (Quad quad : Quad.values()) {
+                        float u0 = quad.u0(), v0 = quad.v0();
+                        versionQuads[quad.ordinal()] = List.of(bake(baker, face, u0, v0, u0 + 8, v0 + 8, 0, baseTextures.get(k), u0, v0, u0 + 8, v0 + 8, Quadrant.R0));
+                        flags |= versionQuads[quad.ordinal()].getFirst().materialInfo().flags();
+                    }
+                    baseVersions.get(k).put(face, versionQuads);
+                }
                 window.put(face, windowQuads);
                 lipAcross.put(face, across);
                 lipUpDown.put(face, upDown);
@@ -319,7 +353,8 @@ public final class ConnectedModel {
         // fluids block entities draw (which don't write depth, see ArcforgeRenderTypes), so a beam baked as one quad
         // painted its solid rows over the fluid in a tank or Reservoir behind it. The shadow rows are their own texture
         // ("<texture>_shadow"), drawn as a second quad over the same rectangle, so the solid rows stay cutout.
-        private static final Set<String> SHADOWED = Set.of("arcforge:block/ctm/column_beam", "arcforge:block/ctm/window_lip");
+        private static final Set<String> SHADOWED = Set.of("arcforge:block/ctm/column_beam", "arcforge:block/ctm/window_lip",
+                "arcforge:block/firebox_array/beam", "arcforge:block/battery_array/beam");
 
         static Material.@Nullable Baked shadow(ModelBaker baker, @Nullable Identifier id, Identifier name) {
             return id != null && SHADOWED.contains(id.toString()) ? material(baker, id.withSuffix("_shadow"), name) : null;
@@ -475,9 +510,10 @@ public final class ConnectedModel {
                 for (Quad quad : Quad.values()) {
                     windowed[quad.ordinal()] = WindowQuadrants.windowed(level, pos, face, quad.top, quad.right);
                 }
+                List<BakedQuad>[] bases = baseVersions.get(grainVariant(pos, baseVersions.size())).get(face);
                 for (Quad quad : Quad.values()) {
                     int i = quad.ordinal();
-                    out.addAll(windowed[i] ? window.get(face)[i] : base.get(face)[i]);
+                    out.addAll(windowed[i] ? window.get(face)[i] : bases[i]);
                     if (windowed[i] && !windowed[quad.horizontalNeighbour().ordinal()]) {
                         out.addAll(lipAcross.get(face)[i]);
                     }
@@ -517,18 +553,28 @@ public final class ConnectedModel {
     // plate. Formed ports show their plate.
     private static final class DigesterBaked implements DynamicBlockStateModel {
         private final Material.Baked particle;
-        private final Map<Direction, List<BakedQuad>> base = new EnumMap<>(Direction.class);
+        // The plate and lid, and (skins) their quadrants, in each of the model's grain versions ("base", "base_v1" ...;
+        // see grainVariant): one per version, the first the model's own.
+        private final List<Map<Direction, List<BakedQuad>>> baseVersions = new ArrayList<>();
+        private final List<Map<Direction, List<BakedQuad>[]>> baseQuadVersions = new ArrayList<>();
+        private final Map<Direction, List<BakedQuad>> base;
         private final Map<Direction, List<BakedQuad>> front = new EnumMap<>(Direction.class);
         // The Thermal Evaporator Array's thin skin with window quadrants (null for the others): each face's base and
         // window in 8x8 quadrants, and the lips of a window quadrant toward its horizontal / vertical neighbour.
         private final boolean skin;
-        private final Map<Direction, List<BakedQuad>[]> baseQuads = new EnumMap<>(Direction.class);
+        private final Map<Direction, List<BakedQuad>[]> baseQuads;
         private final Map<Direction, List<BakedQuad>[]> windowQuads = new EnumMap<>(Direction.class);
         private final Map<Direction, List<BakedQuad>[]> lipAcross = new EnumMap<>(Direction.class);
         private final Map<Direction, List<BakedQuad>[]> lipUpDown = new EnumMap<>(Direction.class);
         private final Map<Direction, List<BakedQuad>[]> beams = new EnumMap<>(Direction.class);
         private final PortOverlays ports;
         private final int materialFlags;
+        // A controller's big face picture (one 32x32 picture, 2 blocks square), centred on the controller: its block and
+        // half of each block round it. The Firebox Array's fire mouth ("mouth", "mouth_on", by LIT) or the Battery
+        // Array's charge gauge ("gauge_0" ... "gauge_4", by CHARGE); see overlayState. By [face][state][piece], piece =
+        // (a + 1) + 3 * (b + 1) for the block a to the right of the controller and b above it (each -1, 0 or 1); null
+        // without one.
+        private final List<BakedQuad> @Nullable [][][] mouth;
 
         @SuppressWarnings("unchecked")
         DigesterBaked(ModelBaker baker, JsonModel unbaked, Identifier name) {
@@ -549,9 +595,26 @@ public final class ConnectedModel {
             };
             this.skin = unbaked.connect().equals(EVAPORATOR) || firebox;
             this.particle = Baked.material(baker, textures.getOrDefault("particle", textures.get("base")), name);
-            Material.Baked side = Baked.material(baker, textures.get("base"), name);
-            Material.Baked top = Baked.material(baker, textures.get("top"), name);
-            Material.Baked bottom = Baked.material(baker, textures.getOrDefault("bottom", textures.get("top")), name);
+            // Grain versions: "base_v1", "base_v2" ... (and "top_v<k>", else the lid stays "top"), so a big face's steel
+            // grain doesn't repeat block by block (the Firebox Array's; see tools/firebox_array_texture_gen.py).
+            int versions = 1;
+            while (textures.containsKey("base_v" + versions)) {
+                versions++;
+            }
+            for (int k = 0; k < versions; k++) {
+                baseVersions.add(new EnumMap<>(Direction.class));
+                baseQuadVersions.add(new EnumMap<>(Direction.class));
+            }
+            this.base = baseVersions.getFirst();
+            this.baseQuads = baseQuadVersions.getFirst();
+            Material.Baked[] sideTextures = new Material.Baked[versions], tops = new Material.Baked[versions], bottoms = new Material.Baked[versions];
+            for (int k = 0; k < versions; k++) {
+                String suffix = k == 0 ? "" : "_v" + k;
+                sideTextures[k] = Baked.material(baker, textures.get("base" + suffix), name);
+                Identifier topId = textures.getOrDefault("top" + suffix, textures.get("top"));
+                tops[k] = Baked.material(baker, topId, name);
+                bottoms[k] = Baked.material(baker, textures.getOrDefault("bottom" + suffix, textures.getOrDefault("bottom", topId)), name);
+            }
             Material.Baked beam = Baked.material(baker, textures.get("beam"), name);
             Material.Baked beamShadow = Baked.shadow(baker, textures.get("beam"), name);
             Material.Baked lipShadow = skin ? Baked.shadow(baker, textures.get("lip"), name) : null;
@@ -560,27 +623,70 @@ public final class ConnectedModel {
             Material.Baked lipTexture = skin ? Baked.material(baker, textures.get("lip"), name) : null;
             this.ports = new PortOverlays(baker, name);
             int flags = ports.materialFlags();
+            List<Identifier> overlayIds = new ArrayList<>();
+            if (textures.containsKey("mouth") && textures.containsKey("mouth_on")) {
+                overlayIds.add(textures.get("mouth"));
+                overlayIds.add(textures.get("mouth_on"));
+            } else {
+                for (int n = 0; textures.containsKey("gauge_" + n); n++) {
+                    overlayIds.add(textures.get("gauge_" + n));
+                }
+            }
+            if (!overlayIds.isEmpty()) {
+                Material.Baked[] mouthTextures = new Material.Baked[overlayIds.size()];
+                for (int k = 0; k < mouthTextures.length; k++) {
+                    mouthTextures[k] = Baked.material(baker, overlayIds.get(k), name);
+                }
+                this.mouth = new List[6][mouthTextures.length][9];
+                for (Direction face : Direction.Plane.HORIZONTAL) {
+                    for (int lit = 0; lit < mouthTextures.length; lit++) {
+                        for (int b = -1; b <= 1; b++) {
+                            for (int a = -1; a <= 1; a++) {
+                                // The block's share of the mouth (block px, texture orientation; the mouth runs from 8 px
+                                // before the controller's block to 8 px past it both ways), and where that is in the
+                                // picture (sprite units, 16 across its 32 px each way).
+                                float x0 = Math.max(0, -8 - 16 * a), x1 = Math.min(16, 24 - 16 * a);
+                                float y0 = Math.max(0, -8 + 16 * b), y1 = Math.min(16, 24 + 16 * b);
+                                float u0 = (x0 + 16 * a + 8) / 2.0F, u1 = (x1 + 16 * a + 8) / 2.0F;
+                                float v0 = (y0 - 16 * b + 8) / 2.0F, v1 = (y1 - 16 * b + 8) / 2.0F;
+                                BakedQuad quad = Baked.bake(baker, face, x0, y0, x1, y1, MOUTH_OFFSET, mouthTextures[lit], u0, v0, u1, v1, Quadrant.R0);
+                                mouth[face.ordinal()][lit][(a + 1) + 3 * (b + 1)] = List.of(quad);
+                                flags |= quad.materialInfo().flags();
+                            }
+                        }
+                    }
+                }
+            } else {
+                this.mouth = null;
+            }
             for (Direction face : Direction.values()) {
-                Material.Baked texture = face == Direction.UP ? top : face == Direction.DOWN ? bottom : side;
-                base.put(face, List.of(Baked.bake(baker, face, 0, 0, 16, 16, 0, texture, 0, 0, 16, 16, Quadrant.R0)));
+                for (int k = 0; k < versions; k++) {
+                    Material.Baked version = face == Direction.UP ? tops[k] : face == Direction.DOWN ? bottoms[k] : sideTextures[k];
+                    baseVersions.get(k).put(face, List.of(Baked.bake(baker, face, 0, 0, 16, 16, 0, version, 0, 0, 16, 16, Quadrant.R0)));
+                    if (windowTexture != null && lipTexture != null) {
+                        List<BakedQuad>[] bases = new List[4];
+                        for (Quad quad : Quad.values()) {
+                            float u0 = quad.u0(), v0 = quad.v0();
+                            bases[quad.ordinal()] = List.of(Baked.bake(baker, face, u0, v0, u0 + 8, v0 + 8, 0, version, u0, v0, u0 + 8, v0 + 8, Quadrant.R0));
+                        }
+                        baseQuadVersions.get(k).put(face, bases);
+                    }
+                }
                 if (frontTexture != null && face.getAxis().isHorizontal()) {
                     front.put(face, List.of(Baked.bake(baker, face, 0, 0, 16, 16, 0, frontTexture, 0, 0, 16, 16, Quadrant.R0)));
                 }
                 if (windowTexture != null && lipTexture != null) {
-                    List<BakedQuad>[] bases = new List[4];
                     List<BakedQuad>[] windows = new List[4];
                     List<BakedQuad>[] across = new List[4];
                     List<BakedQuad>[] upDown = new List[4];
                     for (Quad quad : Quad.values()) {
                         float u0 = quad.u0(), v0 = quad.v0();
-                        bases[quad.ordinal()] = List.of(Baked.bake(baker, face, u0, v0, u0 + 8, v0 + 8, 0, texture, u0, v0, u0 + 8, v0 + 8, Quadrant.R0));
                         windows[quad.ordinal()] = List.of(Baked.bake(baker, face, u0, v0, u0 + 8, v0 + 8, WINDOW_OFFSET, windowTexture, u0, v0, u0 + 8, v0 + 8, Quadrant.R0));
                         Side acrossSide = quad.right ? Side.LEFT : Side.RIGHT;
                         Side upDownSide = quad.top ? Side.BOTTOM : Side.TOP;
                         across[quad.ordinal()] = Baked.bakeShadowed(baker, face, u0, v0, u0 + 8, v0 + 8, offset(LIP_OFFSET, acrossSide), lipTexture, lipShadow, 0, 0, 8, 8, acrossSide.rotation);
                         upDown[quad.ordinal()] = Baked.bakeShadowed(baker, face, u0, v0, u0 + 8, v0 + 8, LIP_OFFSET, lipTexture, lipShadow, 0, 0, 8, 8, upDownSide.rotation);
                     }
-                    baseQuads.put(face, bases);
                     windowQuads.put(face, windows);
                     lipAcross.put(face, across);
                     lipUpDown.put(face, upDown);
@@ -591,7 +697,9 @@ public final class ConnectedModel {
                 }
                 beams.put(face, sides);
             }
-            for (Map<Direction, List<BakedQuad>> set : List.of(base, front)) {
+            List<Map<Direction, List<BakedQuad>>> faceSets = new ArrayList<>(baseVersions);
+            faceSets.add(front);
+            for (Map<Direction, List<BakedQuad>> set : faceSets) {
                 for (List<BakedQuad> quads : set.values()) {
                     for (BakedQuad quad : quads) {
                         flags |= quad.materialInfo().flags();
@@ -599,7 +707,10 @@ public final class ConnectedModel {
                 }
             }
             List<List<BakedQuad>[]> pieces = new ArrayList<>(beams.values());
-            for (Map<Direction, List<BakedQuad>[]> set : List.of(baseQuads, windowQuads, lipAcross, lipUpDown)) {
+            for (Map<Direction, List<BakedQuad>[]> set : List.of(windowQuads, lipAcross, lipUpDown)) {
+                pieces.addAll(set.values());
+            }
+            for (Map<Direction, List<BakedQuad>[]> set : baseQuadVersions) {
                 pieces.addAll(set.values());
             }
             for (List<BakedQuad>[] sides : pieces) {
@@ -647,6 +758,7 @@ public final class ConnectedModel {
             boolean formed = isPart(state);
             Direction facing = state.hasProperty(BiogasDigesterControllerBlock.FACING) ? state.getValue(BiogasDigesterControllerBlock.FACING) : null;
             Direction inward = formed && firebox ? FireboxArrayPart.inward(state) : null;
+            int version = grainVariant(pos, baseVersions.size());
             for (Direction face : Direction.values()) {
                 if (formed && joins(state, level.getBlockState(pos.relative(face)))) {
                     continue;
@@ -659,9 +771,12 @@ public final class ConnectedModel {
                 if (face == facing && front.containsKey(face)) {
                     faceQuads.addAll(front.get(face));
                 } else if (formed && skin) {
-                    addWindowed(level, pos, face, faceQuads);
+                    addWindowed(level, pos, face, faceQuads, baseQuadVersions.get(version));
                 } else {
-                    faceQuads.addAll(base.get(face));
+                    faceQuads.addAll(baseVersions.get(version).get(face));
+                }
+                if (formed && mouth != null && face.getAxis().isHorizontal()) {
+                    addMouth(level, pos, face, faceQuads);
                 }
                 for (Side edge : Side.values()) {
                     if (!formed || !joins(state, level.getBlockState(pos.relative(Baked.sideDirection(face, edge))))) {
@@ -677,9 +792,42 @@ public final class ConnectedModel {
             parts.add(new SimpleModelWrapper(quads.build(), true, particle));
         }
 
+        // The controller's picture on this face (the fire mouth or the charge gauge), if this block is the controller or
+        // round it (see mouth): the controller facing out of this face, in this block or one of the eight round it.
+        private void addMouth(BlockAndTintGetter level, BlockPos pos, Direction face, List<BakedQuad> out) {
+            Direction right = Baked.sideDirection(face, Side.RIGHT), up = Baked.sideDirection(face, Side.TOP);
+            for (int b = -1; b <= 1; b++) {
+                for (int a = -1; a <= 1; a++) {
+                    BlockState controller = level.getBlockState(pos.relative(right, -a).relative(up, -b));
+                    int shown = overlayState(controller, face);
+                    if (shown >= 0) {
+                        if (shown < mouth[face.ordinal()].length) {
+                            out.addAll(mouth[face.ordinal()][shown][(a + 1) + 3 * (b + 1)]);
+                        }
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Which picture a formed controller facing out of this face shows (-1 if this isn't one): the Firebox Array's
+        // mouth lit or idle, or the Battery Array's gauge at its CHARGE.
+        private static int overlayState(BlockState state, Direction face) {
+            if (state.getBlock() instanceof FireboxArrayControllerBlock && state.getValue(FireboxArrayControllerBlock.FORMED)
+                    && state.getValue(FireboxArrayControllerBlock.FACING) == face) {
+                return state.getValue(FireboxArrayControllerBlock.LIT) ? 1 : 0;
+            }
+            if (state.getBlock() instanceof BatteryArrayControllerBlock && state.getValue(BatteryArrayControllerBlock.FORMED)
+                    && state.getValue(BatteryArrayControllerBlock.FACING) == face) {
+                return state.getValue(BatteryArrayControllerBlock.CHARGE);
+            }
+            return -1;
+        }
+
         // A skin face in quadrants: window wherever Pressure Glass touches that corner of the face, with a lip where a
         // window quadrant meets a plate quadrant (as Baked does for the steam arrays).
-        private void addWindowed(BlockAndTintGetter level, BlockPos pos, Direction face, List<BakedQuad> out) {
+        private void addWindowed(BlockAndTintGetter level, BlockPos pos, Direction face, List<BakedQuad> out,
+                Map<Direction, List<BakedQuad>[]> baseQuads) {
             boolean[] windowed = new boolean[4];
             for (Quad quad : Quad.values()) {
                 windowed[quad.ordinal()] = firebox ? WindowQuadrants.windowed(level, pos, face, quad.top, quad.right)
