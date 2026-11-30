@@ -50,6 +50,8 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Changed
 
+- **Hover mode lets you shift-click in mid-air**: holding jump and sneak together now holds your height instead of
+  climbing, so you can sneak-click a block while hovering.
 - **Spent Fuel Racks take the pool's water in on their own**: a dry rack with a water source over it (or two beside it)
   becomes waterlogged, so racks placed before the pool was filled no longer read "Too shallow". The pool's depth now
   counts flowing water and Seawater too (Seawater also waterlogs a rack), and Jade says how deep it is ("Too shallow: 1

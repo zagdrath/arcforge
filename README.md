@@ -224,8 +224,9 @@ in your inventory.
 | Hydrogen | 0.20 | 4 | blue flame |
 
 - **Modes** (the Jetpack Mode key, H by default): Normal thrusts while you hold jump and steers with the movement
-  keys; Hover holds your height in the air (jump climbs, sneak sinks) for 1.5x the fuel; Distance thrusts forward while
-  jump is held (sneak descends), with higher tiers travelling faster; Off doesn't fire.
+  keys; Hover holds your height in the air (jump climbs, sneak sinks, both together hold it so
+  you can shift-click) for 1.5x the fuel; Distance thrusts forward while jump is held (sneak descends), with higher
+  tiers travelling faster; Off doesn't fire.
 - A gauge left of the hotbar shows the fuel and mode. Flying clears fall damage, and the server won't kick you
   for it.
 - **Armored Jetpack:** craft a jetpack beside a Steel Chestplate to make the matching armored item, preserving fuel

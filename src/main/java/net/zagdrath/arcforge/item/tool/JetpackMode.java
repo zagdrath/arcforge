@@ -14,7 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 
 // How a worn Jetpack flies (see JetpackFlight), cycled with the Jetpack Mode key: Normal thrusts while jump is
-// held, Hover holds altitude in the air (jump climbs, sneak sinks), Distance thrusts forward, Off doesn't fire.
+// held, Hover holds altitude in the air (jump climbs, sneak sinks, both hold), Distance thrusts forward, Off doesn't fire.
 public enum JetpackMode implements StringRepresentable {
     NORMAL("normal"),
     HOVER("hover"),

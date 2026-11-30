@@ -22,7 +22,7 @@
     },
     {
       "type": "text",
-      "text": "# Modes\nPress the Jetpack Mode key (H by default) to cycle:\n- **Normal**: hold jump to rise.\n- **Hover**: holds your altitude and uses 50% more fuel. Jump to rise, sneak to sink. No fall damage.\n- **Distance**: hold jump to thrust forward where you face, holding altitude in the air. Sneak while thrusting to descend. Higher tiers travel faster. Uses the normal fuel rate; release jump to coast and fall.\n- **Off**: the Jetpack does nothing.\nThe gauge beside your hotbar shows fuel and mode. You take no fall damage while the Jetpack is firing."
+      "text": "# Modes\nPress the Jetpack Mode key (H by default) to cycle:\n- **Normal**: hold jump to rise.\n- **Hover**: holds your altitude and uses 50% more fuel. Jump to rise, sneak to sink; hold both to stay put while sneaking (to shift-click a block in mid-air). No fall damage.\n- **Distance**: hold jump to thrust forward where you face, holding altitude in the air. Sneak while thrusting to descend. Higher tiers travel faster. Uses the normal fuel rate; release jump to coast and fall.\n- **Off**: the Jetpack does nothing.\nThe gauge beside your hotbar shows fuel and mode. You take no fall damage while the Jetpack is firing."
     },
     {
       "type": "text",

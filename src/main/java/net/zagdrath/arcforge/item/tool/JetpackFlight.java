@@ -25,7 +25,7 @@ import net.zagdrath.arcforge.network.JetpackStatePayload;
 // burns the fuel, clears fall distance and tells nearby clients how hard each jetpack fires (for the sound and
 // exhaust). The local client runs the same motion from its own keys so flying doesn't rubber-band.
 // Normal: jump thrusts (up to the tier's climb speed) and steers with the movement keys.
-// Hover: while airborne it holds altitude; jump climbs, sneak sinks; it burns hoverFuelMultiplier times as much.
+// Hover: while airborne it holds altitude; jump climbs, sneak sinks, both together hold (to shift-click); it burns hoverFuelMultiplier times as much.
 // Distance: jump thrusts forward with a gentle climb; sneak descends.
 public final class JetpackFlight {
     public record Input(boolean jump, boolean sneak) {
@@ -137,6 +137,9 @@ public final class JetpackFlight {
         double vy = motion.y;
         if (distance) {
             vy = sneak ? SINK_SPEED : Math.min(Math.max(0.0, vy) + fuel.thrust() * 0.3, jetpack.maxRise() * 0.3);
+        } else if (hover && jump && sneak) {
+            // Jump and sneak together hold altitude, so the player can sneak (shift-click a block) in mid-air.
+            vy = 0.0;
         } else if (!hover || jump) {
             vy = Math.min(vy + fuel.thrust(), jetpack.maxRise());
         } else if (sneak) {
