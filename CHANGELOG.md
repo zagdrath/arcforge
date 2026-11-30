@@ -50,6 +50,11 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Changed
 
+- **The Reactor Autopilot stages the control rod banks** instead of moving them all together: the outermost bank comes
+  out first and the innermost last, regulating. With every bank part way in, the fission crowded into the bottom of the
+  core and the hottest fuel ran far hotter than the average, so the Autopilot backed off early for fuel temperature; a
+  test core now settles at about 80% power where it held 52%. It also never pulls rods while backing off from a limit
+  or while the top of the core is out of the water, so a vessel refilling can't leave it supercritical.
 - **Hover mode lets you shift-click in mid-air**: holding jump and sneak together now holds your height instead of
   climbing, so you can sneak-click a block while hovering.
 - **Spent Fuel Racks take the pool's water in on their own**: a dry rack with a water source over it (or two beside it)

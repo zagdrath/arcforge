@@ -8,7 +8,7 @@ package net.zagdrath.arcforge.nuclear.reactor;
 import java.util.Arrays;
 
 // The Reactor Autopilot's control law (the upgrade card's; see FissionReactorBlockEntity.autopilot for when it runs). It
-// drives every bank together to hold the core at the most power the plant takes. Its goal climbs to full power, and backs
+// stages the banks (outermost out first; see stage) to hold the core at the most power the plant takes. Its goal climbs to full power, and backs
 // off below the power whenever the hottest fuel or cladding, the pressure, the coolant flow or the vessel's level comes
 // near its trip, so it settles at the most the core, its coolant loop and whatever takes its heat can keep up. The banks
 // follow the reactivity it wants (positive while the power is short of the goal, negative over it), so they find the
@@ -121,14 +121,89 @@ public final class ReactorAutopilot {
         }
         double ratio = Math.max(core.power, 1.0E-9) / goal;
         double want = Math.max(-MAX_RHO, Math.min(MAX_RHO, -Math.log(ratio) * RHO));
-        double in = Math.max(0.0, Math.min(1.0, core.insertion[0] - (want - core.rho) * ROD_GAIN));
-        if (core.period > 0.0 && core.period < PERIOD_INSERT) {
-            in = Math.min(1.0, Math.max(in, core.insertion[0] + INSERT_STEP));
-        } else if (core.period > 0.0 && core.period < PERIOD_HOLD) {
-            in = Math.max(in, core.insertion[0]);
+        int[] used = usedBanks(core);
+        double now = demand(core.insertion, used);
+        double in = Math.max(0.0, Math.min(1.0, now - (want - core.rho) * ROD_GAIN));
+        if (limit != null || core.level() < (core.lattice.ny - 0.5) / core.lattice.ny) {
+            // Backing off, or with the top of the core out of the water, the rods never come out: a falling vessel level
+            // takes reactivity away for a while (the more, the more the top of the core works, as it does staged), and
+            // pulling rods against it would leave the core supercritical once the water comes back.
+            in = Math.max(in, now);
         }
-        Arrays.fill(core.target, in);
+        boolean fast = core.period > 0.0 && core.period < PERIOD_INSERT;
+        if (fast || core.period > 0.0 && core.period < PERIOD_HOLD && in < now) {
+            // A short period: every bank goes in together (staged, only one would move, too slowly to catch it), or
+            // nearly short: they hold where they are (restaging could pull one out).
+            for (int b : used) {
+                core.target[b] = fast ? Math.min(1.0, core.insertion[b] + INSERT_STEP) : core.insertion[b];
+            }
+            in = fast ? Math.min(1.0, now + INSERT_STEP) : now;
+        } else {
+            stage(core.target, used, in);
+        }
         state = limit != null ? limit : ratio > 0.98 ? State.HOLDING : in <= 0.0 ? State.RODS_OUT : State.RAISING;
+    }
+
+    // The banks are staged rather than moved together: all of them part way in leaves only the bottom of the core
+    // unpoisoned, so the fission crowds there and the hottest fuel runs far hotter than the average. Staged, the
+    // outermost bank comes out first and the next starts once it's STAGE_STEP of the way out, and so on, the innermost
+    // last: it regulates, holding down the middle of the core, where the flux peaks. The autopilot steers one demand
+    // (0 every bank out, 1 every bank in).
+    static final double STAGE_STEP = 0.75;
+
+    // The banks with rods, in the order they come out: farthest from the centre first (ties in bank order).
+    static int[] usedBanks(ReactorSim core) {
+        Integer[] banks = new Integer[ReactorSim.BANKS];
+        double[] distance = new double[ReactorSim.BANKS];
+        int count = 0;
+        for (int b = 0; b < ReactorSim.BANKS; b++) {
+            distance[b] = core.bankDistance(b);
+            if (distance[b] >= 0.0) {
+                banks[count++] = b;
+            }
+        }
+        Integer[] used = Arrays.copyOf(banks, count);
+        Arrays.sort(used, (a, b) -> Double.compare(distance[b], distance[a]));
+        return Arrays.stream(used).mapToInt(Integer::intValue).toArray();
+    }
+
+    // Each used bank's insertion for a demand; an empty bank is left fully in (it holds nothing).
+    static void stage(double[] target, int[] used, double demand) {
+        Arrays.fill(target, 1.0);
+        int n = used.length;
+        double total = demand * ((n - 1) * STAGE_STEP + 1.0);
+        for (int j = 0; j < n; j++) {
+            target[used[j]] = Math.max(0.0, Math.min(1.0, total - (n - 1 - j) * STAGE_STEP));
+        }
+    }
+
+    // The demand the banks stand at: the inverse of stage, found by halving (the banks may be anywhere after a SCRAM
+    // or by hand, so it's the demand whose staging is nearest their mean).
+    static double demand(double[] insertion, int[] used) {
+        if (used.length == 0) {
+            return insertion[0];
+        }
+        double mean = 0.0;
+        for (int b : used) {
+            mean += insertion[b];
+        }
+        mean /= used.length;
+        double[] probe = new double[ReactorSim.BANKS];
+        double low = 0.0, high = 1.0;
+        for (int i = 0; i < 30; i++) {
+            double mid = (low + high) / 2.0;
+            stage(probe, used, mid);
+            double at = 0.0;
+            for (int b : used) {
+                at += probe[b];
+            }
+            if (at / used.length < mean) {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        return (low + high) / 2.0;
     }
 
     // Holds every bank in (rods waiting to load, which they only do shut down, or queued to come out).

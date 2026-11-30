@@ -3787,7 +3787,7 @@
   "gui.arcforge.fission_reactor.autopilot.flow": "Backing off to %s%%: the plant isn't taking the heat (low coolant flow)",
   "gui.arcforge.fission_reactor.autopilot.level": "Backing off to %s%%: the vessel's water is low",
   "gui.arcforge.fission_reactor.autopilot.tripped": "Tripped: reset the reactor and it takes over again",
-  "gui.arcforge.fission_reactor.autopilot.hint": "It moves every bank together and overrides the rod buttons. Its goal climbs to 100%% and backs off near any trip, so it settles at the most power the plant can keep up.",
+  "gui.arcforge.fission_reactor.autopilot.hint": "It stages the banks, the outermost coming out first and the innermost regulating so the power spreads through the core, and overrides the rod buttons. Its goal climbs to 100%% and backs off near any trip, so it settles at the most power the plant can keep up.",
   "gui.arcforge.fission_reactor.rods_in": "Rods in",
   "gui.arcforge.fission_reactor.rods_out": "Rods out",
   "gui.arcforge.fission_reactor.rho_exact": "Reactivity: %s pcm",

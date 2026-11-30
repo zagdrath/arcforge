@@ -185,6 +185,21 @@ public final class ReactorSim {
         return controlCells;
     }
 
+    // How far bank b's control rod channels sit from the core's centre line on average (in cells, across the core), or -1
+    // when it has none (a core needn't use all four).
+    public double bankDistance(int b) {
+        double sum = 0.0;
+        int count = 0;
+        double cx = (lattice.nx - 1) / 2.0, cz = (lattice.nz - 1) / 2.0;
+        for (int cell : controlCells) {
+            if (lattice.bank(cell) == b) {
+                sum += Math.hypot(lattice.x(cell) - cx, lattice.z(cell) - cz);
+                count++;
+            }
+        }
+        return count > 0 ? sum / count : -1.0;
+    }
+
     public Rod rod(int cell) {
         return rods[cell];
     }
