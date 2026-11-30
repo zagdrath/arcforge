@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "text",
-      "text": "Three smelting lanes, each twice as fast as an Induction Furnace, for less FE per item.\nBuild a solid 3x3x3 cube of casings."
+      "text": "Three smelting lanes, each twice as fast as an Induction Furnace, for less FE per item. It cooks what the Induction Furnace does: furnace recipes, and blast furnace recipes for what has no furnace recipe.\nBuild a solid 3x3x3 cube of casings."
     },
     {
       "type": "multiblock",

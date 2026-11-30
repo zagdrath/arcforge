@@ -326,6 +326,6 @@ public final class ModRecipes {
                 SIFTING.get(), DIAMOND_PRESSING.get(), IRRADIATING.get(), CRACKING.get(), REFORMING.get(), COKING.get(), LUBRICANT_BLENDING.get(),
                 HYDROTREATING.get(), SULFUR_RECOVERY.get(), STEAM_REFORMING.get(), STEAM_CRACKING.get(), SINTERING.get(), RETORTING.get(), ISOTOPE_EXCHANGING.get(),
                 COMPACTING.get(), VITRIFYING.get(), REPROCESSING.get(), LITHIUM_ENRICHING.get(), TRITIUM_EXTRACTING.get(), CRYOGENIC_DISTILLING.get(),
-                LIQUEFYING.get(), RecipeType.SMELTING);
+                LIQUEFYING.get(), RecipeType.SMELTING, RecipeType.BLASTING);
     }
 }

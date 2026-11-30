@@ -218,7 +218,9 @@ public abstract class MachineMenu extends AbstractContainerMenu implements Secur
         return original;
     }
 
-    private boolean moveIntoMachine(ItemStack stack) {
+    // Shift-click from the player's inventory: into the first machine slot that takes it. Machines with their own routing
+    // override it.
+    protected boolean moveIntoMachine(ItemStack stack) {
         ItemResource resource = ItemResource.of(stack);
         for (int i = 0; i < machineSlots && !stack.isEmpty(); i++) {
             if (slots.get(i) instanceof ResourceHandlerSlot machineSlot && items.isValid(machineSlot.getContainerSlot(), resource)

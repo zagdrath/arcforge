@@ -1,0 +1,15 @@
+{
+  "type": "arcforge:arcforge_smelting",
+  "metal": {
+    "ingredient": "#c:storage_blocks/coal_coke",
+    "count": 1
+  },
+  "coke": 0,
+  "result": {
+    "id": "arcforge:graphite",
+    "count": 9
+  },
+  "time": 3600,
+  "min_temp": 1500,
+  "experience": 2.7
+}

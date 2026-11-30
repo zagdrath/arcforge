@@ -10,6 +10,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import net.zagdrath.arcforge.blockentity.multiblock.ArcforgeFurnaceArrayBlockEntity;
 import net.zagdrath.arcforge.menu.data.WideIntContainerData;
 import net.zagdrath.arcforge.menu.machine.MachineMenu;
@@ -78,6 +79,25 @@ public class ArcforgeFurnaceArrayMenu extends MachineMenu {
 
     public static int laneY(int lane) {
         return FIRST_LANE_Y + lane * LANE_PITCH;
+    }
+
+    // Coal Coke (and its block) goes to the coke slot, and on only to lanes whose metal slot already holds it, baking it
+    // into Graphite, as through a port: put coke in a lane's metal slot by hand to start a Graphite lane. Else the first
+    // slot that takes it.
+    @Override
+    protected boolean moveIntoMachine(ItemStack stack) {
+        if (!ArcforgeFurnaceArrayBlockEntity.isCoke(stack)) {
+            return super.moveIntoMachine(stack);
+        }
+        int coke = ArcforgeFurnaceArrayBlockEntity.COKE_SLOT;
+        boolean moved = moveItemStackTo(stack, coke, coke + 1, false);
+        for (int lane = 0; lane < ArcforgeFurnaceArrayBlockEntity.LANES && !stack.isEmpty(); lane++) {
+            int metal = ArcforgeFurnaceArrayBlockEntity.slot(lane, ArcforgeFurnaceArrayBlockEntity.METAL);
+            if (ItemStack.isSameItemSameComponents(getSlotFor(metal).getItem(), stack)) {
+                moved |= moveItemStackTo(stack, metal, metal + 1, false);
+            }
+        }
+        return moved;
     }
 
     @Override

@@ -26,6 +26,11 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Added
 
+- **The Induction Furnace and Induction Furnace Array cook blast furnace recipes** (vanilla's and any mod's), for
+  anything with no furnace recipe, e.g. a Dried Kelp Block into 4 Potash. What smelts is unchanged: its furnace
+  recipe comes first. A blast furnace recipe takes as long as the furnace recipe it stands in for (twice its own time).
+- **A Coal Coke Block bakes into 9 Graphite** in an Arcforge Furnace or Array lane's metal slot (1,500°C, nine times a
+  Coal Coke's time).
 - **The Cryogenic Distillation Column's air intake is a switch**: a button under its feed tank. On, it distils the air
   round it when it has no feed, as before; off, it only distils its feed. A new column starts with it off; columns
   already built keep it on.
@@ -92,6 +97,9 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Fixed
 
+- Shift-clicking Coal Coke into the Arcforge Furnace Array put it in the first empty lane's metal slot, baking it into
+  Graphite instead of filling the coke slot. It now goes where a port sends it, as in the single furnace: the coke slot,
+  then lanes already baking it. To start a Graphite lane, put Coal Coke (or a Coal Coke Block) in its metal slot by hand.
 - The Redstone Link drew as a missing texture (item and block): its models' texture coordinates were in its 32x32
   texture's pixels, not the 0-16 every block model uses. The Conduit Filter's redstone pip had the same slip with its
   4x4 texture, so it never showed lit or dark properly.

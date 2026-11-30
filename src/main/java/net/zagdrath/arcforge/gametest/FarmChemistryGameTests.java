@@ -344,6 +344,14 @@ public final class FarmChemistryGameTests {
         ItemStack kelp = level.recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.BLASTING, kelpInput, level)
                 .map(holder -> holder.value().assemble(kelpInput)).orElse(ItemStack.EMPTY);
         helper.assertTrue(kelp.is(ModItems.POTASH.get()) && kelp.getCount() == 4, "Blasting a Dried Kelp Block gave " + kelp);
+        // The Induction Furnaces cook it too (it has no furnace recipe), at a furnace's time; iron ore still smelts.
+        var induction = MachineRecipes.inductionCooking(level, new ItemStack(Items.DRIED_KELP_BLOCK)).orElse(null);
+        helper.assertTrue(induction != null && induction.holder().value().assemble(kelpInput).is(ModItems.POTASH.get()) && induction.furnaceTime() == 200,
+                "The Induction Furnaces don't blast a Dried Kelp Block into Potash at 200 ticks");
+        helper.assertTrue(MachineRecipes.isSmeltingInput(level, new ItemStack(Items.DRIED_KELP_BLOCK)), "The Induction Furnaces refuse a Dried Kelp Block");
+        var ore = MachineRecipes.inductionCooking(level, new ItemStack(Items.RAW_IRON)).orElse(null);
+        helper.assertTrue(ore != null && ore.holder().value().getType() == net.minecraft.world.item.crafting.RecipeType.SMELTING && ore.furnaceTime() == 200,
+                "Raw Iron didn't take its furnace recipe in the Induction Furnaces");
         for (ItemStack stack : List.of(new ItemStack(Items.WHEAT), new ItemStack(Items.WHEAT_SEEDS), new ItemStack(Items.OAK_LEAVES),
                 new ItemStack(ModItems.PRESS_CAKE.get()), new ItemStack(ModItems.COMPOST.get()))) {
             helper.assertTrue(MachineRecipes.isDigesterInput(level, stack), stack + " doesn't digest");

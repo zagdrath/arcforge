@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -24,7 +23,8 @@ import net.zagdrath.arcforge.recipe.SinteringRecipe;
 import net.zagdrath.arcforge.transfer.energy.ConsumerEnergyHandler;
 import net.zagdrath.arcforge.transfer.item.FilteredItemHandler;
 
-// One smelting line: an input slot feeding an output slot, using vanilla (and modded) furnace recipes, sintering
+// One smelting line: an input slot feeding an output slot, using vanilla (and modded) furnace recipes (blast furnace
+// recipes for what has no furnace recipe, see MachineRecipes.inductionCooking), sintering
 // (arcforge:sintering, which only these furnaces do) and, given somewhere for the Mercury to go, retorting
 // (arcforge:retorting, the single Induction Furnace's).
 // The Induction Furnace has one, the Induction Furnace Array three. Each tick it draws its FE and
@@ -80,18 +80,18 @@ public class SmeltingLane {
         RecipeHolder<SinteringRecipe> sintering = input.isEmpty() ? null : MachineRecipes.sintering(level, input).orElse(null);
         RecipeHolder<RetortingRecipe> retorting = input.isEmpty() || sintering != null || fluidOutput == null ? null
                 : MachineRecipes.retorting(level, input).orElse(null);
-        RecipeHolder<SmeltingRecipe> holder = input.isEmpty() || sintering != null || retorting != null ? null : MachineRecipes.smelting(level, input).orElse(null);
+        MachineRecipes.Cooking holder = input.isEmpty() || sintering != null || retorting != null ? null : MachineRecipes.inductionCooking(level, input).orElse(null);
         if (holder == null && sintering == null && retorting == null) {
             progress = 0;
             total = 0;
             return State.IDLE;
         }
         SingleRecipeInput recipeInput = new SingleRecipeInput(input);
-        int cookingTime = sintering != null ? sintering.value().time() : retorting != null ? retorting.value().time() : holder.value().cookingTime();
-        float xp = sintering != null ? sintering.value().experience() : retorting != null ? retorting.value().experience() : holder.value().experience();
+        int cookingTime = sintering != null ? sintering.value().time() : retorting != null ? retorting.value().time() : holder.furnaceTime();
+        float xp = sintering != null ? sintering.value().experience() : retorting != null ? retorting.value().experience() : holder.holder().value().experience();
         total = Math.max(1, (int) Math.round(cookingTime * settings.timeMultiplier()));
         ItemStack result = sintering != null ? sintering.value().assemble(recipeInput)
-                : retorting != null ? retorting.value().assemble(recipeInput) : holder.value().assemble(recipeInput);
+                : retorting != null ? retorting.value().assemble(recipeInput) : holder.holder().value().assemble(recipeInput);
         FluidStack fluid = retorting != null ? retorting.value().fluidOutput().create() : FluidStack.EMPTY;
         if (!fits(items.getStack(outputSlot), result) || (!fluid.isEmpty() && !fluidOutput.fits(fluid))) {
             return State.OUTPUT_FULL;

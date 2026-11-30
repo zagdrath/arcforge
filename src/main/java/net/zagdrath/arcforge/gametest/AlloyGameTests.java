@@ -86,6 +86,10 @@ final class AlloyGameTests {
     static void furnaceRecipes(GameTestHelper helper) {
         ArcforgeSmeltingRecipe steel = smelt(helper, new ItemStack(Items.IRON_INGOT), ItemStack.EMPTY);
         helper.assertTrue(steel != null && steel.result().create().is(ModItems.STEEL_INGOT.get()) && steel.minHeat() == 1_200, "Iron doesn't make steel");
+        // A Coal Coke Block in the metal slot bakes into nine Graphite, using no coke from the coke slot.
+        ArcforgeSmeltingRecipe graphite = smelt(helper, new ItemStack(ModItems.COAL_COKE_BLOCK.get()), ItemStack.EMPTY);
+        helper.assertTrue(graphite != null && graphite.result().create().is(ModItems.GRAPHITE.get()) && graphite.result().count() == 9 && graphite.coke() == 0,
+                "A Coal Coke Block doesn't bake into 9 Graphite");
         helper.assertTrue(smelt(helper, new ItemStack(Items.IRON_INGOT), new ItemStack(Items.GOLD_INGOT)) == null,
                 "One iron and gold made something (steel needs an empty additive slot, the alloy two iron)");
 
@@ -190,9 +194,9 @@ final class AlloyGameTests {
         // jetpacks, two armored tier upgrades and both Long Fall Boots variants), the Chunk Loading Upgrade, and the Arcforged Upgrade Template and its
         // duplication, and synthetic amethyst's two (Iron-Doped Silica and the Electron Beam Accelerator).
         helper.assertTrue(crafting == 445, crafting + " crafting/ recipes, not 445");
-        // Plus the fluorite-fluxed steel, Graphite from Coal Coke and from Carbon Dust, Zircaloy, Lead-Bismuth, Ferrosilicon
+        // Plus the fluorite-fluxed steel, Graphite from Coal Coke, its block and Carbon Dust, Zircaloy, Lead-Bismuth, Ferrosilicon
         // and Metallurgical Silicon.
-        helper.assertTrue(smelting == 15, smelting + " arcforge_smelting/ recipes, not 15");
+        helper.assertTrue(smelting == 16, smelting + " arcforge_smelting/ recipes, not 16");
         for (String old : List.of("speed_upgrade", "wrought_heat_cell", "steel_ingot_from_arcforge_smelting", "thermoelectric_plant")) {
             helper.assertTrue(recipe(helper, old) == null, "Old recipe " + old + " is still there");
         }

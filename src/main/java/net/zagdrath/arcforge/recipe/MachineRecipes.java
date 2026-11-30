@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -106,6 +107,20 @@ public final class MachineRecipes {
     // Vanilla furnace recipes (and any mod's), for the Induction Furnaces.
     public static Optional<RecipeHolder<SmeltingRecipe>> smelting(ServerLevel level, ItemStack input) {
         return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(input), level);
+    }
+
+    // A furnace recipe as the Induction Furnaces run it, with its time in a furnace's ticks.
+    public record Cooking(RecipeHolder<? extends AbstractCookingRecipe> holder, int furnaceTime) {}
+
+    // What the Induction Furnaces cook this item with: its furnace recipe, else its blast furnace recipe (so nothing that
+    // smelts changes, and blast-only recipes, vanilla's or any mod's, work too). A blast furnace recipe's time is doubled
+    // to a furnace's, as the blast furnace cooks twice as fast.
+    public static Optional<Cooking> inductionCooking(ServerLevel level, ItemStack input) {
+        SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+        Optional<Cooking> smelt = level.recipeAccess().getRecipeFor(RecipeType.SMELTING, recipeInput, level)
+                .map(holder -> new Cooking(holder, holder.value().cookingTime()));
+        return smelt.isPresent() ? smelt : level.recipeAccess().getRecipeFor(RecipeType.BLASTING, recipeInput, level)
+                .map(holder -> new Cooking(holder, holder.value().cookingTime() * 2));
     }
 
     // The sintering recipe for this item (the Induction Furnace's own), if any.
@@ -203,9 +218,10 @@ public final class MachineRecipes {
         return recipes(level).byType(ModRecipes.REPROCESSING.get()).stream().anyMatch(holder -> holder.value().acid().test(fluid) || holder.value().solvent().test(fluid));
     }
 
-    // What the Induction Furnaces take: a furnace recipe's input, or a sintering recipe's.
+    // What the Induction Furnaces take: a furnace or blast furnace recipe's input, or a sintering recipe's.
     public static boolean isSmeltingInput(@Nullable Level level, ItemStack stack) {
         return recipes(level).byType(RecipeType.SMELTING).stream().anyMatch(holder -> holder.value().input().test(stack))
+                || recipes(level).byType(RecipeType.BLASTING).stream().anyMatch(holder -> holder.value().input().test(stack))
                 || recipes(level).byType(ModRecipes.SINTERING.get()).stream().anyMatch(holder -> holder.value().ingredient().test(stack));
     }
 
