@@ -2,7 +2,8 @@
   "title": "Reactor Control and Protection",
   "icon": "arcforge:control_rod",
   "items": [
-    "arcforge:control_rod_channel"
+    "arcforge:control_rod_channel",
+    "arcforge:reactor_autopilot"
   ],
   "pages": [
     {
@@ -12,6 +13,10 @@
     {
       "type": "text",
       "text": "# Protection\nTrip points, each switched on or off and set on the Protection page: high power, short period, high fuel temperature, high pressure and low coolant flow. A trip SCRAMs the reactor: every rod falls in within two seconds. The SCRAM button does the same. RESET clears a trip once its cause has gone; the rods stay in.\nIf the cladding fails the reactor SCRAMs for good; if the fuel melts, every rod in the core is ruined."
+    },
+    {
+      "type": "text",
+      "text": "# Reactor Autopilot\nAn upgrade card for the Upgrades tab (Control Rods, Comparators, Arcite and a steel plate). While the reactor is on it drives the banks itself, outermost out first, to hold the most power the plant takes: it climbs to full power and backs off when the fuel, cladding, pressure, coolant flow or vessel level comes near a trip, so it settles at what the core, its coolant loop and the turbines can keep up with.\n- It holds the rods in while rods wait to load or come out.\n- It never resets a trip: clear the cause and press RESET."
     },
     {
       "type": "text",

@@ -36,6 +36,7 @@ import net.zagdrath.arcforge.nuclear.reactor.CoreLattice;
 import net.zagdrath.arcforge.nuclear.reactor.ReactorAutopilot;
 import net.zagdrath.arcforge.nuclear.reactor.ReactorParams;
 import net.zagdrath.arcforge.nuclear.reactor.ReactorSim;
+import net.zagdrath.arcforge.nuclear.reactor.WholeMb;
 import net.zagdrath.arcforge.recipe.MachineRecipes;
 import net.zagdrath.arcforge.registry.ModBlocks;
 import net.zagdrath.arcforge.registry.ModDataComponents;
@@ -238,6 +239,45 @@ public final class FissionGameTests {
             intake += back;
         }
         return pilot;
+    }
+
+    // A pressurized core's loop keeps its water: run as the block entities run it, with whole mB in every tank (the
+    // reactor's Hot Leg filled through a WholeMb, as the block entity does) and a Steam Generator cooling all it gets, the
+    // Autopilot taking it to full power over 25 minutes neither trips nor loses a mB. (Dropping the sim's fractions
+    // instead lost about half a mB a tick, and a vessel drained until it tripped on low coolant.)
+    static void coolantLoopKeepsItsWater(GameTestHelper helper) {
+        ReactorSim sim = core(PWR, 0.03, ReactorSim.Mode.PRESSURIZED);
+        ReactorAutopilot pilot = new ReactorAutopilot();
+        WholeMb carry = new WholeMb();
+        int tank = 64_000, generatorTank = 108_000, conduit = 12_800;
+        int intake = tank, hotLeg = 0, generatorHot = 0, generatorCooled = 0;
+        double start = sim.coolant + intake, fractions = 0.0;
+        for (int t = 0; t < 20 * 60 * 25 && !sim.scrammed; t++) {
+            pilot.watch(intake, tank, hotLeg, tank);
+            pilot.steer(sim);
+            int moved = Math.min((int) Math.floor(sim.coolantCapacity - sim.coolant), intake);
+            sim.coolant += moved;
+            intake -= moved;
+            sim.tick(tank - hotLeg, 0.0);
+            fractions += sim.hotLeg - Math.floor(sim.hotLeg);
+            hotLeg += carry.take(sim.hotLeg);
+            pilot.sent(intake, hotLeg, sim.hotLeg);
+            int sent = Math.min(Math.min(hotLeg, conduit), generatorTank - generatorHot);
+            hotLeg -= sent;
+            generatorHot += sent;
+            int cooled = Math.min(generatorHot, generatorTank - generatorCooled);
+            generatorHot -= cooled;
+            generatorCooled += cooled;
+            int back = Math.min(Math.min(generatorCooled, conduit), tank - intake);
+            generatorCooled -= back;
+            intake += back;
+        }
+        double now = sim.coolant + intake + hotLeg + generatorHot + generatorCooled + carry.left();
+        helper.assertTrue(!sim.scrammed, "It tripped: " + sim.trip);
+        helper.assertTrue(sim.power > 0.9 && sim.vented == 0.0, "It didn't run at full power: " + sim.power + ", vented " + sim.vented);
+        helper.assertTrue(fractions > 1_000.0, "The sim sent only " + fractions + " mB in fractions: the test doesn't test the carry");
+        helper.assertTrue(Math.abs(now - start) < 1.0, "The loop held " + start + " mB and now holds " + now);
+        helper.succeed();
     }
 
     // A core run with the Autopilot steering it for ticks, the plant taking room mB of Hot Coolant a tick.

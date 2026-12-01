@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "cRc",
+    "aPa",
+    "cRc"
+  ],
+  "key": {
+    "c": "minecraft:comparator",
+    "R": "arcforge:control_rod",
+    "a": "#c:gems/arcite",
+    "P": "#c:plates/steel"
+  },
+  "result": {
+    "id": "arcforge:reactor_autopilot",
+    "count": 1
+  }
+}

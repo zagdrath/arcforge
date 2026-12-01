@@ -193,7 +193,7 @@ final class AlloyGameTests {
         // Blend and Silicon Carbide Mesh), the Nuclear Turbine Casing, and seven equipment recipes (three armored
         // jetpacks, two armored tier upgrades and both Long Fall Boots variants), the Chunk Loading Upgrade, and the Arcforged Upgrade Template and its
         // duplication, and synthetic amethyst's two (Iron-Doped Silica and the Electron Beam Accelerator).
-        helper.assertTrue(crafting == 445, crafting + " crafting/ recipes, not 445");
+        helper.assertTrue(crafting == 446, crafting + " crafting/ recipes, not 446");
         // Plus the fluorite-fluxed steel, Graphite from Coal Coke, its block and Carbon Dust, Zircaloy, Lead-Bismuth, Ferrosilicon
         // and Metallurgical Silicon.
         helper.assertTrue(smelting == 16, smelting + " arcforge_smelting/ recipes, not 16");

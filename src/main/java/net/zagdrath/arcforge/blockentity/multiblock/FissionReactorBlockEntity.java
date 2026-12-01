@@ -64,6 +64,7 @@ import net.zagdrath.arcforge.nuclear.reactor.CoreLattice;
 import net.zagdrath.arcforge.nuclear.reactor.ReactorParams;
 import net.zagdrath.arcforge.nuclear.reactor.ReactorAutopilot;
 import net.zagdrath.arcforge.nuclear.reactor.ReactorSim;
+import net.zagdrath.arcforge.nuclear.reactor.WholeMb;
 import net.zagdrath.arcforge.nuclear.safety.Containment;
 import net.zagdrath.arcforge.nuclear.safety.Containments;
 import net.zagdrath.arcforge.nuclear.safety.Fallout;
@@ -194,6 +195,8 @@ public class FissionReactorBlockEntity extends VesselControllerBlockEntity imple
     // The trend graphs: a reading a second (power as log10 of the fraction, coolant °C, k), in a ring.
     private final int[][] history = new int[3][HISTORY];
     private int historyHead;
+    // The fractions of a mB the core sent out of its Hot Leg and Steam ports, waiting to make up a whole mB.
+    private final WholeMb hotLegCarry = new WholeMb(), steamCarry = new WholeMb();
 
     public FissionReactorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntityTypes.FISSION_REACTOR.get(), pos, state, MACHINE_SLOTS, (slot, resource) -> slot < INPUT_SLOTS && isLoadable(resource.toStack(1)),
@@ -590,8 +593,8 @@ public class FissionReactorBlockEntity extends VesselControllerBlockEntity imple
         failedThisTick = false;
         double oxidisedBefore = core.oxidised;
         core.tick(hotRoom, core.coolantType.isWater() ? steam.getSpace() : 0.0);
-        add(hotLeg, FluidResource.of(hotFluid), core.hotLeg);
-        add(steam, FluidResource.of(ModFluids.CONTAMINATED_STEAM.get()), core.steamMade);
+        add(hotLeg, FluidResource.of(hotFluid), hotLegCarry.take(core.hotLeg));
+        add(steam, FluidResource.of(ModFluids.CONTAMINATED_STEAM.get()), steamCarry.take(core.steamMade));
         // What the autopilot sees the plant take back (see ReactorAutopilot.watch), before anything takes it away.
         autopilot.sent(intake.getAmount(), outputTank(core).getAmount(), core.hotLeg + core.steamMade);
         MultiblockAutomation.pushFluids(level, this, PUSHED, 64_000);
@@ -1189,10 +1192,10 @@ public class FissionReactorBlockEntity extends VesselControllerBlockEntity imple
         }
     }
 
-    private static void add(FilteredFluidTank tank, FluidResource resource, double amount) {
-        int whole = (int) Math.floor(amount);
-        if (whole > 0) {
-            tank.set(0, resource, tank.getAmount() + whole);
+    // Whole mB into a tank (the fraction is carried by a WholeMb, so none of the vessel's coolant is lost).
+    private static void add(FilteredFluidTank tank, FluidResource resource, int amount) {
+        if (amount > 0) {
+            tank.set(0, resource, tank.getAmount() + amount);
         }
     }
 

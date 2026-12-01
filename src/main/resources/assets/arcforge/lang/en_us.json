@@ -2957,7 +2957,7 @@
   "tooltip.arcforge.upgrade.range": "Widens the area by one block on each side (Tree Cutter only)",
   "item.arcforge.reactor_autopilot": "Reactor Autopilot",
   "tooltip.arcforge.upgrade.autopilot": "Drives the rods to hold the Fission Reactor at the most power its plant takes",
-  "tooltip.arcforge.upgrade.autopilot.max": "Fission Reactor only. One is enough (creative only for now)",
+  "tooltip.arcforge.upgrade.autopilot.max": "Fission Reactor only. One is enough",
   "tooltip.arcforge.info.range_upgrade": "Widens the Tree Cutter's area. Each one adds a block on every side by default (the config sets how many).",
   "arcforge.configuration.treeCutter": "Tree Cutter",
   "arcforge.configuration.energyPerLog": "FE per Log",
