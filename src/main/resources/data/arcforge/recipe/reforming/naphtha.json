@@ -14,7 +14,7 @@
       "amount": 60
     }
   ],
-  "time": 40,
-  "heat_per_tick": 20,
+  "time": 20,
+  "heat_per_tick": 40,
   "min_temp": 450
 }

@@ -1,0 +1,27 @@
+{
+  "type": "arcforge:cracking",
+  "mode": "catalytic",
+  "input": {
+    "fluid": "arcforge:light_oil",
+    "amount": 100
+  },
+  "fluids": [
+    {
+      "id": "arcforge:naphtha",
+      "amount": 60
+    },
+    {
+      "id": "arcforge:diesel",
+      "amount": 10
+    },
+    {
+      "id": "arcforge:refinery_gas",
+      "amount": 35
+    }
+  ],
+  "time": 20,
+  "heat_per_tick": 30,
+  "min_temp": 480,
+  "catalyst": "arcforge:cracking_catalyst",
+  "catalyst_uses": 50
+}

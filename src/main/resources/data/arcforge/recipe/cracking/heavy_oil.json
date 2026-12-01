@@ -8,15 +8,15 @@
   "fluids": [
     {
       "id": "arcforge:naphtha",
-      "amount": 40
+      "amount": 55
     },
     {
       "id": "arcforge:diesel",
-      "amount": 40
+      "amount": 35
     },
     {
       "id": "arcforge:refinery_gas",
-      "amount": 55
+      "amount": 45
     },
     {
       "id": "arcforge:light_oil",

@@ -54,7 +54,7 @@ ch.q("refinery_tower", "Refinery Tower", "tray_level_casing",
 ch.q("cracking_unit", "Cracking Unit", "cracking_unit_controller",
      "A 3×3×5 of Cracking Unit Casings (steel and nickel plates, Wrought Fluid Tank) and a Controller. Catalytic mode "
      "(Cracking Catalyst: clay, sand and Nickel Dust, 50 batches) breaks Heavy Oil into Naphtha, Diesel, Refinery Gas and "
-     "Light Oil at 480°C. Hydrocracking adds Hydrogen for Diesel and Kerosene at 520°C.",
+     "Light Oil at 480°C, and Light Oil into mostly Naphtha. Hydrocracking adds Hydrogen for Diesel and Kerosene at 520°C.",
      [produced(category="cracking", icon="cracking_unit_controller", label="Crack Heavy Oil")], deps=["crude_cuts"],
      rewards=[item("cracking_catalyst", 8), xp(8)], frame="goal",
      items=["cracking_unit_casing", "cracking_unit_controller", "cracking_catalyst"])

@@ -195,8 +195,8 @@ final class OilGameTests {
         return unit;
     }
 
-    // Speed upgrades multiply a Pumpjack's rate and FE/t by 1 + speedUpgradeBonus x n: none pumps pumpPerTick (60 mB/t)
-    // for energyPerTick, all 8 four times both (240 mB/t for 240 FE/t by default), from a full deposit.
+    // Speed upgrades multiply a Pumpjack's rate and FE/t by 1 + speedUpgradeBonus x n: none pumps pumpPerTick (120 mB/t)
+    // for energyPerTick, all 8 four times both (480 mB/t for 240 FE/t by default), from a full deposit.
     static void pumpjackSpeedUpgrades(GameTestHelper helper) {
         BlockPos plain = new BlockPos(3, 1, 6), sped = new BlockPos(19, 1, 6);
         Runnable release = forceChunks(helper, plain.offset(-1, 0, -4), plain.offset(1, 0, 4), sped.offset(-1, 0, -4), sped.offset(1, 0, 4));

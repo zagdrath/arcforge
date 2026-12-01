@@ -42,8 +42,8 @@ ch.q("struck_oil", "Struck Oil", "well_head",
 
 ch.q("pumpjack", "Pumpjack", "pumpjack_controller",
      "Pumpjack Casings (steel plates and gears) make a 3×5 skid round the Well Head with a 3-tall Samson post; the "
-     "Controller is a casing with copper rods and a comparator. 60 FE/t pumps Crude Oil out at up to 60 mB/t on a full "
-     "deposit, through its Output port; Speed Upgrades take it to 240 mB/t.",
+     "Controller is a casing with copper rods and a comparator. 60 FE/t pumps Crude Oil out at up to 120 mB/t on a full "
+     "deposit, through its Output port; Speed Upgrades take it to 480 mB/t.",
      [formed("pumpjack", icon="pumpjack_controller")], deps=["struck_oil"], rewards=[item("wrought_fluid_tank", 2), xp(8)],
      frame="goal", items=["pumpjack_casing", "pumpjack_controller", "crude_oil_bucket"])
 

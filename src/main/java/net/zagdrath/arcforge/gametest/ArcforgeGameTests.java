@@ -577,6 +577,7 @@ public final class ArcforgeGameTests {
         TESTS.put("refinery_cracking_modes", RefineryGameTests::crackingModes);
         TESTS.put("refinery_steam_cracker_natural_gas", RefineryGameTests::steamCrackerNaturalGas);
         TESTS.put("refinery_light_oil_on_crude_chain", RefineryGameTests::lightOilOnCrudeChain);
+        TESTS.put("refinery_gasoline_from_crude", RefineryGameTests::gasolineFromCrude);
         TESTS.put("refinery_sour_crude_sulfur_yield", RefineryGameTests::sourCrudeSulfurYield);
         TESTS.put("refinery_diesel_generator_generates", RefineryGameTests::dieselGeneratorGenerates);
         TESTS.put("refinery_diesel_engines_scale", RefineryGameTests::dieselEnginesScale);

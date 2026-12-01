@@ -109,8 +109,21 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
   Wellhead fits on any Well Head and flows a cap's gas as before, and a Pumpjack now forms on a Well Head that was a gas
   well. The Seismic Survey Tool and Jade on a Well Head say when the gas comes first and roughly how much is left, and an
   Oil Derrick striking such a deposit says so.
+- **Crude Oil can keep a big Gas Turbine Array on Gasoline.** A full 7x7x21 burns 635 mB/t of Gasoline, which took
+  about ten Pumpjacks and nineteen Catalytic Reformers, all upgraded; it now takes about four and ten:
+  - Pumpjacks pump 120 mB/t from a full deposit (was 60; `pumpPerTick`), 480 mB/t with 8 Speed upgrades, for the same
+    FE/t.
+  - The Cracking Unit cracks **Light Oil** too: catalytic, 100 mB makes 60 mB Naphtha, 10 mB Diesel and 35 mB Refinery
+    Gas; hydrocracking, with 20 mB Hydrogen, 20 mB Naphtha, 30 mB Diesel and 50 mB Kerosene. Catalytic cracking of Heavy
+    Oil makes more Naphtha: 55 mB, with 35 mB Diesel and 45 mB Refinery Gas (was 40, 40 and 55).
+  - The Catalytic Reformer reforms 100 mB of Naphtha in 1 second instead of 2, drawing 40 HU/t instead of 20 (the same
+    heat per Gasoline; its `time` 20, was 40).
+  1,000 mB of Crude Oil distilled 14 high now gives about 315 mB of Gasoline (340 with Superheated Steam stripping),
+  up from about 250.
 
 ### Upgrading
+- A config file still holding the old Pumpjack rate (`pumpPerTick` 60, or 30) or reformer time (`time` 40) gets the
+  new defaults; a value you set stays.
 
 - A Pumpjack already pumping oil from a deposit whose gas cap still holds gas switches to the gas when this loads, and
   stops when its tank fills with gas if its Output port only feeds liquid pipes. Give it a Pressurized Conduit or a

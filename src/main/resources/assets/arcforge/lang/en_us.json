@@ -3388,7 +3388,7 @@
   "tooltip.arcforge.info.coker": "Cooks Bitumen down into Petroleum Coke, Refinery Gas and a little Heavy Oil with heat, at 420°C or hotter. Bitumen in the top, heat into the bottom, coke and Heavy Oil out of the left, gas out of the right.",
   "tooltip.arcforge.info.lubricant_blender": "Blends Heavy Oil into Lubricant with FE: a better turbine lubricant than Heavy Oil (+12% instead of +8%).",
   "tooltip.arcforge.info.cracking_unit_casing": "Builds a Cracking Unit: a solid 3x3 box of casings five tall with a Cracking Unit Controller in the middle of the bottom of one side.",
-  "tooltip.arcforge.info.cracking_unit_controller": "Runs the Cracking Unit and opens its GUI: it cracks Heavy Oil with heat, catalytic (over a catalyst into Naphtha, Diesel, Refinery Gas and Light Oil) or hydrocracking (with Hydrogen into mostly Diesel and Kerosene), set in its Mode tab.",
+  "tooltip.arcforge.info.cracking_unit_controller": "Runs the Cracking Unit and opens its GUI: it cracks Heavy Oil or Light Oil with heat, catalytic (over a catalyst into Naphtha, Diesel, Refinery Gas and Light Oil) or hydrocracking (with Hydrogen into mostly Diesel and Kerosene), set in its Mode tab.",
   "tooltip.arcforge.info.diesel_generator_casing": "Builds a Diesel Generator: a box of casings 3 wide and 3 tall, 5, 7 or 9 long (a V8, V12 or V16), with a Diesel Generator Controller in the middle of the bottom of one end.",
   "tooltip.arcforge.info.diesel_generator_controller": "Runs the Diesel Generator and opens its GUI: it burns Diesel, Gasoline, Kerosene, Biodiesel or Refinery Gas straight into FE.",
   "tooltip.arcforge.info.flare_stack": "Burns off any gas pushed into it (through any face but the top), so a refinery never stalls when a gas tank fills.",

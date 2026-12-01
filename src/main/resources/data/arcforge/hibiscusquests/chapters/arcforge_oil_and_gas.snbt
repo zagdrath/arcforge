@@ -235,7 +235,7 @@
             title: "Pumpjack",
             icon: "arcforge:pumpjack_controller",
             description: [
-                "Pumpjack Casings (steel plates and gears) make a 3×5 skid round the Well Head with a 3-tall Samson post; the Controller is a casing with copper rods and a comparator. 60 FE/t pumps Crude Oil out at up to 60 mB/t on a full deposit, through its Output port; Speed Upgrades take it to 240 mB/t.",
+                "Pumpjack Casings (steel plates and gears) make a 3×5 skid round the Well Head with a 3-tall Samson post; the Controller is a casing with copper rods and a comparator. 60 FE/t pumps Crude Oil out at up to 120 mB/t on a full deposit, through its Output port; Speed Upgrades take it to 480 mB/t.",
                 "",
                 "**Covers:** {item:arcforge:pumpjack_casing}, {item:arcforge:pumpjack_controller}, {item:arcforge:crude_oil_bucket}"
             ],

@@ -1,0 +1,29 @@
+{
+  "type": "arcforge:cracking",
+  "mode": "hydrocracking",
+  "input": {
+    "fluid": "arcforge:light_oil",
+    "amount": 100
+  },
+  "second_input": {
+    "fluid": "arcforge:hydrogen",
+    "amount": 20
+  },
+  "fluids": [
+    {
+      "id": "arcforge:naphtha",
+      "amount": 20
+    },
+    {
+      "id": "arcforge:diesel",
+      "amount": 30
+    },
+    {
+      "id": "arcforge:kerosene",
+      "amount": 50
+    }
+  ],
+  "time": 20,
+  "heat_per_tick": 36,
+  "min_temp": 520
+}

@@ -99,7 +99,11 @@ public final class ConfigMigration {
             // 7x7x21 Gas Turbine Array for an hour or more (after the 2.11.0 changes above, so 200 and 2,000 come up too).
             new DefaultChange("machines.chemistry.gasWellhead.flowPerTick", 500, 2_000),
             new DefaultChange("machines.chemistry.gasWellhead.outputRate", 1_000, 4_000),
-            new DefaultChange("world.oilDeposits.gasPerBlock", 5_000, 125_000));
+            new DefaultChange("world.oilDeposits.gasPerBlock", 5_000, 125_000),
+            // Gasoline balance (2.12.0): Pumpjacks twice as fast and the Catalytic Reformer twice as quick, so crude can keep
+            // a big Gas Turbine Array on Gasoline (after the 2.11.0 change above, so 30 comes up too).
+            new DefaultChange("multiblocks.pumpjack.pumpPerTick", 60, 120),
+            new DefaultChange("machines.chemistry.catalyticReformer.time", 40, 20));
 
     private ConfigMigration() {}
 

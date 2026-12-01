@@ -34,6 +34,7 @@ import net.zagdrath.arcforge.blockentity.machine.FlareStackBlockEntity;
 import net.zagdrath.arcforge.blockentity.machine.RefiningMachineBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.CrackingUnitBlockEntity;
 import net.zagdrath.arcforge.blockentity.multiblock.DieselGeneratorBlockEntity;
+import net.zagdrath.arcforge.blockentity.multiblock.PumpjackBlockEntity;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
 import net.zagdrath.arcforge.heat.BurnerFuel;
 import net.zagdrath.arcforge.heat.HeatBuffer;
@@ -56,6 +57,7 @@ import net.zagdrath.arcforge.registry.ModItems;
 import net.zagdrath.arcforge.steam.Gases;
 import net.zagdrath.arcforge.steam.Lubricant;
 import net.zagdrath.arcforge.tag.ModItemTags;
+import net.zagdrath.arcforge.upgrade.UpgradeType;
 
 // The refinery's downstream units: the recipes; the Catalytic Reformer, Coker and Lubricant Blender running; the
 // Cracking Unit forming and cracking with its catalyst, and hydrocracking in the mode set for it; the Steam Cracker on
@@ -586,6 +588,35 @@ final class RefineryGameTests {
         helper.assertTrue(amount(catalytic, ModFluids.LIGHT_OIL.get()) > 0 && amount(hydrocracking(helper), ModFluids.LIGHT_OIL.get()) > 0,
                 "Cracking gives no Light Oil");
         helper.assertTrue(MachineRecipes.isReactorFluid(helper.getLevel(), FluidResource.of(ModFluids.LIGHT_OIL.get())), "Nothing in the reactor takes Light Oil");
+        helper.succeed();
+    }
+
+    // Crude Oil can keep a big Gas Turbine Array on Gasoline: distilled 14 high (no steam stripping), its Heavy Oil and
+    // Light Oil cracked catalytically and all the Naphtha reformed, 1,000 mB give 300 mB of Gasoline or more, so four
+    // Pumpjacks with 8 Speed upgrades on full deposits feed nine tenths of a full-throttle 7x7x21 (steam stripping makes
+    // up the rest). Light Oil cracks mostly into Naphtha, and in either mode.
+    static void gasolineFromCrude(GameTestHelper helper) {
+        DistillingRecipe distilling = MachineRecipes.distilling(helper.getLevel(), FluidResource.of(ModFluids.CRUDE_OIL.get())).orElseThrow().value();
+        var cuts = distilling.outputs(14, 0.0F);
+        RefiningRecipe heavy = recipe(helper, RefiningProcess.CRACKING, ModFluids.HEAVY_OIL.get());
+        RefiningRecipe light = recipe(helper, RefiningProcess.CRACKING, ModFluids.LIGHT_OIL.get());
+        RefiningRecipe reforming = recipe(helper, RefiningProcess.REFORMING, ModFluids.NAPHTHA.get());
+        helper.assertTrue(light.mode() == CrackingMode.CATALYTIC && amount(light, ModFluids.NAPHTHA.get()) * 2 > light.input().amount(),
+                "Light Oil doesn't crack mostly into Naphtha");
+        helper.assertTrue(MachineRecipes.refining(helper.getLevel(), RefiningProcess.CRACKING,
+                new RefiningRecipe.Input(FluidResource.of(ModFluids.LIGHT_OIL.get()), 16_000), CrackingMode.HYDROCRACKING).isPresent(),
+                "Light Oil stalls a hydrocracking unit");
+        double heavyOil = cuts.getOrDefault(ModFluids.HEAVY_OIL.get(), 0);
+        double lightOil = cuts.getOrDefault(ModFluids.LIGHT_OIL.get(), 0) + heavyOil * amount(heavy, ModFluids.LIGHT_OIL.get()) / heavy.input().amount();
+        double naphtha = cuts.getOrDefault(ModFluids.NAPHTHA.get(), 0) + heavyOil * amount(heavy, ModFluids.NAPHTHA.get()) / heavy.input().amount()
+                + lightOil * amount(light, ModFluids.NAPHTHA.get()) / light.input().amount();
+        double gasoline = naphtha * amount(reforming, ModFluids.GASOLINE.get()) / reforming.input().amount();
+        helper.assertTrue(gasoline >= 300, "1,000 mB of Crude Oil makes only " + gasoline + " mB of Gasoline");
+        double pumped = 4 * ArcforgeConfig.PUMPJACK_RATE.getAsInt() * PumpjackBlockEntity.pumpSpeed(UpgradeType.MAX_PER_MACHINE);
+        double turbine = ArcforgeConfig.GAS_TURBINE_MAX_HU_PER_LENGTH.getAsInt() * (7 * 7 / 9.0 * 21)
+                / java.util.Objects.requireNonNull(BurnerFuel.of(ModFluids.GASOLINE.get())).huPerMb();
+        helper.assertTrue(pumped * gasoline / 1_000 >= 0.9 * turbine, "Four Pumpjacks make " + pumped * gasoline / 1_000 + " mB/t of Gasoline against "
+                + turbine);
         helper.succeed();
     }
 

@@ -1912,8 +1912,9 @@ public class ArcforgeConfig {
             .defineInRange("bufferMaxTemperature", 700, 100, 10_000);
 
     public static final ModConfigSpec.IntValue REFORMER_TIME = BUILDER
-            .comment("Ticks per operation for recipes that don't set their own time, before Speed upgrades.")
-            .defineInRange("time", 40, 1, 72_000);
+            .comment("Ticks per operation for recipes that don't set their own time, before Speed upgrades (20 since the gasoline",
+                    "balance pass; it was 40).")
+            .defineInRange("time", 20, 1, 72_000);
 
     public static final ModConfigSpec.IntValue REFORMER_FEED_CAPACITY = BUILDER
             .comment("Feed tank size in mB.")
@@ -2915,9 +2916,10 @@ public class ArcforgeConfig {
             .defineInRange("energyPerTick", 60, 0, 1_000_000);
 
     public static final ModConfigSpec.IntValue PUMPJACK_RATE = BUILDER
-            .comment("Crude Oil pumped per tick from a full deposit with no Speed upgrades, in mB (was 30 before the fuel balance",
-                    "pass).")
-            .defineInRange("pumpPerTick", 60, 1, 100_000);
+            .comment("Crude Oil pumped per tick from a full deposit with no Speed upgrades, in mB (120 since the gasoline balance pass,",
+                    "so about four Pumpjacks with 8 Speed upgrades make Gasoline enough for a 7x7x21 Gas Turbine Array; it was 60, and",
+                    "30 before that).")
+            .defineInRange("pumpPerTick", 120, 1, 100_000);
 
     public static final ModConfigSpec.DoubleValue PUMPJACK_SPEED_BONUS = BUILDER
             .comment("What each Speed upgrade adds to the pumping rate and its FE/t: x(1 + this x upgrades), so x4 with all",

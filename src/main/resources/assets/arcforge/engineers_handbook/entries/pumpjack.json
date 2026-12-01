@@ -14,7 +14,7 @@
     },
     {
       "type": "text",
-      "text": "# Pumping\nIt draws from the deposit's whole cavern, not just the blocks under its pipe. It pumps 60 mB/t from a full deposit using 60 FE/t, slowing as the deposit drains to a quarter of that, and rocks as fast as it pumps. A drained deposit still gives 40 mB a second.\n# Speed Upgrades\nUp to 8 in its Upgrades tab: each adds 37.5% to the rate and the FE/t, so all 8 pump 240 mB/t for 240 FE/t (the trickle stays the same). Four of those feed a 7×7×21 Gas Turbine Array through one upgraded 3×3×16 Distillation Array."
+      "text": "# Pumping\nIt draws from the deposit's whole cavern, not just the blocks under its pipe. It pumps 120 mB/t from a full deposit using 60 FE/t, slowing as the deposit drains to a quarter of that, and rocks as fast as it pumps. A drained deposit still gives 40 mB a second.\n# Speed Upgrades\nUp to 8 in its Upgrades tab: each adds 37.5% to the rate and the FE/t, so all 8 pump 480 mB/t for 240 FE/t (the trickle stays the same). Four of those, through two upgraded 3×3×16 Distillation Arrays stripped with Superheated Steam, a Cracking Unit and about ten upgraded Catalytic Reformers, make Gasoline enough for a 7×7×21 Gas Turbine Array at full throttle (635 mB/t)."
     },
     {
       "type": "text",
