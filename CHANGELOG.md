@@ -55,6 +55,9 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Changed
 
+- **Single-block machines** (all 42 on the machine casing, from the Air Separator to the Waste Compactor) take the
+  large-model steel grain on every face, including their ports, windows and animated fronts, and drop the face's lit /
+  shade split; their designs are unchanged.
 - **Steam Boiler Array casing** follows the large-model rules: the steel's brushed grain on the shell's plates, seams,
   straps, frame beams and the loose casing, with the designs kept and the grain picked per block so it doesn't repeat.
 - **Battery Array textures** follow the large-model rules: the steel's brushed grain on the walls, roof, beams and

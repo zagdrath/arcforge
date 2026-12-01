@@ -98,6 +98,16 @@ flanges round it.
 - **Rivets:** `#959DA6` at (2,2), (13,2), (2,13) and (13,13). Each has a `#2B2F34` shadow 1 px
   diagonally *inward*.
 - **Centre art:** goes in the middle and is framed by a recess.
+- **Grain (every machine on this casing):** the 42 machines with a `<name>_front` face are drawn flat as above, then
+  grained by `tools/single_block_grain_gen.py --all`, which always reads the flat originals in
+  `tools/single_block_sources/<machine>/`. The design is kept pixel for pixel, but the lit / shade split goes (the shade
+  half `#40454C` is read as the field `#474C53`) and every steel pixel takes the large-model brushed grain at its own
+  luminance: the field a full step, the bevel, lips and port frames a softer one. Coloured pixels (port chips and
+  frames, windows, fluids, fire, status lights) are stepped as a coloured tone (`firebox_array_texture_gen.tone` at
+  strength 2, so it shows on parts this small); port holes, rivet highlights and the dark edges at 1.2. Without `--all`
+  only the steel is grained. Each face has its own grain window; an `_on` face and every animation frame share the idle
+  face's, so the steel doesn't change or crawl when the machine runs. A new machine on this casing: draw it flat, save
+  the flat faces in `tools/single_block_sources/<machine>/` and run the generator on it.
 
 ### Recess (windows, vents, sight glasses, ports)
 
