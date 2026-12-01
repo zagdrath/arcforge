@@ -249,6 +249,23 @@ Creative ramp (`tools/creative_storage_gen.py`).
   casing's outer surface (never a flat pane across several facets), with nothing (a shaft, a blade tip, a bolt, a pipe)
   passing through it. Check every part against the windows.
 
+### Tiered blocks grain
+The tiered storage blocks (Crate, Vault, Energy Cell, Heat Cell, Lithium Cell, Fluid Tank, Pressurized Cylinder, Power
+Regulator; every tier and state) take the single-block machines' large model grain (`tools/tiered_block_grain_gen.py`,
+originals in `tools/tiered_block_sources/<family>/`): every pixel stepped by the brushed grain at its own luminance, the
+tier colours, bars, lamps and gauges as coloured tones, and the face's lit / shade split dropped on the flat casing
+faces. The Energy and Heat Cells' frame sheets and the Fluid Tank's frame keep `#40454C` as their base tone (it's the
+material there, not a shade half). A block's states share one grain window (a trailing `_0`…`_4` or `_on` is dropped from
+the key), so the steel doesn't change as it charges, heats or forms. Left as they were: the Fluid Tank's glass and the
+Vault's locked / void tags.
+
+The conduits take it too (`tools/conduit_grain_gen.py`, originals in `tools/conduit_sources/`): every type and tier, off
+and on, plain and `_dyed`, the dye cores, the port rings, the filter attachments, the facade's blank face, the Link
+Conduit and the Heat Pipe, with no split remapped (a conduit sheet's `#40454C` is its steel). A conduit's states share a
+window (the key drops `_off`, `_on` and `_dyed`). See-through pixels (the fluid, gas and item conduits' glass) keep their
+tones, as everywhere this grain is used; left as they are: the thermal glow layers, the filter pip and the dyed glass.
+Each square frame of a tall texture (the 32 px Heat Pipe, animation strips) takes its own rows of the grain.
+
 ### Distillation column band grammar
 
 The unformed Distillation Array blocks keep this grammar; formed, the column is the refinery tower model (see

@@ -31,20 +31,21 @@ TEX = os.path.join(ROOT, 'src/main/resources/assets/arcforge/textures/block')
 FIELD, SHADE_FIELD = (0x47, 0x4C, 0x53), (0x40, 0x45, 0x4C)
 
 
-def grain_face(src, key, everything=False):
+def grain_face(src, key, everything=False, remap=True):
+    # remap: read the shade half of a split face as the field (off for textures whose base tone is #40454C)
     out = src.copy()
     ox, oy = cz.window(cz.STEEL_FIELD, key, 0)
     for y in range(src.size[1]):
         for x in range(src.size[0]):
             p = src.getpixel((x, y))
-            if p[3] == 0:
-                continue
-            g = cz.STEEL_FIELD[oy + y % 16][ox + x]
+            if p[3] < 255:
+                continue  # clear and see-through pixels (glass) keep their tone
+            g = cz.STEEL_FIELD[oy + y % src.size[0]][ox + x]  # frames are square: each frame takes the same rows
             if max(p[:3]) - min(p[:3]) > 24:
                 if everything:
                     out.putpixel((x, y), fb.tone(p[:3], g, 2.0)[:3] + (p[3],))
                 continue
-            rgb = FIELD if p[:3] == SHADE_FIELD else p[:3]
+            rgb = FIELD if remap and p[:3] == SHADE_FIELD else p[:3]
             lum = cz.lum_of(rgb)
             if lum > 140 or lum < 30:
                 if everything:
