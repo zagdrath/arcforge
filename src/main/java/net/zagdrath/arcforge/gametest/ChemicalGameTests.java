@@ -7,16 +7,11 @@ package net.zagdrath.arcforge.gametest;
 
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,16 +26,13 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.zagdrath.arcforge.blockentity.machine.ArcCrusherBlockEntity;
 import net.zagdrath.arcforge.blockentity.machine.ChemicalReactorBlockEntity;
 import net.zagdrath.arcforge.chemistry.OreSlurry;
-import net.zagdrath.arcforge.recipe.ChemicalReactingRecipe;
-import net.zagdrath.arcforge.recipe.ChemicalReactorInput;
-import net.zagdrath.arcforge.recipe.MachineRecipes;
 import net.zagdrath.arcforge.registry.ModBlocks;
 import net.zagdrath.arcforge.registry.ModFluids;
 import net.zagdrath.arcforge.registry.ModItems;
 import net.zagdrath.arcforge.transfer.fluid.FilteredFluidTank;
 import net.zagdrath.arcforge.upgrade.UpgradeType;
 
-// Sulfur, the Chemical Reactor and the leach-and-precipitate ore chain.
+// Sulfur, the Chemical Reactor, and leaching and washing ore slurry (the top of the ore ladder; see OreLadderGameTests).
 public final class ChemicalGameTests {
     private static final BlockPos POS = new BlockPos(0, 1, 0);
 
@@ -165,13 +157,13 @@ public final class ChemicalGameTests {
         helper.assertTrue(fill(input, ModFluids.SULFURIC_ACID.get(), 500) == 500 && amount(reactor.getInputB(), ModFluids.SULFURIC_ACID.get()) == 500,
                 "Acid didn't go to tank B");
         helper.assertTrue(fill(input, Fluids.LAVA, 1_000) == 0, "Took lava");
-        helper.assertTrue(fill(input, OreSlurry.IRON.fluid(), 100) == 100 && amount(reactor.getInputC(), OreSlurry.IRON.fluid()) == 100,
+        helper.assertTrue(fill(input, OreSlurry.IRON.dirtyFluid(), 100) == 100 && amount(reactor.getInputC(), OreSlurry.IRON.dirtyFluid()) == 100,
                 "A third fluid didn't go to tank C");
         helper.assertTrue(fill(input, ModFluids.ETHANOL.get(), 100) == 0, "Took a fourth fluid");
         helper.succeed();
     }
 
-    // 1 raw iron + 250 mB acid make 300 mB Iron Slurry.
+    // 1 raw iron + 250 mB acid make 500 mB Dirty Iron Slurry.
     static void leachRawIron(GameTestHelper helper) {
         ChemicalReactorBlockEntity reactor = reactor(helper, POS);
         CrushingGameTests.insert(reactor.getItemHandler(null), Items.RAW_IRON, 1);
@@ -179,33 +171,34 @@ public final class ChemicalGameTests {
         helper.startSequence()
                 .thenIdle(170)
                 .thenExecute(() -> {
-                    int slurry = amount(reactor.getOutputTank(), OreSlurry.IRON.fluid());
-                    helper.assertTrue(slurry == 300, "Output holds " + slurry + " mB Iron Slurry, expected 300");
+                    int slurry = amount(reactor.getOutputTank(), OreSlurry.IRON.dirtyFluid());
+                    helper.assertTrue(slurry == 500, "Output holds " + slurry + " mB Dirty Iron Slurry, expected 500");
                     helper.assertTrue(reactor.getInputA().getAmount() == 0, "Acid left over");
                 })
                 .thenSucceed();
     }
 
-    // 300 mB Iron Slurry + 300 mB water make 3 iron dust (3 x 40 ticks), with 0-3 Slag.
-    static void precipitateIron(GameTestHelper helper) {
+    // 300 mB Dirty Iron Slurry + 300 mB water wash into 300 mB Iron Slurry (3 x 40 ticks), with 0-3 Slag.
+    static void washIronSlurry(GameTestHelper helper) {
         ChemicalReactorBlockEntity reactor = reactor(helper, POS);
-        fill(reactor.getRouter(), OreSlurry.IRON.fluid(), 300);
+        fill(reactor.getRouter(), OreSlurry.IRON.dirtyFluid(), 300);
         fill(reactor.getRouter(), Fluids.WATER, 300);
         helper.startSequence()
                 .thenIdle(125)
                 .thenExecute(() -> {
-                    int dust = count(reactor, ChemicalReactorBlockEntity.SLOT_OUTPUT, ModItems.IRON_DUST.get());
+                    int slurry = amount(reactor.getOutputTank(), OreSlurry.IRON.fluid());
                     int slag = count(reactor, ChemicalReactorBlockEntity.SLOT_BYPRODUCT, ModItems.SLAG.get());
-                    helper.assertTrue(dust == 3, "Made " + dust + " iron dust, expected 3");
+                    helper.assertTrue(slurry == 300, "Washed " + slurry + " mB of Iron Slurry, expected 300");
                     helper.assertTrue(slag <= 3, "Made " + slag + " Slag");
                     helper.assertTrue(reactor.getInputA().getAmount() == 0 && reactor.getInputB().getAmount() == 0, "Fluid left over");
                 })
                 .thenSucceed();
     }
 
-    // The whole chain, one reactor each, driven step by step: sulfur to acid, then 2 raw iron (or 1 iron ore) to
-    // 600 mB slurry, then that to dust. Both come to exactly 6 iron dust: 3 per raw ore, 6 per ore block.
-    static void chainYieldTriple(GameTestHelper helper) {
+    // The top of the ladder, one reactor each, driven step by step: sulfur to acid, then 2 raw iron (or 1 iron ore) to
+    // 1,000 mB of Dirty Iron Slurry, then that washed into 1,000 mB of Iron Slurry: 5 Concentrates per raw ore, 10 per
+    // ore block.
+    static void leachAndWash(GameTestHelper helper) {
         ChemicalReactorBlockEntity raw = reactor(helper, new BlockPos(0, 1, 0));
         ChemicalReactorBlockEntity ore = reactor(helper, new BlockPos(2, 1, 0));
         List<ChemicalReactorBlockEntity> both = List.of(raw, ore);
@@ -227,56 +220,21 @@ public final class ChemicalGameTests {
                 .thenIdle(330)
                 .thenExecute(() -> {
                     for (ChemicalReactorBlockEntity reactor : both) {
-                        int slurry = amount(reactor.getOutputTank(), OreSlurry.IRON.fluid());
-                        helper.assertTrue(slurry == 600, "Leaching made " + slurry + " mB slurry, expected 600");
+                        int slurry = amount(reactor.getOutputTank(), OreSlurry.IRON.dirtyFluid());
+                        helper.assertTrue(slurry == 1_000, "Leaching made " + slurry + " mB of Dirty Iron Slurry, expected 1,000");
                         moveOutputToInputs(reactor);
-                        fill(reactor.getRouter(), Fluids.WATER, 600);
+                        fill(reactor.getRouter(), Fluids.WATER, 1_000);
                         CrushingGameTests.charge(reactor.getEnergy(), 40_000);
                     }
                 })
-                .thenIdle(250)
+                .thenIdle(410)
                 .thenExecute(() -> {
-                    helper.assertTrue(count(raw, ChemicalReactorBlockEntity.SLOT_OUTPUT, ModItems.IRON_DUST.get()) == 6,
-                            "2 raw iron gave " + raw.getItems().getStack(ChemicalReactorBlockEntity.SLOT_OUTPUT) + ", expected 6 iron dust");
-                    helper.assertTrue(count(ore, ChemicalReactorBlockEntity.SLOT_OUTPUT, ModItems.IRON_DUST.get()) == 6,
-                            "1 iron ore gave " + ore.getItems().getStack(ChemicalReactorBlockEntity.SLOT_OUTPUT) + ", expected 6 iron dust");
+                    for (ChemicalReactorBlockEntity reactor : both) {
+                        int slurry = amount(reactor.getOutputTank(), OreSlurry.IRON.fluid());
+                        helper.assertTrue(slurry == 1_000, "Washing made " + slurry + " mB of Iron Slurry, expected 1,000");
+                    }
                 })
                 .thenSucceed();
-    }
-
-    private static ItemStack first(String tag) {
-        TagKey<Item> key = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", tag));
-        for (Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(key)) {
-            return new ItemStack(item);
-        }
-        return ItemStack.EMPTY;
-    }
-
-    private static @Nullable ChemicalReactingRecipe find(GameTestHelper helper, ChemicalReactorInput input) {
-        return MachineRecipes.chemicalReacting(helper.getLevel(), input).map(holder -> holder.value()).orElse(null);
-    }
-
-    // Every leached metal leaches from its raw ore, ore block and raw block, and its slurry precipitates into its
-    // dust. Fluorite and arcite (gems) don't leach.
-    static void everyMetalHasAChain(GameTestHelper helper) {
-        FluidResource acid = FluidResource.of(ModFluids.SULFURIC_ACID.get());
-        for (OreSlurry slurry : OreSlurry.values()) {
-            for (String tag : List.of("raw_materials/" + slurry.metal(), "ores/" + slurry.metal(), "storage_blocks/raw_" + slurry.metal())) {
-                ItemStack item = first(tag);
-                helper.assertTrue(!item.isEmpty(), "Nothing is tagged c:" + tag);
-                ChemicalReactingRecipe recipe = find(helper, new ChemicalReactorInput(item, acid, 8_000, FluidResource.EMPTY, 0));
-                helper.assertTrue(recipe != null && recipe.fluidOutput().isPresent() && recipe.fluidOutput().get().fluid().value() == slurry.fluid(),
-                        item + " (c:" + tag + ") doesn't leach into " + slurry.fluidName());
-            }
-            ChemicalReactingRecipe precipitating = find(helper, new ChemicalReactorInput(ItemStack.EMPTY, FluidResource.of(slurry.fluid()), 8_000,
-                    FluidResource.of(Fluids.WATER), 8_000));
-            helper.assertTrue(precipitating != null && precipitating.itemOutput().isPresent() && precipitating.itemOutput().get().create().is(slurry.dust()),
-                    slurry.fluidName() + " doesn't precipitate into " + slurry.dust());
-        }
-        for (Item gem : List.of(ModItems.RAW_FLUORITE.get(), ModItems.RAW_ARCITE.get())) {
-            helper.assertTrue(find(helper, new ChemicalReactorInput(new ItemStack(gem), acid, 8_000, FluidResource.EMPTY, 0)) == null, gem + " leaches");
-        }
-        helper.succeed();
     }
 
     // 60 FE/t base; 8 Energy upgrades take it to 11 or less; 8 Speed upgrades make acid (100 ticks) take

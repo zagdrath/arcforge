@@ -71,12 +71,11 @@ public class SmeltingLane {
         void add(FluidStack fluid);
     }
 
-    // fluidOutput: where retorting's Mercury goes; a lane without one (null: the array's) doesn't retort.
+    // fluidOutput: where retorting's Mercury goes; a lane without one (null) doesn't retort.
     public State tick(ServerLevel level, FilteredItemHandler items, ConsumerEnergyHandler energy, StoredExperience experience, Settings settings,
             @Nullable FluidOutput fluidOutput, ObjIntConsumer<List<ItemStack>> finished) {
         ItemStack input = items.getStack(inputSlot);
-        // Sintering (green fuel pellets) and retorting (amalgams) first: only these furnaces do them, and only the single
-        // furnace retorts.
+        // Sintering (green fuel pellets) and retorting (amalgams) first: only these furnaces do them.
         RecipeHolder<SinteringRecipe> sintering = input.isEmpty() ? null : MachineRecipes.sintering(level, input).orElse(null);
         RecipeHolder<RetortingRecipe> retorting = input.isEmpty() || sintering != null || fluidOutput == null ? null
                 : MachineRecipes.retorting(level, input).orElse(null);

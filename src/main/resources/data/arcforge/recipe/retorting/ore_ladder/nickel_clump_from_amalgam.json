@@ -1,0 +1,14 @@
+{
+  "type": "arcforge:retorting",
+  "ingredient": "arcforge:nickel_amalgam",
+  "result": {
+    "id": "arcforge:nickel_clump",
+    "count": 1
+  },
+  "fluid_output": {
+    "id": "arcforge:mercury",
+    "amount": 90
+  },
+  "time": 200,
+  "experience": 0.1
+}

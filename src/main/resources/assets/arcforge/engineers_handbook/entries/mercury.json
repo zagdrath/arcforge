@@ -24,7 +24,7 @@
     },
     {
       "type": "text",
-      "text": "# Amalgamation\nRaw Gold or Raw Silver dissolved in 100 mB of Mercury in the Chemical Reactor gives Gold or Silver Amalgam.\nThe Induction Furnace (not its Array) retorts an amalgam into 4 of that metal's Dust, one more than leaching, and gives 90 mB of the Mercury back into its by-product tank. Drain it through By-product faces."
+      "text": "# Amalgamation\nAny raw ore dissolved in 400 mB of Mercury in the Chemical Reactor gives 4 of its Amalgams: the 4x rung of the ore ladder (see Ore Processing). A Concentrate takes 100 mB for one.\nThe Induction Furnace or its Array retorts an Amalgam into a Clump and gives 90 mB of the Mercury back into its by-product tank. Drain it through By-product faces."
     },
     {
       "type": "text",

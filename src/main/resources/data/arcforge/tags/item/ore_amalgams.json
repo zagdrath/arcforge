@@ -1,0 +1,26 @@
+{
+  "values": [
+    "arcforge:iron_amalgam",
+    "arcforge:copper_amalgam",
+    "arcforge:gold_amalgam",
+    "arcforge:silver_amalgam",
+    "arcforge:nickel_amalgam",
+    "arcforge:tungsten_amalgam",
+    "arcforge:bismuth_amalgam",
+    "arcforge:lead_amalgam",
+    "arcforge:uraninite_amalgam",
+    "arcforge:arcite_amalgam",
+    "arcforge:ancient_debris_amalgam",
+    "arcforge:fluorite_amalgam",
+    "arcforge:iolite_amalgam",
+    "arcforge:nether_quartz_amalgam",
+    "arcforge:diamond_amalgam",
+    "arcforge:emerald_amalgam",
+    "arcforge:lapis_amalgam",
+    "arcforge:redstone_amalgam",
+    "arcforge:coal_amalgam",
+    "arcforge:salt_amalgam",
+    "arcforge:spodumene_amalgam",
+    "arcforge:sulfur_amalgam"
+  ]
+}

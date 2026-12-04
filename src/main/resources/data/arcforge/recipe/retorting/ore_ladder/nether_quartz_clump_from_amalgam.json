@@ -1,0 +1,14 @@
+{
+  "type": "arcforge:retorting",
+  "ingredient": "arcforge:nether_quartz_amalgam",
+  "result": {
+    "id": "arcforge:nether_quartz_clump",
+    "count": 1
+  },
+  "fluid_output": {
+    "id": "arcforge:mercury",
+    "amount": 90
+  },
+  "time": 200,
+  "experience": 0.1
+}

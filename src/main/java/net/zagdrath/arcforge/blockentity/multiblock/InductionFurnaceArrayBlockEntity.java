@@ -12,6 +12,7 @@ import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,9 +24,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.transfer.CombinedResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.zagdrath.arcforge.block.multiblock.InductionFurnaceArrayCasingBlock;
 import net.zagdrath.arcforge.conduit.ConduitType;
 import net.zagdrath.arcforge.conduit.ConnectionMode;
@@ -41,22 +45,48 @@ import net.zagdrath.arcforge.menu.multiblock.InductionFurnaceArrayMenu;
 import net.zagdrath.arcforge.multiblock.CubeMultiblockStructure;
 import net.zagdrath.arcforge.recipe.MachineRecipes;
 import net.zagdrath.arcforge.registry.ModBlockEntityTypes;
+import net.zagdrath.arcforge.transfer.AutomationResourceHandler;
+import net.zagdrath.arcforge.transfer.fluid.FilteredFluidTank;
 import net.zagdrath.arcforge.transfer.item.MachineItemHandler;
 import net.zagdrath.arcforge.upgrade.UpgradeType;
 
 // The Induction Furnace Array (see CubeMultiblockBlockEntity). Three smelting lanes work in parallel,
 // each twice as fast as an Induction Furnace and for 60% less FE an item. Smelting never doubles
-// outputs. The recipes' XP is banked as Liquid Experience (see ExperienceBank), given out of Experience faces; once that
+// outputs. It retorts the ore ladder's amalgams as the Induction Furnace does: the Mercury boils off into one by-product
+// tank shared by the lanes, drained through By-product ports. The recipes' XP is banked as Liquid Experience (see ExperienceBank), given out of Experience faces; once that
 // tank is full it's held until a player takes an output, like a vanilla furnace.
 public class InductionFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity {
     public static final int LANES = 3;
     public static final int MACHINE_SLOTS = LANES * 2;
     public static final Set<UpgradeType> UPGRADES = EnumSet.of(UpgradeType.SPEED, UpgradeType.ENERGY);
-    private static final List<SideMode> MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.OUTPUT, SideMode.ENERGY, SideMode.EXPERIENCE);
+    private static final List<SideMode> MODES = List.of(SideMode.NONE, SideMode.INPUT, SideMode.OUTPUT, SideMode.BYPRODUCT, SideMode.ENERGY,
+            SideMode.EXPERIENCE);
 
     private final SmeltingLane[] lanes = new SmeltingLane[LANES];
     private final ExperienceBank bank = new ExperienceBank(ArcforgeConfig.INDUCTION_ARRAY_EXPERIENCE_TANK.getAsInt(), this::setChanged);
     private final StoredExperience experience = new StoredExperience(this::setChanged, bank);
+    // The Mercury retorting gives back, out through By-product ports.
+    private final FilteredFluidTank mercury = new FilteredFluidTank(ArcforgeConfig.INDUCTION_ARRAY_MERCURY_TANK.getAsInt(), resource -> true,
+            this::setChanged);
+    private final ResourceHandler<FluidResource> mercuryOutput = new AutomationResourceHandler<>(mercury, index -> false, index -> true);
+    // Unsided (for Jade): the banked Liquid Experience and the retorted Mercury.
+    private final ResourceHandler<FluidResource> fluidAll = new CombinedResourceHandler<>(bank.getOutput(), mercuryOutput);
+    private final SmeltingLane.FluidOutput mercurySink = new SmeltingLane.FluidOutput() {
+        @Override
+        public boolean fits(FluidStack fluid) {
+            try (Transaction tx = Transaction.openRoot()) {
+                return mercury.insert(0, FluidResource.of(fluid), fluid.getAmount(), tx) == fluid.getAmount();
+            }
+        }
+
+        @Override
+        public void add(FluidStack fluid) {
+            try (Transaction tx = Transaction.openRoot()) {
+                mercury.insert(0, FluidResource.of(fluid), fluid.getAmount(), tx);
+                tx.commit();
+            }
+        }
+    };
     private final ContainerData data;
 
     public InductionFurnaceArrayBlockEntity(BlockPos pos, BlockState state) {
@@ -87,6 +117,9 @@ public class InductionFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity 
                     case InductionFurnaceArrayMenu.DATA_SIDE_CONFIG -> packedSides();
                     case InductionFurnaceArrayMenu.DATA_XP -> bank.getAmount();
                     case InductionFurnaceArrayMenu.DATA_XP_CAPACITY -> bank.getCapacity();
+                    case InductionFurnaceArrayMenu.DATA_MERCURY_FLUID -> mercury.getAmount() > 0 ? BuiltInRegistries.FLUID.getId(mercury.getResource(0).getFluid()) : -1;
+                    case InductionFurnaceArrayMenu.DATA_MERCURY_AMOUNT -> mercury.getAmount();
+                    case InductionFurnaceArrayMenu.DATA_MERCURY_CAPACITY -> mercury.getCapacity();
                     default -> 0;
                 };
             }
@@ -106,7 +139,7 @@ public class InductionFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity 
     }
 
     public static boolean isItemValid(@Nullable Level level, int slot, ItemResource resource) {
-        return slot < MACHINE_SLOTS && slot % 2 == 0 && MachineRecipes.isSmeltingInput(level, resource.toStack(1));
+        return slot < MACHINE_SLOTS && slot % 2 == 0 && MachineRecipes.isInductionFurnaceInput(level, resource.toStack(1));
     }
 
     // A client-side copy of the slots, for the menu.
@@ -159,7 +192,7 @@ public class InductionFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity 
             for (int index = 0; index < LANES; index++) {
                 int[] slots = { inputSlot(index), outputSlot(index) };
                 int[] before = laneCounts(slots);
-                SmeltingLane.State laneState = lanes[index].tick(level, items, energy, experience, settings);
+                SmeltingLane.State laneState = lanes[index].tick(level, items, energy, experience, settings, mercurySink, (made, used) -> {});
                 recordLane(slots, before);
                 switch (laneState) {
                     case WORKING -> {
@@ -202,16 +235,29 @@ public class InductionFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity 
         return bank;
     }
 
-    // --- Capabilities: Experience faces give the banked Liquid Experience (and items and FE as the other arrays) ---
+    // The Mercury retorting has given back.
+    public FilteredFluidTank getMercuryTank() {
+        return mercury;
+    }
+
+    // --- Capabilities: Experience ports give the banked Liquid Experience, By-product ports the retorted Mercury (and
+    // items and FE as the other arrays); unsided, both fluids are there (for Jade) ---
 
     @Override
     public @Nullable ResourceHandler<FluidResource> getFluidHandler(@Nullable SideMode mode) {
-        return mode == null || mode == SideMode.EXPERIENCE ? bank.getOutput() : null;
+        if (mode == null) {
+            return fluidAll;
+        }
+        return switch (mode) {
+            case EXPERIENCE -> bank.getOutput();
+            case BYPRODUCT -> mercuryOutput;
+            default -> null;
+        };
     }
 
     @Override
     public ConnectionMode getConduitConnection(SideMode mode, ConduitType type) {
-        return type == ConduitType.FLUID ? (mode == SideMode.EXPERIENCE ? ConnectionMode.OUTPUT : ConnectionMode.NONE)
+        return type == ConduitType.FLUID ? (mode == SideMode.EXPERIENCE || mode == SideMode.BYPRODUCT ? ConnectionMode.OUTPUT : ConnectionMode.NONE)
                 : super.getConduitConnection(mode, type);
     }
 
@@ -237,6 +283,7 @@ public class InductionFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity 
         }
         experience.deserialize(input);
         bank.deserialize(input);
+        mercury.deserialize(input.childOrEmpty("mercury_tank"));
     }
 
     @Override
@@ -248,6 +295,7 @@ public class InductionFurnaceArrayBlockEntity extends CubeMultiblockBlockEntity 
         }
         experience.serialize(output);
         bank.serialize(output);
+        mercury.serialize(output.child("mercury_tank"));
     }
 
     @Override

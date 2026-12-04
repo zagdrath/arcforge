@@ -149,12 +149,12 @@ public final class CrushingGameTests {
                 .thenSucceed();
     }
 
-    // Raw iron gives iron dust, iron ore two, coal carbon dust.
+    // Raw iron gives two iron dust (the ore ladder's 2x rung), iron ore four, coal carbon dust.
     static void crusherRecipes(GameTestHelper helper) {
         BlockPos[] pos = { new BlockPos(0, 1, 0), new BlockPos(2, 1, 0), new BlockPos(4, 1, 0) };
         Item[] inputs = { Items.RAW_IRON, Items.IRON_ORE, Items.COAL };
         Item[] outputs = { ModItems.IRON_DUST.get(), ModItems.IRON_DUST.get(), ModItems.CARBON_DUST.get() };
-        int[] counts = { 1, 2, 1 };
+        int[] counts = { 2, 4, 1 };
         for (int i = 0; i < 3; i++) {
             helper.setBlock(pos[i], ModBlocks.ARC_CRUSHER.get());
             ArcCrusherBlockEntity crusher = helper.getBlockEntity(pos[i], ArcCrusherBlockEntity.class);
@@ -233,7 +233,7 @@ public final class CrushingGameTests {
         helper.assertTrue((status == MachineStatus.DISABLED) == disabled, "Status " + status + " " + when);
     }
 
-    // Ore recipes give double; ingots don't.
+    // The Array crushes as the Arc Crusher does (oreYield 1): raw ore 2, ingots 1, ore blocks 4.
     static void arrayDoublesOres(GameTestHelper helper) {
         buildArray(helper);
         helper.startSequence()
@@ -258,7 +258,7 @@ public final class CrushingGameTests {
                 .thenSucceed();
     }
 
-    // Nether gold ore uses its own recipe (one dust, doubled), not the gold ore one; gravel gives one sand, not doubled.
+    // Nether gold ore uses its own recipe (one raw ore's worth: 2 dust), not the gold ore one; gravel gives one sand.
     static void arrayVanillaRecipes(GameTestHelper helper) {
         buildArray(helper);
         helper.startSequence()

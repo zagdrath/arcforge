@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:arcite_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "arcforge:arcite_dust",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:nether_quartz_dust"
+      },
+      "chance": 0.1
+    }
+  ]
+}

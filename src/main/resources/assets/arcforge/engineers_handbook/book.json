@@ -62,6 +62,7 @@
       "entries": [
         "arc_crusher",
         "sifter",
+        "ore_processing",
         "induction_furnace",
         "metal_press",
         "diamond_press",

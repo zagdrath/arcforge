@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:gold_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "arcforge:gold_dust",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:silver_dust"
+      },
+      "chance": 0.1
+    }
+  ]
+}

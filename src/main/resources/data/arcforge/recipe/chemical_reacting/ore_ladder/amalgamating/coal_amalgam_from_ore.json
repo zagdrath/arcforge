@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "amalgamating",
+  "item_input": {
+    "ingredient": "#c:ores/coal",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "c:mercury",
+      "amount": 400
+    }
+  ],
+  "item_output": {
+    "id": "arcforge:coal_amalgam",
+    "count": 4
+  },
+  "time": 160
+}

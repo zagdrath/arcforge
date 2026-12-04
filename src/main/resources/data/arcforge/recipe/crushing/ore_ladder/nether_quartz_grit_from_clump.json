@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:nether_quartz_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:nether_quartz_grit"
+  },
+  "time": 200,
+  "ore": false
+}

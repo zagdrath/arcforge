@@ -1,0 +1,12 @@
+{
+  "type": "arcforge:evaporating",
+  "input": {
+    "fluid": "arcforge:bismuth_slurry",
+    "amount": 100
+  },
+  "item_result": {
+    "id": "arcforge:bismuth_concentrate"
+  },
+  "water": 60,
+  "heat": 600
+}

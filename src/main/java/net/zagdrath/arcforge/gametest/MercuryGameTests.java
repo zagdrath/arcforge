@@ -128,12 +128,13 @@ public final class MercuryGameTests {
                 .thenSucceed();
     }
 
-    // Raw Gold in 100 mB Mercury makes Gold Amalgam; the Induction Furnace retorts it into 4 Gold Dust and 90 mB of
-    // Mercury in its by-product tank, which a By-product face gives out. The array won't take an amalgam.
+    // Raw Gold in 400 mB Mercury makes 4 Gold Amalgams (the ore ladder's 4x rung); the Induction Furnace retorts one into
+    // a Gold Clump and 90 mB of Mercury in its by-product tank, which a By-product face gives out. The Array takes
+    // amalgams too.
     static void amalgamAndRetort(GameTestHelper helper) {
         ChemicalReactorBlockEntity reactor = reactor(helper, new BlockPos(0, 1, 0));
         reactor.getItems().setStack(ChemicalReactorBlockEntity.SLOT_INPUT, new ItemStack(Items.RAW_GOLD));
-        helper.assertTrue(fill(reactor.getRouter(), ModFluids.MERCURY.get(), 100) == 100, "Router refused Mercury");
+        helper.assertTrue(fill(reactor.getRouter(), ModFluids.MERCURY.get(), 400) == 400, "Router refused Mercury");
         BlockPos furnacePos = new BlockPos(2, 1, 0);
         helper.setBlock(furnacePos, ModBlocks.INDUCTION_FURNACE.get());
         InductionFurnaceBlockEntity furnace = helper.getBlockEntity(furnacePos, InductionFurnaceBlockEntity.class);
@@ -142,16 +143,20 @@ public final class MercuryGameTests {
                 .thenIdle(105)
                 .thenExecute(() -> {
                     ItemStack amalgam = reactor.getItems().getStack(ChemicalReactorBlockEntity.SLOT_OUTPUT);
-                    helper.assertTrue(amalgam.is(ModItems.GOLD_AMALGAM.get()) && amalgam.getCount() == 1, "The reactor made " + amalgam);
+                    helper.assertTrue(amalgam.is(ModItems.GOLD_AMALGAM.get()) && amalgam.getCount() == 4, "The reactor made " + amalgam);
+                    helper.assertTrue(net.zagdrath.arcforge.blockentity.multiblock.InductionFurnaceArrayBlockEntity.isItemValid(helper.getLevel(),
+                            net.zagdrath.arcforge.blockentity.multiblock.InductionFurnaceArrayBlockEntity.inputSlot(0),
+                            net.neoforged.neoforge.transfer.item.ItemResource.of(amalgam)), "The Induction Furnace Array refuses Gold Amalgam");
                     helper.assertTrue(InductionFurnaceBlockEntity.isItemValid(helper.getLevel(), InductionFurnaceBlockEntity.SLOT_INPUT,
                             net.neoforged.neoforge.transfer.item.ItemResource.of(amalgam)), "The Induction Furnace refuses Gold Amalgam");
-                    furnace.getItems().setStack(InductionFurnaceBlockEntity.SLOT_INPUT, amalgam.copy());
+                    furnace.getItems().setStack(InductionFurnaceBlockEntity.SLOT_INPUT, amalgam.copyWithCount(1));
                     reactor.getItems().setStack(ChemicalReactorBlockEntity.SLOT_OUTPUT, ItemStack.EMPTY);
                 })
                 .thenIdle(115)
                 .thenExecute(() -> {
-                    ItemStack dust = furnace.getItems().getStack(InductionFurnaceBlockEntity.SLOT_OUTPUT);
-                    helper.assertTrue(dust.is(ModItems.GOLD_DUST.get()) && dust.getCount() == 4, "Retorting made " + dust + ", expected 4 Gold Dust");
+                    ItemStack clump = furnace.getItems().getStack(InductionFurnaceBlockEntity.SLOT_OUTPUT);
+                    helper.assertTrue(clump.is(net.zagdrath.arcforge.chemistry.OreSlurry.GOLD.item(net.zagdrath.arcforge.chemistry.OreForm.CLUMP))
+                            && clump.getCount() == 1, "Retorting made " + clump + ", expected 1 Gold Clump");
                     helper.assertTrue(amount(furnace.getMercuryTank(), ModFluids.MERCURY.get()) == 90,
                             "The furnace holds " + furnace.getMercuryTank().getAmount() + " mB, expected 90 mB of Mercury back");
                     helper.assertTrue(furnace.getFluidHandler(null) != null, "No unsided fluid view for Jade");

@@ -34,7 +34,11 @@ public class InductionFurnaceArrayMenu extends MachineMenu {
     // The Liquid Experience banked, and its tank (added after the lanes).
     public static final int DATA_XP = DATA_TOTAL_FIRST + InductionFurnaceArrayBlockEntity.LANES;
     public static final int DATA_XP_CAPACITY = DATA_XP + 1;
-    public static final int DATA_VALUES = DATA_XP_CAPACITY + 1;
+    // The Mercury retorting gave back: its fluid id (-1 empty), amount and the tank's size.
+    public static final int DATA_MERCURY_FLUID = DATA_XP_CAPACITY + 1;
+    public static final int DATA_MERCURY_AMOUNT = DATA_MERCURY_FLUID + 1;
+    public static final int DATA_MERCURY_CAPACITY = DATA_MERCURY_AMOUNT + 1;
+    public static final int DATA_VALUES = DATA_MERCURY_CAPACITY + 1;
 
     // Slot positions from induction_furnace_array_gui_layout.json: one row per lane.
     public static final int INPUT_X = 31, OUTPUT_X = 83, FIRST_LANE_Y = 19, LANE_PITCH = 18;
@@ -109,5 +113,18 @@ public class InductionFurnaceArrayMenu extends MachineMenu {
 
     public int getXpCapacity() {
         return value(DATA_XP_CAPACITY);
+    }
+
+    public net.minecraft.world.level.material.Fluid getMercuryFluid() {
+        int id = value(DATA_MERCURY_FLUID);
+        return id < 0 ? net.minecraft.world.level.material.Fluids.EMPTY : net.minecraft.core.registries.BuiltInRegistries.FLUID.byId(id);
+    }
+
+    public int getMercuryAmount() {
+        return value(DATA_MERCURY_AMOUNT);
+    }
+
+    public int getMercuryCapacity() {
+        return value(DATA_MERCURY_CAPACITY);
     }
 }

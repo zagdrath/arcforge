@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "#c:ores/redstone",
+  "result": {
+    "count": 8,
+    "id": "minecraft:redstone"
+  },
+  "time": 200,
+  "ore": true
+}

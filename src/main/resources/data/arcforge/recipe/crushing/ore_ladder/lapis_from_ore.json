@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "#c:ores/lapis",
+  "result": {
+    "count": 12,
+    "id": "minecraft:lapis_lazuli"
+  },
+  "time": 200,
+  "ore": true
+}

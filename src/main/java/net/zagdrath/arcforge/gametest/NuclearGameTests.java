@@ -91,14 +91,14 @@ public final class NuclearGameTests {
 
     // --- Ores ---
 
-    // The ores crush into two dust (the Arc Crushing Array doubles them, as "ore" recipes), raw ore and raw blocks crush
+    // The ores crush into four dust (two raw ores' worth, as "ore" recipes), raw ore and raw blocks crush
     // too, Galena gives Silver Dust one time in ten, Heavy Mineral Sand sifts into Monazite and Zircon and they crush
     // into dust; the c: tags hold everything.
     static void ores(GameTestHelper helper) {
         var level = helper.getLevel();
         for (Item ore : List.of(ModItems.URANINITE_ORE.get(), ModItems.DEEPSLATE_URANINITE_ORE.get())) {
-            helper.assertTrue(crushesInto(helper, ore, ModItems.URANINITE_DUST.get(), 2), ore + " doesn't crush into 2 Uraninite Dust");
-            helper.assertTrue(MachineRecipes.crushing(level, new ItemStack(ore)).orElseThrow().value().ore(), ore + " isn't doubled by the array");
+            helper.assertTrue(crushesInto(helper, ore, ModItems.URANINITE_DUST.get(), 4), ore + " doesn't crush into 4 Uraninite Dust");
+            helper.assertTrue(MachineRecipes.crushing(level, new ItemStack(ore)).orElseThrow().value().ore(), ore + " isn't an ore recipe");
         }
         helper.assertTrue(crushesInto(helper, ModItems.RAW_URANINITE.get(), ModItems.URANINITE_DUST.get(), 1)
                 || crushesInto(helper, ModItems.RAW_URANINITE.get(), ModItems.URANINITE_DUST.get(), 2), "Raw Uraninite doesn't crush");

@@ -171,8 +171,8 @@ public final class ModCreativeTabs {
                 output.accept(ModItems.SYNTHETIC_QUARTZ.get());
                 output.accept(ModItems.SULFUR_DUST.get());
                 output.accept(ModItems.CINNABAR_DUST.get());
-                output.accept(ModItems.GOLD_AMALGAM.get());
-                output.accept(ModItems.SILVER_AMALGAM.get());
+                // The ore ladder's rung items (Gold and Silver Amalgam among them).
+                ModItems.oreForms().forEach(item -> output.accept(item.get()));
                 output.accept(ModItems.HALITE_ORE.get());
                 output.accept(ModItems.DEEPSLATE_HALITE_ORE.get());
                 output.accept(ModItems.ROCK_SALT.get());

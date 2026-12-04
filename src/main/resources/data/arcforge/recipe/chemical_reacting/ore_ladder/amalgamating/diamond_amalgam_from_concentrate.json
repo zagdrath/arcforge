@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "amalgamating",
+  "item_input": {
+    "ingredient": "arcforge:diamond_concentrate",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "c:mercury",
+      "amount": 100
+    }
+  ],
+  "item_output": {
+    "id": "arcforge:diamond_amalgam",
+    "count": 1
+  },
+  "time": 100
+}

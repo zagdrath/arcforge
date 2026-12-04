@@ -2273,6 +2273,38 @@ Made by `tools/mercury_line_gen.py` (textures, and the lamp's models and blockst
 - **Induction Furnace GUI:** the Grain Dryer's tank frame copied to x 154 for the retorted Mercury (tank at 155,19,
   12×50), with its gauge marks (`tank_gauge`) and a `mercury_fill` fallback in 2 px diagonal mercury bands.
 
+## Ore processing ladder
+
+Made by `tools/ore_ladder_gen.py` and `tools/ore_ladder_textures.py` (the rung items' textures, with the recipes,
+definitions, tags and lang). Natural materials, so the vanilla item language: a dark outline in the material's own hue,
+light from the top left, and every colour taken from the material's own textures, never invented or pushed brighter.
+
+- **Palettes** (`PALETTES` in the texture script; dark to light), sampled from each material's existing textures:
+  - **ORE**: its raw item (vanilla's Raw Iron, Raw Copper and Raw Gold; the mod's Raw Silver, Nickel, Galena,
+    Wolframite, Arcite, Fluorite, Spodumene, Uraninite, Rock Salt), or for an ore with none its gem or dust (Diamond,
+    Emerald, Lapis, Redstone, Coal, Quartz, Netherite Scrap, Sulfur Dust). The unrefined rungs, Clump and Grit, use it.
+  - **PURE**: what it refines into (its ingot, crystal or gem). The Concentrate uses it, and the Amalgam mixes it with
+    Mercury.
+  - **ACCENT**: a second mineral the raw item already shows (Raw Copper's patina, Raw Bismuth's rainbow, Raw Fluorite's
+    green, Raw Uraninite's yellow), dotted into the Clump.
+- **Clump** (3x): one of Cody's three clumps (`tools/ore_ladder_refs/clump_a`, `_b`, `_c`), handed out in turn so
+  neighbouring ores differ, only its colours changed. They come from the dust the ore ends up as (`DUSTS`; Coal uses Carbon Dust, Redstone vanilla's Redstone Dust),
+  so Clump, Grit and dust read as one material: its two outline tones become the dust's darkest shaded to 62% and 80%,
+  and its others are spread evenly by brightness along the dust's ramp (blended between its tones), so the shading
+  steps evenly. Diamond, Emerald and Lapis have no dust, so theirs is ORE muted to
+  45% saturation (`CLUMP_SATURATION`).
+- **Grit**: one of Cody's three grit heaps (`tools/ore_ladder_refs/grit_a`, `_b`, `_c`), handed out in turn, recoloured
+  exactly as the Clump is (into the dust's colours), so Clump, Grit and dust read as one material.
+- **Concentrate** (5x): Cody's crystal cluster (`tools/ore_ladder_refs/concentrate.png`), the same shape for every
+  ore, recoloured exactly as the Clump and Grit are (into the dust's colours).
+- **Amalgam** (4x): the mod's two original amalgams (Gold and Silver Amalgam as they were before the ladder, kept in
+  `tools/ore_ladder_refs/amalgam_a` and `amalgam_b`), used in turn: a grey Mercury blob with specks of the metal. Each
+  speck is grown into a 2x2 highlight in the material's refined tones (brightest top left, then two of the next, the
+  shadow bottom right) where it fits inside the blob's outline, so the ore reads clearly through the Mercury.
+- **Slurries** have no textures of their own: every Slurry and Dirty Slurry is the greyscale `block/fluid/slurry_*`
+  tinted (`OreSlurry.tint()`; the Dirty Slurry halfway to a muddy `#5A564C`), and their buckets are the fluid
+  container model.
+
 ## Fluid textures
 
 Every liquid and the shared gas texture are drawn by `tools/fluid_texture_gen.py` (Corium, Cody's own lava texture

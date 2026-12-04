@@ -167,7 +167,7 @@ public final class MachineLinkGameTests {
                     helper.assertTrue(single.is(ModItems.IOLITE_DUST.get()) && single.getCount() == 2, "The Arc Crusher gave " + single);
                     ItemStack doubled = helper.getBlockEntity(centre, ArcCrushingArrayBlockEntity.class).getItems()
                             .getStack(ArcCrushingArrayBlockEntity.outputSlot(0));
-                    helper.assertTrue(doubled.is(ModItems.IOLITE_DUST.get()) && doubled.getCount() == 4, "The Arc Crushing Array gave " + doubled);
+                    helper.assertTrue(doubled.is(ModItems.IOLITE_DUST.get()) && doubled.getCount() == 2, "The Arc Crushing Array gave " + doubled);
                 })
                 .thenSucceed();
     }

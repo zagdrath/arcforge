@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:lapis_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "minecraft:lapis_lazuli",
+        "count": 6
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:sulfur_dust"
+      },
+      "chance": 0.1
+    }
+  ]
+}

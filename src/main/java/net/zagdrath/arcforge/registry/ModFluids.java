@@ -177,11 +177,13 @@ public final class ModFluids {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING_SULFURIC_ACID = FLUIDS.register("flowing_sulfuric_acid",
             () -> new BaseFlowingFluid.Flowing(sulfuricAcidProperties()));
 
-    // One slurry per leached metal (see OreSlurry): thick and slow, a little freer than Heavy Oil.
+    // One slurry per ore on the ladder (see OreSlurry): thick and slow, a little freer than Heavy Oil.
     public record Slurry(DeferredHolder<FluidType, FluidType> type, DeferredHolder<Fluid, BaseFlowingFluid.Source> source,
             DeferredHolder<Fluid, BaseFlowingFluid.Flowing> flowing) {}
 
-    private static final Map<OreSlurry, Slurry> SLURRIES = registerSlurries();
+    private static final Map<OreSlurry, Slurry> SLURRIES = registerSlurries(false);
+    // And its Dirty Slurry, as it comes out of leaching, before washing.
+    private static final Map<OreSlurry, Slurry> DIRTY_SLURRIES = registerSlurries(true);
 
     // Spent steam from a Steam Turbine Array's Exhaust ports, for a Condenser Array to turn back into water.
     // A gas, but not a steam grade: nothing burns or boils it, and turbines don't take it.
@@ -383,13 +385,17 @@ public final class ModFluids {
         return SLURRIES.get(slurry);
     }
 
-    private static Map<OreSlurry, Slurry> registerSlurries() {
+    public static Slurry dirtySlurry(OreSlurry slurry) {
+        return DIRTY_SLURRIES.get(slurry);
+    }
+
+    private static Map<OreSlurry, Slurry> registerSlurries(boolean dirty) {
         Map<OreSlurry, Slurry> slurries = new EnumMap<>(OreSlurry.class);
         for (OreSlurry slurry : OreSlurry.values()) {
-            String name = slurry.fluidName();
+            String name = dirty ? slurry.dirtyFluidName() : slurry.fluidName();
             slurries.put(slurry, new Slurry(liquidType(name, 1_600, 4_000, 0.015F, 0.6, 0.7),
-                    FLUIDS.register(name, () -> new BaseFlowingFluid.Source(slurryProperties(slurry))),
-                    FLUIDS.register("flowing_" + name, () -> new BaseFlowingFluid.Flowing(slurryProperties(slurry)))));
+                    FLUIDS.register(name, () -> new BaseFlowingFluid.Source(slurryProperties(slurry, dirty))),
+                    FLUIDS.register("flowing_" + name, () -> new BaseFlowingFluid.Flowing(slurryProperties(slurry, dirty)))));
         }
         return Collections.unmodifiableMap(slurries);
     }
@@ -1119,11 +1125,11 @@ public final class ModFluids {
     }
 
     // Spreads 2 blocks, every 20 ticks.
-    private static BaseFlowingFluid.Properties slurryProperties(OreSlurry slurry) {
-        Slurry fluids = slurry(slurry);
+    private static BaseFlowingFluid.Properties slurryProperties(OreSlurry slurry, boolean dirty) {
+        Slurry fluids = dirty ? dirtySlurry(slurry) : slurry(slurry);
         return new BaseFlowingFluid.Properties(fluids.type(), fluids.source(), fluids.flowing())
-                .bucket(ModItems.slurryBucket(slurry))
-                .block(ModBlocks.slurryBlock(slurry))
+                .bucket(dirty ? ModItems.dirtySlurryBucket(slurry) : ModItems.slurryBucket(slurry))
+                .block(dirty ? ModBlocks.dirtySlurryBlock(slurry) : ModBlocks.slurryBlock(slurry))
                 .slopeFindDistance(2)
                 .levelDecreasePerBlock(2)
                 .tickRate(20)

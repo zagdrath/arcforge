@@ -1205,17 +1205,22 @@ public final class ModBlocks {
             p -> p.mapColor(MapColor.SNOW).instrument(NoteBlockInstrument.BASEDRUM).strength(1.5F, 3.0F).requiresCorrectToolForDrops()
                     .sound(SoundType.CALCITE));
 
-    private static final Map<OreSlurry, DeferredBlock<LiquidBlock>> SLURRY_BLOCKS = registerSlurryBlocks();
+    private static final Map<OreSlurry, DeferredBlock<LiquidBlock>> SLURRY_BLOCKS = registerSlurryBlocks(false);
+    private static final Map<OreSlurry, DeferredBlock<LiquidBlock>> DIRTY_SLURRY_BLOCKS = registerSlurryBlocks(true);
+
+    public static DeferredBlock<LiquidBlock> dirtySlurryBlock(OreSlurry slurry) {
+        return DIRTY_SLURRY_BLOCKS.get(slurry);
+    }
 
     public static DeferredBlock<LiquidBlock> slurryBlock(OreSlurry slurry) {
         return SLURRY_BLOCKS.get(slurry);
     }
 
-    private static Map<OreSlurry, DeferredBlock<LiquidBlock>> registerSlurryBlocks() {
+    private static Map<OreSlurry, DeferredBlock<LiquidBlock>> registerSlurryBlocks(boolean dirty) {
         Map<OreSlurry, DeferredBlock<LiquidBlock>> blocks = new EnumMap<>(OreSlurry.class);
         for (OreSlurry slurry : OreSlurry.values()) {
-            blocks.put(slurry, BLOCKS.registerBlock(slurry.fluidName(),
-                    p -> new LiquidBlock(ModFluids.slurry(slurry).source().get(), p) {},
+            blocks.put(slurry, BLOCKS.registerBlock(dirty ? slurry.dirtyFluidName() : slurry.fluidName(),
+                    p -> new LiquidBlock((dirty ? ModFluids.dirtySlurry(slurry) : ModFluids.slurry(slurry)).source().get(), p) {},
                     p -> liquidProperties(p, MapColor.TERRACOTTA_BROWN)));
         }
         return blocks;

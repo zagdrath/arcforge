@@ -7,6 +7,20 @@
     "#c:slurries/nickel",
     "#c:slurries/tungsten",
     "#c:slurries/bismuth",
-    "#c:slurries/lead"
+    "#c:slurries/lead",
+    "#c:slurries/uraninite",
+    "#c:slurries/arcite",
+    "#c:slurries/ancient_debris",
+    "#c:slurries/fluorite",
+    "#c:slurries/iolite",
+    "#c:slurries/nether_quartz",
+    "#c:slurries/diamond",
+    "#c:slurries/emerald",
+    "#c:slurries/lapis",
+    "#c:slurries/redstone",
+    "#c:slurries/coal",
+    "#c:slurries/salt",
+    "#c:slurries/spodumene",
+    "#c:slurries/sulfur"
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "values": [
+    "#c:dirty_slurries/iron",
+    "#c:dirty_slurries/copper",
+    "#c:dirty_slurries/gold",
+    "#c:dirty_slurries/silver",
+    "#c:dirty_slurries/nickel",
+    "#c:dirty_slurries/tungsten",
+    "#c:dirty_slurries/bismuth",
+    "#c:dirty_slurries/lead",
+    "#c:dirty_slurries/uraninite",
+    "#c:dirty_slurries/arcite",
+    "#c:dirty_slurries/ancient_debris",
+    "#c:dirty_slurries/fluorite",
+    "#c:dirty_slurries/iolite",
+    "#c:dirty_slurries/nether_quartz",
+    "#c:dirty_slurries/diamond",
+    "#c:dirty_slurries/emerald",
+    "#c:dirty_slurries/lapis",
+    "#c:dirty_slurries/redstone",
+    "#c:dirty_slurries/coal",
+    "#c:dirty_slurries/salt",
+    "#c:dirty_slurries/spodumene",
+    "#c:dirty_slurries/sulfur"
+  ]
+}

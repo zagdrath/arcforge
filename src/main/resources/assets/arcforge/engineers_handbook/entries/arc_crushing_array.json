@@ -7,7 +7,7 @@
   "pages": [
     {
       "type": "text",
-      "text": "Three crushing lanes in one: twice as fast as an Arc Crusher, 60% less FE per operation, and ores give double.\nBuild a solid 3x3x3 cube of casings. Any casing opens it."
+      "text": "Three crushing lanes in one: twice as fast as an Arc Crusher, 60% less FE per operation. It crushes what the Arc Crusher does, for the same yield (a pack can set multiblocks.arcCrushingArray.oreYield to multiply ores).\nBuild a solid 3x3x3 cube of casings. Any casing opens it."
     },
     {
       "type": "multiblock",

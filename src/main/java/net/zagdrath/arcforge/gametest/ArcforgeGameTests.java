@@ -196,8 +196,9 @@ public final class ArcforgeGameTests {
         TESTS.put("crush_gunpowder_to_sulfur", ChemicalGameTests::crushGunpowder);
         TESTS.put("crush_netherrack_no_main_output", ChemicalGameTests::crushNetherrack);
         TESTS.put("reactor_tank_routing", ChemicalGameTests::tankRouting);
-        TESTS.put("precipitate_iron", ChemicalGameTests::precipitateIron);
-        TESTS.put("every_metal_has_a_chain", ChemicalGameTests::everyMetalHasAChain);
+        TESTS.put("wash_iron_slurry", ChemicalGameTests::washIronSlurry);
+        TESTS.put("ore_ladder_every_ore", OreLadderGameTests::everyOreHasItsLadder);
+        TESTS.put("ore_ladder_yields", OreLadderGameTests::yields);
         TESTS.put("reactor_upgrades", ChemicalGameTests::upgrades);
         TESTS.put("nether_sulfur_ore_drops", ChemicalGameTests::netherSulfurOreDrops);
         TESTS.put("firebox_heat_upgrades", CrushingGameTests::fireboxHeatUpgrades);
@@ -608,7 +609,7 @@ public final class ArcforgeGameTests {
         LONG_TESTS.put("fermenter_makes_ethanol", FermenterGameTests::makesEthanol);
         LONG_TESTS.put("closed_steam_loop", SteamCycleGameTests::closedSteamLoop);
         LONG_TESTS.put("leach_raw_iron", ChemicalGameTests::leachRawIron);
-        LONG_TESTS.put("chain_yield_triple", ChemicalGameTests::chainYieldTriple);
+        LONG_TESTS.put("leach_and_wash", ChemicalGameTests::leachAndWash);
         LONG_TESTS.put("furnace_smelts", MultiblockGameTests::furnaceSmelts);
         LONG_TESTS.put("oxygen_speeds_furnace", ElectrolysisGameTests::oxygenSpeedsFurnace);
         LONG_TESTS.put("cobblestone_loop", AutomationGameTests::cobblestoneLoop);

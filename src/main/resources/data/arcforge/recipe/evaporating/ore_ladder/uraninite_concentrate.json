@@ -1,0 +1,12 @@
+{
+  "type": "arcforge:evaporating",
+  "input": {
+    "fluid": "arcforge:uraninite_slurry",
+    "amount": 100
+  },
+  "item_result": {
+    "id": "arcforge:uraninite_concentrate"
+  },
+  "water": 60,
+  "heat": 600
+}

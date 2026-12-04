@@ -1,0 +1,21 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "roasting",
+  "item_input": {
+    "ingredient": "#c:raw_materials/copper",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "c:oxygen",
+      "amount": 300
+    }
+  ],
+  "item_output": {
+    "id": "arcforge:copper_clump",
+    "count": 3
+  },
+  "heat_per_tick": 20,
+  "min_temperature": 400,
+  "time": 160
+}

@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:copper_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:copper_grit"
+  },
+  "time": 200,
+  "ore": false
+}

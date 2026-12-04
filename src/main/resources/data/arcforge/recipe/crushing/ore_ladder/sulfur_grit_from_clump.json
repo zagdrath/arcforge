@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:sulfur_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:sulfur_grit"
+  },
+  "time": 200,
+  "ore": false
+}

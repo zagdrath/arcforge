@@ -117,7 +117,7 @@ ch.q("fiberizer", "Mineral Wool", "fiberizer",
 
 ch.q("arrays", "Three by Three", "arc_crushing_array_casing",
      "Each processing machine has a 3×3×3 array of 27 casings (the machine, Tempered Alloy and steel plates make four): "
-     "the Arc Crushing Array (3 lanes, 2× speed, 60% less FE, double ore dust), Induction Furnace Array and Metal "
+     "the Arc Crushing Array (3 lanes, 2× speed, 60% less FE), Induction Furnace Array and Metal "
      "Pressing Array (each lane with its own die). Start with the crushers.",
      [formed("arc_crushing_array", icon="arc_crushing_array_casing", label="Form an Arc Crushing Array")],
      deps=["induction_furnace", "getting_started/steel_parts"], rewards=[item("tempered_alloy", 8), xp(6)], frame="goal",

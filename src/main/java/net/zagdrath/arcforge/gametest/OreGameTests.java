@@ -93,7 +93,7 @@ public final class OreGameTests {
 
     // --- Tests ---
 
-    // 1. An Arc Crusher makes 2 silver dust from silver ore; an Arc Crushing Array makes 4.
+    // 1. An Arc Crusher makes 4 silver dust from silver ore (two raw ores' worth), and so does an Arc Crushing Array.
     static void crushingDoubles(GameTestHelper helper) {
         BlockPos crusherPos = new BlockPos(0, 1, 0);
         helper.setBlock(crusherPos, ModBlocks.ARC_CRUSHER.get());
@@ -114,7 +114,7 @@ public final class OreGameTests {
                 .thenIdle(205)
                 .thenExecute(() -> {
                     ItemStack single = crusher.getItems().getStack(ArcCrusherBlockEntity.SLOT_OUTPUT);
-                    check(helper, single, ModItems.SILVER_DUST.get(), 2, "Arc Crusher on silver ore");
+                    check(helper, single, ModItems.SILVER_DUST.get(), 4, "Arc Crusher on silver ore");
                     ItemStack doubled = helper.getBlockEntity(centre, ArcCrushingArrayBlockEntity.class).getItems()
                             .getStack(ArcCrushingArrayBlockEntity.outputSlot(0));
                     check(helper, doubled, ModItems.SILVER_DUST.get(), 4, "Arc Crushing Array on silver ore");

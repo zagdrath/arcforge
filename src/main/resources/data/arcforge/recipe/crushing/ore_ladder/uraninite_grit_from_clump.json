@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:uraninite_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:uraninite_grit"
+  },
+  "time": 200,
+  "ore": false
+}

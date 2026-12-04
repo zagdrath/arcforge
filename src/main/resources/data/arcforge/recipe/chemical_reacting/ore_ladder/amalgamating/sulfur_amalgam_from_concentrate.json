@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "amalgamating",
+  "item_input": {
+    "ingredient": "arcforge:sulfur_concentrate",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "c:mercury",
+      "amount": 100
+    }
+  ],
+  "item_output": {
+    "id": "arcforge:sulfur_amalgam",
+    "count": 1
+  },
+  "time": 100
+}

@@ -415,7 +415,9 @@ public class ArcforgeClient {
         // The slurries share one greyscale texture, tinted per metal.
         for (OreSlurry slurry : OreSlurry.values()) {
             ModFluids.Slurry fluids = ModFluids.slurry(slurry);
-            event.register(slurryModel(slurry), fluids.source(), fluids.flowing());
+            event.register(slurryModel(slurry.tint()), fluids.source(), fluids.flowing());
+            ModFluids.Slurry dirty = ModFluids.dirtySlurry(slurry);
+            event.register(slurryModel(slurry.dirtyTint()), dirty.source(), dirty.flowing());
         }
         // The steam grades share one greyscale texture, tinted per grade.
         event.register(steamModel(SteamGrade.STEAM), ModFluids.STEAM, ModFluids.FLOWING_STEAM);
@@ -506,12 +508,12 @@ public class ArcforgeClient {
                 FluidTintSources.constant(grade.tint()));
     }
 
-    private static FluidModel.Unbaked slurryModel(OreSlurry slurry) {
+    private static FluidModel.Unbaked slurryModel(int tint) {
         return new FluidModel.Unbaked(
                 new Material(Identifier.fromNamespaceAndPath(Arcforge.MODID, "block/fluid/slurry_still")),
                 new Material(Identifier.fromNamespaceAndPath(Arcforge.MODID, "block/fluid/slurry_flow")),
                 null,
-                FluidTintSources.constant(slurry.tint()));
+                FluidTintSources.constant(tint));
     }
 
     // Fog in the colour of the liquid when the camera is inside one: dark and murky in creosote and Heavy
@@ -596,6 +598,7 @@ public class ArcforgeClient {
         event.registerFluidType(liquidFog(0xA8603C, 1.0F), ModFluids.HOT_LEAD_LITHIUM_TYPE.get());
         for (OreSlurry slurry : OreSlurry.values()) {
             event.registerFluidType(liquidFog(slurry.tint() & 0xFFFFFF, 3.0F), ModFluids.slurry(slurry).type().get());
+            event.registerFluidType(liquidFog(slurry.dirtyTint() & 0xFFFFFF, 2.0F), ModFluids.dirtySlurry(slurry).type().get());
         }
     }
 

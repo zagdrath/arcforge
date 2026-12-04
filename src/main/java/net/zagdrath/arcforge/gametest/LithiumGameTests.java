@@ -60,8 +60,8 @@ public final class LithiumGameTests {
     static void recipes(GameTestHelper helper) {
         var level = helper.getLevel();
         var ore = MachineRecipes.crushing(level, new ItemStack(ModItems.SPODUMENE_ORE.get()));
-        helper.assertTrue(ore.isPresent() && ore.get().value().ore() && ore.get().value().result().map(r -> r.count() == 2).orElse(false),
-                "Spodumene Ore doesn't crush into 2 dust (doubled in the array)");
+        helper.assertTrue(ore.isPresent() && ore.get().value().ore() && ore.get().value().result().map(r -> r.count() == 4).orElse(false),
+                "Spodumene Ore doesn't crush into 4 dust (two raw ores' worth)");
         var raw = MachineRecipes.crushing(level, new ItemStack(ModItems.RAW_SPODUMENE.get()));
         helper.assertTrue(raw.isPresent() && raw.get().value().ore(), "Raw Spodumene doesn't crush as an ore");
         var leach = MachineRecipes.chemicalReacting(level, new ChemicalReactorInput(new ItemStack(ModItems.SPODUMENE_DUST.get()),

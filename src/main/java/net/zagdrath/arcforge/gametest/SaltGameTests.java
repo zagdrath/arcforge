@@ -113,7 +113,7 @@ public final class SaltGameTests {
                 .thenSucceed();
     }
 
-    // 1 raw iron + 250 mB Hydrochloric Acid make 300 mB Iron Slurry, as Sulfuric Acid does.
+    // 1 raw iron + 250 mB Hydrochloric Acid make 500 mB Dirty Iron Slurry, as Sulfuric Acid does.
     static void hydrochloricAcidLeaches(GameTestHelper helper) {
         BlockPos pos = new BlockPos(0, 1, 0);
         helper.setBlock(pos, ModBlocks.CHEMICAL_REACTOR.get());
@@ -122,8 +122,8 @@ public final class SaltGameTests {
         CrushingGameTests.insert(reactor.getItemHandler(null), Items.RAW_IRON, 1);
         helper.assertTrue(fill(reactor.getRouter(), ModFluids.HYDROCHLORIC_ACID.get(), 250) == 250, "It refused Hydrochloric Acid");
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(reactor.getOutputTank().contains(OreSlurry.IRON.fluid())
-                        && reactor.getOutputTank().getAmount() == 300, "No Iron Slurry yet"))
+                .thenWaitUntil(() -> helper.assertTrue(reactor.getOutputTank().contains(OreSlurry.IRON.dirtyFluid())
+                        && reactor.getOutputTank().getAmount() == 500, "No Dirty Iron Slurry yet"))
                 .thenSucceed();
     }
 

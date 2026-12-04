@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "#c:raw_materials/silver",
+  "result": {
+    "count": 2,
+    "id": "arcforge:silver_dust"
+  },
+  "time": 200,
+  "ore": true
+}

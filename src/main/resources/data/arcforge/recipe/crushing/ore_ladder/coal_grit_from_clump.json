@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:coal_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:coal_grit"
+  },
+  "time": 200,
+  "ore": false
+}

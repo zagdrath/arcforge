@@ -21,6 +21,7 @@ import net.zagdrath.arcforge.client.gui.tab.ExperienceTab;
 import net.zagdrath.arcforge.client.screen.machine.MachineScreen;
 import net.zagdrath.arcforge.machine.config.SideMode;
 import net.zagdrath.arcforge.menu.multiblock.InductionFurnaceArrayMenu;
+import net.zagdrath.arcforge.registry.ModFluids;
 
 // Layout follows induction_furnace_array_gui_layout.json. All positions are relative to leftPos/topPos.
 public class InductionFurnaceArrayScreen extends MachineScreen<InductionFurnaceArrayMenu> {
@@ -41,7 +42,7 @@ public class InductionFurnaceArrayScreen extends MachineScreen<InductionFurnaceA
 
     @Override
     protected Component sideModeName(SideMode mode) {
-        return mode == SideMode.ENERGY ? sideModeName("energy_input") : super.sideModeName(mode);
+        return mode == SideMode.ENERGY ? sideModeName("energy_input") : mode == SideMode.BYPRODUCT ? sideModeName("mercury") : super.sideModeName(mode);
     }
 
     // "2" for x2, "2.5" for x2.5.
@@ -82,6 +83,9 @@ public class InductionFurnaceArrayScreen extends MachineScreen<InductionFurnaceA
             lines.add(menu.getStatus().getDescription());
             lines.add(Component.translatable("gui.arcforge.induction_array.speed_hint", speed()).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("gui.arcforge.induction_array.power_hint", menu.getPowerSaving()).withStyle(ChatFormatting.GRAY));
+            // The by-product tank has no gauge of its own here: what retorting has given back, on the read-out.
+            addFluidTooltip(lines, menu.getMercuryFluid(), ModFluids.MERCURY_TYPE.get().getDescription(), menu.getMercuryAmount(), menu.getMercuryCapacity());
+            lines.add(Component.translatable("gui.arcforge.induction_furnace.mercury_tank").withStyle(ChatFormatting.DARK_GRAY));
         } else {
             for (int lane = 0; lane < InductionFurnaceArrayBlockEntity.LANES; lane++) {
                 if (isHovering(PROGRESS_X, FIRST_PROGRESS_Y + lane * LANE_PITCH, PROGRESS_W, PROGRESS_H, mouseX, mouseY) && menu.getTotal(lane) > 0) {

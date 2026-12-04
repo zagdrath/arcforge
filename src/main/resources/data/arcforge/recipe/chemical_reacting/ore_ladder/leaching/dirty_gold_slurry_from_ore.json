@@ -1,0 +1,23 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "leaching",
+  "item_input": {
+    "ingredient": {
+      "neoforge:ingredient_type": "neoforge:difference",
+      "base": "#c:ores/gold",
+      "subtracted": "minecraft:nether_gold_ore"
+    },
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "arcforge:leaching_acids",
+      "amount": 500
+    }
+  ],
+  "fluid_output": {
+    "id": "arcforge:dirty_gold_slurry",
+    "amount": 1000
+  },
+  "time": 240
+}

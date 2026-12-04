@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:iolite_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "arcforge:iolite_dust",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:silica_dust"
+      },
+      "chance": 0.15
+    }
+  ]
+}

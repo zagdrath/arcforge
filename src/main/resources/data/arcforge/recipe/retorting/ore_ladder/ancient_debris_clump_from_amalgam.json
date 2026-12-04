@@ -1,0 +1,14 @@
+{
+  "type": "arcforge:retorting",
+  "ingredient": "arcforge:ancient_debris_amalgam",
+  "result": {
+    "id": "arcforge:ancient_debris_clump",
+    "count": 1
+  },
+  "fluid_output": {
+    "id": "arcforge:mercury",
+    "amount": 90
+  },
+  "time": 200,
+  "experience": 0.1
+}

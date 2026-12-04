@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "amalgamating",
+  "item_input": {
+    "ingredient": "#c:ores/spodumene",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "c:mercury",
+      "amount": 800
+    }
+  ],
+  "item_output": {
+    "id": "arcforge:spodumene_amalgam",
+    "count": 8
+  },
+  "time": 240
+}

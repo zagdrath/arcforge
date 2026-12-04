@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "#c:raw_materials/uranium",
+  "result": {
+    "count": 2,
+    "id": "arcforge:uraninite_dust"
+  },
+  "time": 200,
+  "ore": true
+}

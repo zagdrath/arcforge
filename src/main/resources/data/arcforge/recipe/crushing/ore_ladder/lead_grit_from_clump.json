@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:lead_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:lead_grit"
+  },
+  "time": 200,
+  "ore": false
+}

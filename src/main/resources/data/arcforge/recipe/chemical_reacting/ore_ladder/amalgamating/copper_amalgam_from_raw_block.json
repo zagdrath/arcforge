@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "amalgamating",
+  "item_input": {
+    "ingredient": "#c:storage_blocks/raw_copper",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "c:mercury",
+      "amount": 3600
+    }
+  ],
+  "item_output": {
+    "id": "arcforge:copper_amalgam",
+    "count": 36
+  },
+  "time": 1200
+}

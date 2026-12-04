@@ -1,0 +1,12 @@
+{
+  "type": "arcforge:evaporating",
+  "input": {
+    "fluid": "arcforge:nether_quartz_slurry",
+    "amount": 100
+  },
+  "item_result": {
+    "id": "arcforge:nether_quartz_concentrate"
+  },
+  "water": 60,
+  "heat": 600
+}

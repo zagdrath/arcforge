@@ -103,7 +103,10 @@ public final class ConfigMigration {
             // Gasoline balance (2.12.0): Pumpjacks twice as fast and the Catalytic Reformer twice as quick, so crude can keep
             // a big Gas Turbine Array on Gasoline (after the 2.11.0 change above, so 30 comes up too).
             new DefaultChange("multiblocks.pumpjack.pumpPerTick", 60, 120),
-            new DefaultChange("machines.chemistry.catalyticReformer.time", 40, 20));
+            new DefaultChange("machines.chemistry.catalyticReformer.time", 40, 20),
+            // Ore processing ladder (2.12.0): the Arc Crushing Array is the 2x rung and no longer doubles ores (2 would give
+            // 4 dust a raw ore, more than the 3x rung).
+            new DefaultChange("multiblocks.arcCrushingArray.oreYield", 2, 1));
 
     private ConfigMigration() {}
 

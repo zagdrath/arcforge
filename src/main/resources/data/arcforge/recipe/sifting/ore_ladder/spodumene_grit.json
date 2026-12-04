@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:spodumene_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "arcforge:spodumene_dust",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:silica_dust"
+      },
+      "chance": 0.15
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:silver_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:silver_grit"
+  },
+  "time": 200,
+  "ore": false
+}

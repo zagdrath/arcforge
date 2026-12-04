@@ -1,0 +1,50 @@
+{
+  "title": "Ore Processing",
+  "icon": "arcforge:iron_clump",
+  "items": [
+    "arcforge:arc_crusher",
+    "arcforge:sifter",
+    "arcforge:chemical_reactor",
+    "arcforge:induction_furnace",
+    "arcforge:mercury_bucket",
+    "arcforge:iron_concentrate",
+    "arcforge:iron_amalgam",
+    "arcforge:iron_clump",
+    "arcforge:iron_grit",
+    "arcforge:dirty_iron_slurry_bucket",
+    "arcforge:gold_concentrate",
+    "arcforge:gold_amalgam",
+    "arcforge:gold_clump",
+    "arcforge:gold_grit",
+    "arcforge:dirty_gold_slurry_bucket",
+    "arcforge:lead_concentrate",
+    "arcforge:lead_amalgam",
+    "arcforge:lead_clump",
+    "arcforge:lead_grit",
+    "arcforge:dirty_lead_slurry_bucket",
+    "arcforge:diamond_concentrate",
+    "arcforge:diamond_amalgam",
+    "arcforge:diamond_clump",
+    "arcforge:diamond_grit",
+    "arcforge:dirty_diamond_slurry_bucket",
+    "arcforge:redstone_concentrate",
+    "arcforge:redstone_amalgam",
+    "arcforge:redstone_clump",
+    "arcforge:redstone_grit",
+    "arcforge:dirty_redstone_slurry_bucket"
+  ],
+  "pages": [
+    {
+      "type": "text",
+      "text": "Every ore climbs the same ladder, from 1x to 5x. Each rung turns one form into the next, so a higher rung always runs through every machine below it.\n| Rung | From one raw ore | Made in |\n| 1x | 1 ingot | a furnace |\n| 2x | 2 dust | Arc Crusher |\n| 3x | 3 Clumps | Chemical Reactor, with Oxygen and heat |\n| 4x | 4 Amalgams | Chemical Reactor, with Mercury |\n| 5x | 5 Concentrates | Chemical Reactor with acid, then the Thermal Evaporator Array |\n# The forms\nConcentrate → Amalgam → Clump → Grit → the dust or gem.\n- A Concentrate dissolves in Mercury into an Amalgam.\n- An Induction Furnace (or its Array) retorts an Amalgam into a Clump.\n- The Arc Crusher crushes a Clump into Grit.\n- The Sifter sifts Grit into the dust or gem, and sometimes a byproduct.\n# What counts as one\nAn ore block counts as 2 raw ores at every rung and a raw ore block as 9, so Silk Touch is worth about what Fortune III is. Ores with no raw item (diamond, emerald, lapis, redstone, coal, Nether Quartz, Iolite, Nether Sulfur, Nether Gold and Ancient Debris) go in as the ore block and count as 1."
+    },
+    {
+      "type": "text",
+      "text": "# 2x: crushing\nThe Arc Crusher makes 2 dust from a raw ore, 4 from an ore block and 18 from a raw ore block. Gem ores give twice their drop: 2 Diamonds, 12 Lapis, 8 Redstone.\n# 3x: roasting\nRaw ore and 300 mB of Oxygen in a Chemical Reactor heated to 400°C or more (20 HU/t through its Heat faces) make 3 Clumps. Crush each into Grit and sift it.\n# 4x: amalgamating\nRaw ore and 400 mB of Mercury in the Chemical Reactor make 4 Amalgams. An Induction Furnace retorts each into a Clump and gives 90 mB of the Mercury back into its by-product tank, so a raw ore costs 40 mB of Mercury. Then as 3x."
+    },
+    {
+      "type": "text",
+      "text": "# 5x: leaching\n- Raw ore and 250 mB of Sulfuric or Hydrochloric Acid in the Chemical Reactor make 500 mB of Dirty Slurry.\n- 100 mB of Dirty Slurry and 100 mB of Water wash into 100 mB of Slurry, with a small chance of Slag.\n- The Thermal Evaporator Array crystallises every 100 mB of Slurry into a Concentrate (600 HU, 60 mB of Water back).\n- A Concentrate and 100 mB of Mercury make an Amalgam. Then as 4x.\n# Byproducts\nSifting Grit sometimes gives a second dust, more often with a better mesh: Nickel from Iron, Gold from Copper, Silver from Gold and Lead (Galena, 20%), Lead from Silver and Bismuth, Iron from Nickel and Tungsten, Cinnabar from Redstone, Sulfur from Lapis and Coal, Carbon Dust from Diamond. Each Grit's tooltip names its own."
+    }
+  ]
+}

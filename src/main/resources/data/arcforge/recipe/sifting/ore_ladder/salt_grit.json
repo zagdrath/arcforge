@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:salt_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "arcforge:salt",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:potash"
+      },
+      "chance": 0.1
+    }
+  ]
+}

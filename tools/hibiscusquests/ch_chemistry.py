@@ -20,8 +20,8 @@ ch.q("electrolyzing_array", "Electrolysis in Bulk", "electrolyzing_array_casing"
 
 ch.q("chemical_reactor", "Chemical Reactor", "chemical_reactor",
      "Hardened Alloy, glass, Hardened Fluid Tanks, nickel plates and a thermocouple: three item and three fluid inputs. "
-     "Acids, leaching and precipitating, plastics, fertilizer, lithium and every step of uranium chemistry run through it. "
-     "Its recipes are tagged general, leaching or precipitating.",
+     "Acids, the ore ladder's roasting, amalgamating, leaching and washing, plastics, fertilizer, lithium and every step of "
+     "uranium chemistry run through it.",
      [placed("chemical_reactor")], rewards=[item("hardened_fluid_tank", 1), xp(8)], frame="goal", items=["chemical_reactor"])
 
 ch.q("sulfuric_acid", "Sulfuric Acid", "sulfuric_acid_bucket",
@@ -30,15 +30,33 @@ ch.q("sulfuric_acid", "Sulfuric Acid", "sulfuric_acid_bucket",
      [produced(fluid="sulfuric_acid", icon="sulfuric_acid_bucket", label="Make Sulfuric Acid")], deps=["chemical_reactor"],
      rewards=[item("sulfur_dust", 16), xp(5)], items=["sulfuric_acid_bucket"])
 
-ch.q("leaching", "Leaching", "iron_slurry_bucket",
-     "A raw ore piece and 250 mB of acid (Sulfuric or Hydrochloric) give 300 mB of Slurry: Iron, Copper, Gold, Silver, "
-     "Nickel, Tungsten, Bismuth or Lead. Precipitate 100 mB with 100 mB of water for one dust. Three dust per raw piece, "
-     "the best yield there is.",
-     [produced(category="leaching", icon="iron_slurry_bucket", label="Leach a raw ore"),
-      produced(category="precipitating", icon="iron_dust", label="Precipitate a dust")],
+# The ore ladder (see tools/ore_ladder_gen.py): every ore's rung items, in the order of OreSlurry.
+ORES = ["iron", "copper", "gold", "silver", "nickel", "tungsten", "bismuth", "lead", "uraninite", "arcite", "ancient_debris",
+        "fluorite", "iolite", "nether_quartz", "diamond", "emerald", "lapis", "redstone", "coal", "salt", "spodumene", "sulfur"]
+
+ch.q("roasting", "Roasting", "iron_clump",
+     "The 3x rung of the ore ladder. A raw ore and 300 mB of Oxygen in a Chemical Reactor heated to 400°C make 3 Clumps. "
+     "The Arc Crusher crushes a Clump into Grit, and the Sifter sifts Grit into the dust or gem, with a chance of a "
+     "byproduct. An ore block counts as two raw ores at every rung.",
+     [produced(category="roasting", icon="iron_clump", label="Roast an ore into Clumps"),
+      have(*[ore + "_grit" for ore in ORES], label="Crush a Clump into Grit")],
+     deps=["chemical_reactor", "electrolyzer"], rewards=[item("steel_mesh", 1), xp(8)], frame="goal",
+     items=[ore + "_clump" for ore in ORES] + [ore + "_grit" for ore in ORES])
+
+ch.q("leaching", "Leaching", "dirty_iron_slurry_bucket",
+     "The top of the ore ladder. A raw ore and 250 mB of acid (Sulfuric or Hydrochloric) give 500 mB of Dirty Slurry. Wash "
+     "100 mB with 100 mB of water into Slurry, with a little Slag. It works for every ore: metals, gems and minerals.",
+     [produced(category="leaching", icon="dirty_iron_slurry_bucket", label="Leach an ore"),
+      produced(category="washing", icon="iron_slurry_bucket", label="Wash a Dirty Slurry")],
      deps=["sulfuric_acid"], rewards=[item("sulfuric_acid_bucket", 2), xp(8)], frame="goal",
-     items=["iron_slurry_bucket", "copper_slurry_bucket", "gold_slurry_bucket", "silver_slurry_bucket", "nickel_slurry_bucket",
-            "tungsten_slurry_bucket", "bismuth_slurry_bucket", "lead_slurry_bucket"])
+     items=["dirty_" + ore + "_slurry_bucket" for ore in ORES] + [ore + "_slurry_bucket" for ore in ORES])
+
+ch.q("concentrate", "Five for One", "iron_concentrate",
+     "The Thermal Evaporator Array crystallises every 100 mB of Slurry into a Concentrate: five from one raw ore. Each one "
+     "dissolves in 100 mB of Mercury into an Amalgam, retorts into a Clump, crushes into Grit and sifts into its dust or gem.",
+     [have(*[ore + "_concentrate" for ore in ORES], label="Crystallise a Concentrate")],
+     deps=["leaching", "amalgamation"], rewards=[item("mercury_bucket", 1), xp(15)], frame="challenge",
+     items=[ore + "_concentrate" for ore in ORES])
 
 ch.q("plastic", "Plastic", "plastic_sheet",
      "100 Light Oil and 50 Hydrogen (or 120 Ethylene) give two Plastic Sheets. Plastic is in the Conduit Filter, Storage "
@@ -148,10 +166,10 @@ ch.q("mercury", "Quicksilver", "mercury_bucket",
      rewards=[item("tempered_fluid_tank", 1), xp(8)], frame="goal", items=["mercury_bucket"])
 
 ch.q("amalgamation", "Amalgamation", "gold_amalgam",
-     "Raw Gold or Raw Silver dissolved in 100 mB of Mercury gives an amalgam. The Induction Furnace retorts it into 4 Dust, "
-     "one more than leaching, and gives 90 mB of the Mercury back through a By-product face.",
-     [have("gold_amalgam", "silver_amalgam", label="Make an amalgam")], deps=["mercury", "leaching"],
-     rewards=[item("minecraft:raw_gold", 8), xp(10)], frame="goal", items=["gold_amalgam", "silver_amalgam"])
+     "The 4x rung of the ore ladder. Any raw ore dissolved in 400 mB of Mercury gives 4 Amalgams. The Induction Furnace or "
+     "its Array retorts each into a Clump and gives 90 mB of the Mercury back through a By-product face.",
+     [have(*[ore + "_amalgam" for ore in ORES], label="Make an amalgam")], deps=["mercury", "roasting"],
+     rewards=[item("minecraft:raw_gold", 8), xp(10)], frame="goal", items=[ore + "_amalgam" for ore in ORES])
 
 ch.q("mercury_vapour_lamp", "Mercury Vapour Lamp", "mercury_vapour_lamp",
      "A Mercury Bucket, four Glass and four Steel Plates make four lamps: light level 15 on a floor, wall or ceiling for a "

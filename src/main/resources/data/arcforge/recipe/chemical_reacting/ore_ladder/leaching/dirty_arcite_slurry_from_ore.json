@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "leaching",
+  "item_input": {
+    "ingredient": "#c:ores/arcite",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "arcforge:leaching_acids",
+      "amount": 500
+    }
+  ],
+  "fluid_output": {
+    "id": "arcforge:dirty_arcite_slurry",
+    "amount": 1000
+  },
+  "time": 240
+}

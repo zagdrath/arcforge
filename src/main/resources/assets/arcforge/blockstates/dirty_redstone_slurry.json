@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "arcforge:block/dirty_redstone_slurry"
+    }
+  }
+}

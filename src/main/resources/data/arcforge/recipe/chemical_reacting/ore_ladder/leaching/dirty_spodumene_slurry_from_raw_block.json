@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "leaching",
+  "item_input": {
+    "ingredient": "#c:storage_blocks/raw_spodumene",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "arcforge:leaching_acids",
+      "amount": 2250
+    }
+  ],
+  "fluid_output": {
+    "id": "arcforge:dirty_spodumene_slurry",
+    "amount": 4500
+  },
+  "time": 1200
+}

@@ -1,0 +1,26 @@
+{
+  "values": [
+    "arcforge:iron_clump",
+    "arcforge:copper_clump",
+    "arcforge:gold_clump",
+    "arcforge:silver_clump",
+    "arcforge:nickel_clump",
+    "arcforge:tungsten_clump",
+    "arcforge:bismuth_clump",
+    "arcforge:lead_clump",
+    "arcforge:uraninite_clump",
+    "arcforge:arcite_clump",
+    "arcforge:ancient_debris_clump",
+    "arcforge:fluorite_clump",
+    "arcforge:iolite_clump",
+    "arcforge:nether_quartz_clump",
+    "arcforge:diamond_clump",
+    "arcforge:emerald_clump",
+    "arcforge:lapis_clump",
+    "arcforge:redstone_clump",
+    "arcforge:coal_clump",
+    "arcforge:salt_clump",
+    "arcforge:spodumene_clump",
+    "arcforge:sulfur_clump"
+  ]
+}

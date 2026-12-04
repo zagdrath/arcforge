@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:iolite_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:iolite_grit"
+  },
+  "time": 200,
+  "ore": false
+}

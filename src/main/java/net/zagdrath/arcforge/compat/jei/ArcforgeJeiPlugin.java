@@ -496,6 +496,7 @@ public class ArcforgeJeiPlugin implements IModPlugin {
                 ModBlocks.GAS_CENTRIFUGE.get());
         registration.addCraftingStation(MachineCategories.Sintering.TYPE, ModBlocks.INDUCTION_FURNACE.get(), ModBlocks.INDUCTION_FURNACE_ARRAY_CASING.get());
         registration.addCraftingStation(MachineCategories.Retorting.TYPE, ModBlocks.INDUCTION_FURNACE.get());
+        registration.addCraftingStation(MachineCategories.Retorting.TYPE, ModBlocks.INDUCTION_FURNACE_ARRAY_CASING.get());
         registration.addCraftingStation(MachineCategories.IsotopeExchanging.TYPE, ModBlocks.HEAVY_WATER_TOWER_CONTROLLER.get(),
                 ModBlocks.HEAVY_WATER_TOWER_CASING.get(), ModBlocks.EXCHANGE_TRAY.get());
         registration.addCraftingStation(MachineCategories.Fission.TYPE, ModBlocks.REACTOR_CONTROLLER.get(), ModBlocks.REACTOR_CASING.get(),

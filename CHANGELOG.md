@@ -22,7 +22,7 @@ number and date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.m
 
 ## [Unreleased]
 
-Suggested version: **2.12.0** (minor: gas caps give their gas first, from any well; Canisters as buckets and Spent Fuel Racks fed by conduits; redstone-gated Conduit Filters and the Redstone Link; plus the arrays' Energy bays keeping up with Speed upgrades and Jade showing a conduit network held back by a lower tier).
+Suggested version: **2.12.0** (minor: the ore processing ladder, 1× to 5× for every ore; gas caps give their gas first, from any well; Canisters as buckets and Spent Fuel Racks fed by conduits; redstone-gated Conduit Filters and the Redstone Link; plus the arrays' Energy bays keeping up with Speed upgrades and Jade showing a conduit network held back by a lower tier).
 
 ### Added
 
@@ -33,6 +33,27 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
   recipe comes first. A blast furnace recipe takes as long as the furnace recipe it stands in for (twice its own time).
 - **A Coal Coke Block bakes into 9 Graphite** in an Arcforge Furnace or Array lane's metal slot (1,500°C, nine times a
   Coal Coke's time).
+- **The ore processing ladder**: every ore, vanilla and Arcforge, now climbs from 1× to 5× through the same rungs, each
+  feeding the one below, so a higher rung runs every machine under it. Metals, gem ores (diamond, emerald, lapis,
+  redstone, coal, Nether Quartz, Iolite, Fluorite) and minerals (Halite, Spodumene, Nether Sulfur) all have the whole
+  ladder, as do Uraninite, Arcite, Nether Gold Ore and Ancient Debris.
+  - **2×**: the Arc Crusher makes 2 dust (or twice a gem ore's drop) from a raw ore.
+  - **3×**: roasting a raw ore with 300 mB of Oxygen in a Chemical Reactor heated to 400 °C makes 3 **Clumps**; the Arc
+    Crusher crushes a Clump into **Grit**, and the Sifter sifts Grit into the dust or gem with a chance of a byproduct
+    (Nickel from Iron, Silver from Galena and Gold, Cinnabar from Redstone, and so on; better meshes find more).
+  - **4×**: a raw ore and 400 mB of Mercury make 4 **Amalgams**; an Induction Furnace retorts each into a Clump and
+    gives 90 mB of the Mercury back.
+  - **5×**: a raw ore and 250 mB of Sulfuric or Hydrochloric Acid make 500 mB of **Dirty Slurry**; washing it with water
+    gives Slurry (and a little Slag), and the Thermal Evaporator Array crystallises every 100 mB into a
+    **Concentrate**, which dissolves in 100 mB of Mercury into an Amalgam.
+  - An ore block counts as 2 raw ores at every rung and a raw ore block as 9, so Silk Touch is worth about what
+    Fortune III is. Ores with no raw item go in as the ore block and count as 1.
+  - 86 new items (a Concentrate, Amalgam, Clump and Grit for each of the 22 ores) and 36 new fluids (a Dirty Slurry for
+    each, and a Slurry for the 14 that had none), with buckets, tags (`c:slurries/*`, `c:dirty_slurries/*`,
+    `arcforge:ore_clumps` and the like), JEI, tooltips, a Handbook page (Ore Processing) and quests for each rung.
+- **The Induction Furnace Array retorts amalgams**, as the Induction Furnace does: the Mercury collects in one
+  16,000 mB by-product tank (`multiblocks.inductionFurnaceArray.mercuryTankCapacity`), shown on the read-out and drained
+  through By-product ports.
 - **The Cryogenic Distillation Column's air intake is a switch**: a button under its feed tank. On, it distils the air
   round it when it has no feed, as before; off, it only distils its feed. A new column starts with it off; columns
   already built keep it on.
@@ -81,6 +102,16 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
   plate round its recessed door, the doors grained, and the chamber inside given a grain of its own: soot and an ash bed
   when cold, red-hot refractory under the flames when running. Each block picks one of four grain versions by its
   position, so the grain doesn't repeat block by block.
+- **Crushing ores**: the Arc Crusher now gives a clean 2× instead of 1 dust and a 25% chance of another: 2 dust from a
+  raw ore, 4 from an ore block and 18 from a raw ore block. Gem ores give twice their drop (12 Lapis, 8 Redstone, 2
+  Diamonds or Emeralds), a Coal Ore gives 2 Coal, Nether Gold Ore and Ancient Debris 2 dust and Nether Sulfur Ore 4.
+  Galena keeps its 10% chance of Silver Dust.
+- **The Arc Crushing Array no longer doubles ores** (`multiblocks.arcCrushingArray.oreYield` now defaults to 1): it's the
+  Arc Crusher's rung of the ladder, twice as fast and in three lanes, and can't skip a rung.
+- **Leaching** a raw ore now makes 500 mB of Dirty Slurry (it made 300 mB of Slurry), and covers every ore, not eight
+  metals.
+- **Amalgams** are for every ore, not Gold and Silver alone: a raw ore takes 400 mB of Mercury for 4, and retorting one
+  gives a Clump (it gave 4 Dust).
 - **The Reactor Autopilot stages the control rod banks** instead of moving them all together: the outermost bank comes
   out first and the innermost last, regulating. With every bank part way in, the fission crowded into the bottom of the
   core and the hottest fuel ran far hotter than the average, so the Autopilot backed off early for fuel temperature; a
@@ -128,8 +159,10 @@ Suggested version: **2.12.0** (minor: gas caps give their gas first, from any we
 
 ### Upgrading
 - A config file still holding the old Pumpjack rate (`pumpPerTick` 60, or 30) or reformer time (`time` 40) gets the
-  new defaults; a value you set stays.
-
+  new defaults; a value you set stays. The same goes for the Arc Crushing Array's old `oreYield` of 2: it becomes 1,
+  the ladder's 2× rung.
+- **Slurry no longer precipitates into dust**: Slurry already in tanks goes to a Thermal Evaporator Array for
+  Concentrates instead. Gold and Silver Amalgam already made retort into a Clump, which crushes and sifts into one dust.
 - A Pumpjack already pumping oil from a deposit whose gas cap still holds gas switches to the gas when this loads, and
   stops when its tank fills with gas if its Output port only feeds liquid pipes. Give it a Pressurized Conduit or a
   Flare Stack, or let a Gas Wellhead on another well empty the cap.

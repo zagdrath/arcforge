@@ -1,0 +1,26 @@
+{
+  "values": [
+    "arcforge:iron_concentrate",
+    "arcforge:copper_concentrate",
+    "arcforge:gold_concentrate",
+    "arcforge:silver_concentrate",
+    "arcforge:nickel_concentrate",
+    "arcforge:tungsten_concentrate",
+    "arcforge:bismuth_concentrate",
+    "arcforge:lead_concentrate",
+    "arcforge:uraninite_concentrate",
+    "arcforge:arcite_concentrate",
+    "arcforge:ancient_debris_concentrate",
+    "arcforge:fluorite_concentrate",
+    "arcforge:iolite_concentrate",
+    "arcforge:nether_quartz_concentrate",
+    "arcforge:diamond_concentrate",
+    "arcforge:emerald_concentrate",
+    "arcforge:lapis_concentrate",
+    "arcforge:redstone_concentrate",
+    "arcforge:coal_concentrate",
+    "arcforge:salt_concentrate",
+    "arcforge:spodumene_concentrate",
+    "arcforge:sulfur_concentrate"
+  ]
+}

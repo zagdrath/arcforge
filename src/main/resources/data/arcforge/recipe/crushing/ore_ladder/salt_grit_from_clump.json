@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "arcforge:salt_clump",
+  "result": {
+    "count": 1,
+    "id": "arcforge:salt_grit"
+  },
+  "time": 200,
+  "ore": false
+}

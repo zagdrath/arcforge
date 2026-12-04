@@ -32,6 +32,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zagdrath.arcforge.Arcforge;
 import net.zagdrath.arcforge.block.conduit.ConduitBlock;
 import net.zagdrath.arcforge.block.storage.StorageBlock;
+import net.zagdrath.arcforge.chemistry.OreForm;
 import net.zagdrath.arcforge.chemistry.OreSlurry;
 import net.zagdrath.arcforge.conduit.ConduitTier;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
@@ -342,7 +343,8 @@ public final class ModItems {
     public static final DeferredItem<Item> SYNTHETIC_QUARTZ = ITEMS.registerSimpleItem("synthetic_quartz");
     public static final DeferredItem<Item> SULFUR_DUST = ITEMS.registerSimpleItem("sulfur_dust");
     // The mercury line: vanilla Cinnabar crushed to Cinnabar Dust (roasted to Mercury, or crafted into red dye), Mercury
-    // in a bucket, and the gold and silver amalgams the Induction Furnace retorts back to dust and Mercury.
+    // in a bucket, and the gold and silver amalgams: the first two of the ore ladder's (see ORE_FORMS), which an Induction
+    // Furnace retorts into Clumps and Mercury.
     public static final DeferredItem<Item> CINNABAR_DUST = ITEMS.registerSimpleItem("cinnabar_dust");
     public static final DeferredItem<Item> GOLD_AMALGAM = ITEMS.registerSimpleItem("gold_amalgam");
     public static final DeferredItem<Item> SILVER_AMALGAM = ITEMS.registerSimpleItem("silver_amalgam");
@@ -516,17 +518,55 @@ public final class ModItems {
     public static final DeferredItem<Item> GRAPHITE_ANODE = ITEMS.registerSimpleItem("graphite_anode");
     public static final DeferredItem<Item> CELL_SEPARATOR = ITEMS.registerSimpleItem("cell_separator");
 
-    private static final Map<OreSlurry, DeferredItem<BucketItem>> SLURRY_BUCKETS = registerSlurryBuckets();
+    private static final Map<OreSlurry, DeferredItem<BucketItem>> SLURRY_BUCKETS = registerSlurryBuckets(false);
+    private static final Map<OreSlurry, DeferredItem<BucketItem>> DIRTY_SLURRY_BUCKETS = registerSlurryBuckets(true);
+    // The ore ladder's rung items (see OreForm): <material>_concentrate, _amalgam, _clump and _grit for every OreSlurry.
+    // Gold and Silver Amalgam are the mercury line's, above.
+    private static final Map<OreSlurry, Map<OreForm, DeferredItem<Item>>> ORE_FORMS = registerOreForms();
+
+    public static DeferredItem<BucketItem> dirtySlurryBucket(OreSlurry slurry) {
+        return DIRTY_SLURRY_BUCKETS.get(slurry);
+    }
+
+    public static DeferredItem<Item> oreForm(OreSlurry slurry, OreForm form) {
+        return ORE_FORMS.get(slurry).get(form);
+    }
+
+    // Every rung item, material by material, highest rung first.
+    public static List<DeferredItem<Item>> oreForms() {
+        List<DeferredItem<Item>> items = new ArrayList<>();
+        for (OreSlurry slurry : OreSlurry.values()) {
+            for (OreForm form : OreForm.values()) {
+                items.add(oreForm(slurry, form));
+            }
+        }
+        return items;
+    }
+
+    private static Map<OreSlurry, Map<OreForm, DeferredItem<Item>>> registerOreForms() {
+        Map<OreSlurry, Map<OreForm, DeferredItem<Item>>> forms = new EnumMap<>(OreSlurry.class);
+        for (OreSlurry slurry : OreSlurry.values()) {
+            Map<OreForm, DeferredItem<Item>> items = new EnumMap<>(OreForm.class);
+            for (OreForm form : OreForm.values()) {
+                items.put(form, form == OreForm.AMALGAM && slurry == OreSlurry.GOLD ? GOLD_AMALGAM
+                        : form == OreForm.AMALGAM && slurry == OreSlurry.SILVER ? SILVER_AMALGAM
+                        : ITEMS.registerSimpleItem(slurry.itemName(form)));
+            }
+            forms.put(slurry, items);
+        }
+        return forms;
+    }
 
     public static DeferredItem<BucketItem> slurryBucket(OreSlurry slurry) {
         return SLURRY_BUCKETS.get(slurry);
     }
 
-    private static Map<OreSlurry, DeferredItem<BucketItem>> registerSlurryBuckets() {
+    private static Map<OreSlurry, DeferredItem<BucketItem>> registerSlurryBuckets(boolean dirty) {
         Map<OreSlurry, DeferredItem<BucketItem>> buckets = new EnumMap<>(OreSlurry.class);
         for (OreSlurry slurry : OreSlurry.values()) {
-            buckets.put(slurry, ITEMS.registerItem(slurry.fluidName() + "_bucket",
-                    p -> new BucketItem(ModFluids.slurry(slurry).source().get(), p), p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
+            buckets.put(slurry, ITEMS.registerItem((dirty ? slurry.dirtyFluidName() : slurry.fluidName()) + "_bucket",
+                    p -> new BucketItem((dirty ? ModFluids.dirtySlurry(slurry) : ModFluids.slurry(slurry)).source().get(), p),
+                    p -> p.craftRemainder(Items.BUCKET).stacksTo(1)));
         }
         return buckets;
     }
@@ -877,6 +917,7 @@ public final class ModItems {
         buckets.add(SODIUM_SILICATE_BUCKET);
         buckets.add(TRICHLOROSILANE_BUCKET);
         for (OreSlurry slurry : OreSlurry.values()) {
+            buckets.add(dirtySlurryBucket(slurry));
             buckets.add(slurryBucket(slurry));
         }
         return buckets;

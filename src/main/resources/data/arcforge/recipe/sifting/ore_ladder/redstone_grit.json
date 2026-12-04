@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:redstone_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "minecraft:redstone",
+        "count": 4
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:cinnabar_dust"
+      },
+      "chance": 0.1
+    }
+  ]
+}

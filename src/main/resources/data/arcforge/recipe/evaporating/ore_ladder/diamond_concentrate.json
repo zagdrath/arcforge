@@ -1,0 +1,12 @@
+{
+  "type": "arcforge:evaporating",
+  "input": {
+    "fluid": "arcforge:diamond_slurry",
+    "amount": 100
+  },
+  "item_result": {
+    "id": "arcforge:diamond_concentrate"
+  },
+  "water": 60,
+  "heat": 600
+}

@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:ancient_debris_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "arcforge:ancient_debris_dust",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:gold_dust"
+      },
+      "chance": 0.1
+    }
+  ]
+}

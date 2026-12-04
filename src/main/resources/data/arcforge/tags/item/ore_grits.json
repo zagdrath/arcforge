@@ -1,0 +1,26 @@
+{
+  "values": [
+    "arcforge:iron_grit",
+    "arcforge:copper_grit",
+    "arcforge:gold_grit",
+    "arcforge:silver_grit",
+    "arcforge:nickel_grit",
+    "arcforge:tungsten_grit",
+    "arcforge:bismuth_grit",
+    "arcforge:lead_grit",
+    "arcforge:uraninite_grit",
+    "arcforge:arcite_grit",
+    "arcforge:ancient_debris_grit",
+    "arcforge:fluorite_grit",
+    "arcforge:iolite_grit",
+    "arcforge:nether_quartz_grit",
+    "arcforge:diamond_grit",
+    "arcforge:emerald_grit",
+    "arcforge:lapis_grit",
+    "arcforge:redstone_grit",
+    "arcforge:coal_grit",
+    "arcforge:salt_grit",
+    "arcforge:spodumene_grit",
+    "arcforge:sulfur_grit"
+  ]
+}

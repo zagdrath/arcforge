@@ -2520,7 +2520,7 @@ public class ArcforgeConfig {
     }
 
     static {
-        BUILDER.comment("Arc Crushing Array: 3x3x3 multiblock with three crushing lanes that doubles ores.").push("arcCrushingArray");
+        BUILDER.comment("Arc Crushing Array: 3x3x3 multiblock with three crushing lanes.").push("arcCrushingArray");
     }
 
     public static final ModConfigSpec.IntValue ARRAY_ENERGY_CAPACITY = BUILDER
@@ -2540,8 +2540,9 @@ public class ArcforgeConfig {
             .defineInRange("timeMultiplier", 0.5, 0.01, 10.0);
 
     public static final ModConfigSpec.IntValue ARRAY_ORE_YIELD = BUILDER
-            .comment("Main output multiplier for ore recipes (\"ore\": true).")
-            .defineInRange("oreYield", 2, 1, 16);
+            .comment("Main output multiplier for ore recipes (\"ore\": true). 1: the Array is the Arc Crusher's rung of the ore ladder, faster and in three lanes;",
+                    "above 1 it multiplies crushed ore, which lets it skip rungs.")
+            .defineInRange("oreYield", 1, 1, 16);
 
     static {
         BUILDER.pop();
@@ -2571,6 +2572,11 @@ public class ArcforgeConfig {
             .comment("Size in mB of the tank its smelting experience is banked in as Liquid Experience (20 mB a point), drained through",
                     "Experience faces. A full tank stops banking: the rest is held for the player taking the output, as before.")
             .defineInRange("experienceTankCapacity", 16_000, 0, 1_000_000);
+
+    public static final ModConfigSpec.IntValue INDUCTION_ARRAY_MERCURY_TANK = BUILDER
+            .comment("Size in mB of the by-product tank its three lanes retort amalgams' Mercury back into, drained through By-product",
+                    "ports. While it's full the array retorts nothing.")
+            .defineInRange("mercuryTankCapacity", 16_000, 100, 1_000_000);
 
     static {
         BUILDER.pop();

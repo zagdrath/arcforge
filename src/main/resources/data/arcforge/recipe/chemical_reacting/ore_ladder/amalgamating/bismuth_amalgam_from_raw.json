@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:chemical_reacting",
+  "category": "amalgamating",
+  "item_input": {
+    "ingredient": "#c:raw_materials/bismuth",
+    "count": 1
+  },
+  "fluid_inputs": [
+    {
+      "tag": "c:mercury",
+      "amount": 400
+    }
+  ],
+  "item_output": {
+    "id": "arcforge:bismuth_amalgam",
+    "count": 4
+  },
+  "time": 160
+}

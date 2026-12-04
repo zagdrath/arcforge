@@ -8,7 +8,6 @@ package net.zagdrath.arcforge.compat.jei;
 import java.util.List;
 import java.util.Locale;
 
-import org.jspecify.annotations.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -18,7 +17,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStackTemplate;
-import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.zagdrath.arcforge.oil.DepositKind;
 import net.zagdrath.arcforge.Arcforge;
 import net.zagdrath.arcforge.config.ArcforgeConfig;
@@ -43,7 +41,6 @@ import net.zagdrath.arcforge.recipe.DistillingRecipe;
 import net.zagdrath.arcforge.recipe.FermentingRecipe;
 import net.zagdrath.arcforge.recipe.FiberizingRecipe;
 import net.zagdrath.arcforge.recipe.InfusingRecipe;
-import net.zagdrath.arcforge.recipe.MachineRecipes;
 import net.zagdrath.arcforge.recipe.MeltingRecipe;
 import net.zagdrath.arcforge.recipe.PressingRecipe;
 import net.zagdrath.arcforge.recipe.DryingRecipe;
@@ -114,8 +111,10 @@ final class MachineCategories {
         @Override
         public void draw(RecipeHolder<CrushingRecipe> holder, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
             text(graphics, seconds(holder.value().time()), 0, 30);
-            if (holder.value().ore()) {
-                textRight(graphics, Component.translatable("jei.arcforge.crushing.ore"), 116, 30);
+            // An ore recipe, where the Array is set to multiply ores (multiblocks.arcCrushingArray.oreYield above 1).
+            int yield = ArcforgeConfig.ARRAY_ORE_YIELD.getAsInt();
+            if (holder.value().ore() && yield > 1) {
+                textRight(graphics, Component.translatable("jei.arcforge.crushing.ore", yield), 116, 30);
             }
         }
     }
@@ -1798,7 +1797,7 @@ final class MachineCategories {
             return Math.max(62, 1 + 20 * inputs + 1);
         }
 
-        // Time and FE before upgrades, the category, and for leaching what a raw ore or ore block comes to.
+        // Time and FE before upgrades, the category, and for leaching how many Concentrates the slurry comes to.
         @Override
         public void draw(RecipeHolder<ChemicalReactingRecipe> holder, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mouseX, double mouseY) {
             ChemicalReactingRecipe recipe = holder.value();
@@ -1815,34 +1814,10 @@ final class MachineCategories {
                         String.format(Locale.ROOT, "%,d", recipe.minTemperature())), 0, y);
                 y += 10;
             }
-            int[] yield = leachingYield(recipe);
-            if (yield != null) {
-                text(graphics, Component.translatable("jei.arcforge.yield", yield[0], yield[1]), 0, y);
+            // A leaching recipe: the Concentrates its Dirty Slurry comes to once washed and crystallised (100 mB each).
+            if (recipe.category().equals("leaching") && recipe.fluidOutput().isPresent()) {
+                text(graphics, Component.translatable("jei.arcforge.chemical_reacting.leaching_yield", recipe.fluidOutput().get().amount() / 100), 0, y);
             }
-        }
-
-        // For a leaching recipe of an ore the Arc Crushing Array multiplies: the dust it comes to here (its
-        // slurry over the slurry one dust takes to precipitate) and in the Array. Null otherwise (raw blocks).
-        private static int @Nullable [] leachingYield(ChemicalReactingRecipe recipe) {
-            if (recipe.itemInput().isEmpty() || recipe.fluidOutput().isEmpty()) {
-                return null;
-            }
-            var recipes = MachineRecipes.clientRecipes();
-            FluidResource slurry = FluidResource.of(recipe.fluidOutput().get());
-            var precipitating = recipes.byType(ModRecipes.CHEMICAL_REACTING.get()).stream().map(RecipeHolder::value)
-                    .filter(other -> other.itemOutput().isPresent() && other.itemInput().isEmpty())
-                    .flatMap(other -> other.fluidInputs().stream().filter(input -> input.test(slurry)))
-                    .findFirst();
-            ItemStack sample = recipe.itemInput().get().ingredient().items().findFirst().map(item -> new ItemStack(item)).orElse(ItemStack.EMPTY);
-            var crushing = recipes.byType(ModRecipes.CRUSHING.get()).stream().map(RecipeHolder::value)
-                    .filter(other -> other.ore() && other.result().isPresent() && other.ingredient().test(sample))
-                    .findFirst();
-            if (precipitating.isEmpty() || crushing.isEmpty()) {
-                return null;
-            }
-            int dust = recipe.fluidOutput().get().amount() / precipitating.get().amount();
-            int array = crushing.get().result().get().count() * ArcforgeConfig.ARRAY_ORE_YIELD.getAsInt();
-            return new int[] { dust, array };
         }
     }
 

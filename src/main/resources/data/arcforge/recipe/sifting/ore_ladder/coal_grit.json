@@ -1,0 +1,19 @@
+{
+  "type": "arcforge:sifting",
+  "ingredient": "arcforge:coal_grit",
+  "outputs": [
+    {
+      "item": {
+        "id": "minecraft:coal",
+        "count": 1
+      },
+      "chance": 1.0
+    },
+    {
+      "item": {
+        "id": "arcforge:sulfur_dust"
+      },
+      "chance": 0.1
+    }
+  ]
+}

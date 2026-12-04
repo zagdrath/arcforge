@@ -1,0 +1,10 @@
+{
+  "type": "arcforge:crushing",
+  "ingredient": "#c:ores/spodumene",
+  "result": {
+    "count": 4,
+    "id": "arcforge:spodumene_dust"
+  },
+  "time": 200,
+  "ore": true
+}
