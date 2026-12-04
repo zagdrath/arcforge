@@ -17,7 +17,7 @@
                 "**Covers:** {item:arcforge:electrolyzer}"
             ],
             x: 0d,
-            y: 2.5d,
+            y: 3.75d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["arcforge_steelmaking/hardened_alloy"],
@@ -67,7 +67,7 @@
                 "**Covers:** {item:arcforge:electrolyzing_array_casing}"
             ],
             x: 1.5d,
-            y: 2.5d,
+            y: 3.75d,
             dependencies: ["electrolyzer"],
             tasks: [
                 {
@@ -98,12 +98,12 @@
             title: "Chemical Reactor",
             icon: "arcforge:chemical_reactor",
             description: [
-                "Hardened Alloy, glass, Hardened Fluid Tanks, nickel plates and a thermocouple: three item and three fluid inputs. Acids, leaching and precipitating, plastics, fertilizer, lithium and every step of uranium chemistry run through it. Its recipes are tagged general, leaching or precipitating.",
+                "Hardened Alloy, glass, Hardened Fluid Tanks, nickel plates and a thermocouple: three item and three fluid inputs. Acids, the ore ladder's roasting, amalgamating, leaching and washing, plastics, fertilizer, lithium and every step of uranium chemistry run through it.",
                 "",
                 "**Covers:** {item:arcforge:chemical_reactor}"
             ],
             x: 0d,
-            y: 3.75d,
+            y: 5d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["arcforge_steelmaking/hardened_alloy"],
@@ -148,7 +148,7 @@
                 "**Covers:** {item:arcforge:sulfuric_acid_bucket}"
             ],
             x: 1.5d,
-            y: 5d,
+            y: 7.5d,
             dependencies: ["chemical_reactor"],
             tasks: [
                 {
@@ -176,16 +176,92 @@
             ]
         },
         {
+            id: "roasting",
+            title: "Roasting",
+            icon: "arcforge:iron_clump",
+            description: [
+                "The 3x rung of the ore ladder. A raw ore and 300 mB of Oxygen in a Chemical Reactor heated to 400°C make 3 Clumps. The Arc Crusher crushes a Clump into Grit, and the Sifter sifts Grit into the dust or gem, with a chance of a byproduct. An ore block counts as two raw ores at every rung.",
+                "",
+                "**Covers:** {item:arcforge:iron_clump}, {item:arcforge:copper_clump}, {item:arcforge:gold_clump}, {item:arcforge:silver_clump}, {item:arcforge:nickel_clump}, {item:arcforge:tungsten_clump}, {item:arcforge:bismuth_clump}, {item:arcforge:lead_clump}, {item:arcforge:uraninite_clump}, {item:arcforge:arcite_clump}, {item:arcforge:ancient_debris_clump}, {item:arcforge:fluorite_clump}, {item:arcforge:iolite_clump}, {item:arcforge:nether_quartz_clump}, {item:arcforge:diamond_clump}, {item:arcforge:emerald_clump}, {item:arcforge:lapis_clump}, {item:arcforge:redstone_clump}, {item:arcforge:coal_clump}, {item:arcforge:salt_clump}, {item:arcforge:spodumene_clump}, {item:arcforge:sulfur_clump}, {item:arcforge:iron_grit}, {item:arcforge:copper_grit}, {item:arcforge:gold_grit}, {item:arcforge:silver_grit}, {item:arcforge:nickel_grit}, {item:arcforge:tungsten_grit}, {item:arcforge:bismuth_grit}, {item:arcforge:lead_grit}, {item:arcforge:uraninite_grit}, {item:arcforge:arcite_grit}, {item:arcforge:ancient_debris_grit}, {item:arcforge:fluorite_grit}, {item:arcforge:iolite_grit}, {item:arcforge:nether_quartz_grit}, {item:arcforge:diamond_grit}, {item:arcforge:emerald_grit}, {item:arcforge:lapis_grit}, {item:arcforge:redstone_grit}, {item:arcforge:coal_grit}, {item:arcforge:salt_grit}, {item:arcforge:spodumene_grit}, {item:arcforge:sulfur_grit}"
+            ],
+            x: 1.5d,
+            y: 2.5d,
+            shape: "hexagon",
+            size: 1.5d,
+            dependencies: ["chemical_reactor", "electrolyzer"],
+            tasks: [
+                {
+                    type: "criterion",
+                    criterion: {
+                        trigger: "arcforge:machine_produced",
+                        conditions: {
+                            recipe_category: "roasting"
+                        }
+                    },
+                    title: "Roast an ore into Clumps",
+                    icon: "arcforge:iron_clump"
+                },
+                {
+                    type: "criterion",
+                    criterion: {
+                        trigger: "minecraft:inventory_changed",
+                        conditions: {
+                            items: [
+                                {
+                                    items: [
+                                        "arcforge:iron_grit",
+                                        "arcforge:copper_grit",
+                                        "arcforge:gold_grit",
+                                        "arcforge:silver_grit",
+                                        "arcforge:nickel_grit",
+                                        "arcforge:tungsten_grit",
+                                        "arcforge:bismuth_grit",
+                                        "arcforge:lead_grit",
+                                        "arcforge:uraninite_grit",
+                                        "arcforge:arcite_grit",
+                                        "arcforge:ancient_debris_grit",
+                                        "arcforge:fluorite_grit",
+                                        "arcforge:iolite_grit",
+                                        "arcforge:nether_quartz_grit",
+                                        "arcforge:diamond_grit",
+                                        "arcforge:emerald_grit",
+                                        "arcforge:lapis_grit",
+                                        "arcforge:redstone_grit",
+                                        "arcforge:coal_grit",
+                                        "arcforge:salt_grit",
+                                        "arcforge:spodumene_grit",
+                                        "arcforge:sulfur_grit"
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    title: "Crush a Clump into Grit",
+                    icon: "arcforge:iron_grit"
+                }
+            ],
+            rewards: [
+                {
+                    type: "item",
+                    item: "arcforge:steel_mesh"
+                },
+                {
+                    type: "xp_levels",
+                    levels: 8
+                }
+            ]
+        },
+        {
             id: "leaching",
             title: "Leaching",
-            icon: "arcforge:iron_slurry_bucket",
+            icon: "arcforge:dirty_iron_slurry_bucket",
             description: [
-                "A raw ore piece and 250 mB of acid (Sulfuric or Hydrochloric) give 300 mB of Slurry: Iron, Copper, Gold, Silver, Nickel, Tungsten, Bismuth or Lead. Precipitate 100 mB with 100 mB of water for one dust. Three dust per raw piece, the best yield there is.",
+                "The top of the ore ladder. A raw ore and 250 mB of acid (Sulfuric or Hydrochloric) give 500 mB of Dirty Slurry. Wash 100 mB with 100 mB of water into Slurry, with a little Slag. It works for every ore: metals, gems and minerals.",
                 "",
-                "**Covers:** {item:arcforge:iron_slurry_bucket}, {item:arcforge:copper_slurry_bucket}, {item:arcforge:gold_slurry_bucket}, {item:arcforge:silver_slurry_bucket}, {item:arcforge:nickel_slurry_bucket}, {item:arcforge:tungsten_slurry_bucket}, {item:arcforge:bismuth_slurry_bucket}, {item:arcforge:lead_slurry_bucket}"
+                "**Covers:** {item:arcforge:dirty_iron_slurry_bucket}, {item:arcforge:dirty_copper_slurry_bucket}, {item:arcforge:dirty_gold_slurry_bucket}, {item:arcforge:dirty_silver_slurry_bucket}, {item:arcforge:dirty_nickel_slurry_bucket}, {item:arcforge:dirty_tungsten_slurry_bucket}, {item:arcforge:dirty_bismuth_slurry_bucket}, {item:arcforge:dirty_lead_slurry_bucket}, {item:arcforge:dirty_uraninite_slurry_bucket}, {item:arcforge:dirty_arcite_slurry_bucket}, {item:arcforge:dirty_ancient_debris_slurry_bucket}, {item:arcforge:dirty_fluorite_slurry_bucket}, {item:arcforge:dirty_iolite_slurry_bucket}, {item:arcforge:dirty_nether_quartz_slurry_bucket}, {item:arcforge:dirty_diamond_slurry_bucket}, {item:arcforge:dirty_emerald_slurry_bucket}, {item:arcforge:dirty_lapis_slurry_bucket}, {item:arcforge:dirty_redstone_slurry_bucket}, {item:arcforge:dirty_coal_slurry_bucket}, {item:arcforge:dirty_salt_slurry_bucket}, {item:arcforge:dirty_spodumene_slurry_bucket}, {item:arcforge:dirty_sulfur_slurry_bucket}, {item:arcforge:iron_slurry_bucket}, {item:arcforge:copper_slurry_bucket}, {item:arcforge:gold_slurry_bucket}, {item:arcforge:silver_slurry_bucket}, {item:arcforge:nickel_slurry_bucket}, {item:arcforge:tungsten_slurry_bucket}, {item:arcforge:bismuth_slurry_bucket}, {item:arcforge:lead_slurry_bucket}, {item:arcforge:uraninite_slurry_bucket}, {item:arcforge:arcite_slurry_bucket}, {item:arcforge:ancient_debris_slurry_bucket}, {item:arcforge:fluorite_slurry_bucket}, {item:arcforge:iolite_slurry_bucket}, {item:arcforge:nether_quartz_slurry_bucket}, {item:arcforge:diamond_slurry_bucket}, {item:arcforge:emerald_slurry_bucket}, {item:arcforge:lapis_slurry_bucket}, {item:arcforge:redstone_slurry_bucket}, {item:arcforge:coal_slurry_bucket}, {item:arcforge:salt_slurry_bucket}, {item:arcforge:spodumene_slurry_bucket}, {item:arcforge:sulfur_slurry_bucket}"
             ],
             x: 3d,
-            y: 5d,
+            y: 10d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["sulfuric_acid"],
@@ -198,19 +274,19 @@
                             recipe_category: "leaching"
                         }
                     },
-                    title: "Leach a raw ore",
-                    icon: "arcforge:iron_slurry_bucket"
+                    title: "Leach an ore",
+                    icon: "arcforge:dirty_iron_slurry_bucket"
                 },
                 {
                     type: "criterion",
                     criterion: {
                         trigger: "arcforge:machine_produced",
                         conditions: {
-                            recipe_category: "precipitating"
+                            recipe_category: "washing"
                         }
                     },
-                    title: "Precipitate a dust",
-                    icon: "arcforge:iron_dust"
+                    title: "Wash a Dirty Slurry",
+                    icon: "arcforge:iron_slurry_bucket"
                 }
             ],
             rewards: [
@@ -226,6 +302,71 @@
             ]
         },
         {
+            id: "concentrate",
+            title: "Five for One",
+            icon: "arcforge:iron_concentrate",
+            description: [
+                "The Thermal Evaporator Array crystallises every 100 mB of Slurry into a Concentrate: five from one raw ore. Each one dissolves in 100 mB of Mercury into an Amalgam, retorts into a Clump, crushes into Grit and sifts into its dust or gem.",
+                "",
+                "**Covers:** {item:arcforge:iron_concentrate}, {item:arcforge:copper_concentrate}, {item:arcforge:gold_concentrate}, {item:arcforge:silver_concentrate}, {item:arcforge:nickel_concentrate}, {item:arcforge:tungsten_concentrate}, {item:arcforge:bismuth_concentrate}, {item:arcforge:lead_concentrate}, {item:arcforge:uraninite_concentrate}, {item:arcforge:arcite_concentrate}, {item:arcforge:ancient_debris_concentrate}, {item:arcforge:fluorite_concentrate}, {item:arcforge:iolite_concentrate}, {item:arcforge:nether_quartz_concentrate}, {item:arcforge:diamond_concentrate}, {item:arcforge:emerald_concentrate}, {item:arcforge:lapis_concentrate}, {item:arcforge:redstone_concentrate}, {item:arcforge:coal_concentrate}, {item:arcforge:salt_concentrate}, {item:arcforge:spodumene_concentrate}, {item:arcforge:sulfur_concentrate}"
+            ],
+            x: 6d,
+            y: 8.75d,
+            shape: "gear",
+            size: 1.5d,
+            dependencies: ["leaching", "amalgamation"],
+            tasks: [
+                {
+                    type: "criterion",
+                    criterion: {
+                        trigger: "minecraft:inventory_changed",
+                        conditions: {
+                            items: [
+                                {
+                                    items: [
+                                        "arcforge:iron_concentrate",
+                                        "arcforge:copper_concentrate",
+                                        "arcforge:gold_concentrate",
+                                        "arcforge:silver_concentrate",
+                                        "arcforge:nickel_concentrate",
+                                        "arcforge:tungsten_concentrate",
+                                        "arcforge:bismuth_concentrate",
+                                        "arcforge:lead_concentrate",
+                                        "arcforge:uraninite_concentrate",
+                                        "arcforge:arcite_concentrate",
+                                        "arcforge:ancient_debris_concentrate",
+                                        "arcforge:fluorite_concentrate",
+                                        "arcforge:iolite_concentrate",
+                                        "arcforge:nether_quartz_concentrate",
+                                        "arcforge:diamond_concentrate",
+                                        "arcforge:emerald_concentrate",
+                                        "arcforge:lapis_concentrate",
+                                        "arcforge:redstone_concentrate",
+                                        "arcforge:coal_concentrate",
+                                        "arcforge:salt_concentrate",
+                                        "arcforge:spodumene_concentrate",
+                                        "arcforge:sulfur_concentrate"
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    title: "Crystallise a Concentrate",
+                    icon: "arcforge:iron_concentrate"
+                }
+            ],
+            rewards: [
+                {
+                    type: "item",
+                    item: "arcforge:mercury_bucket"
+                },
+                {
+                    type: "xp_levels",
+                    levels: 15
+                }
+            ]
+        },
+        {
             id: "plastic",
             title: "Plastic",
             icon: "arcforge:plastic_sheet",
@@ -235,7 +376,7 @@
                 "**Covers:** {item:arcforge:plastic_sheet}"
             ],
             x: 1.5d,
-            y: 1.25d,
+            y: 6.25d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["chemical_reactor", "electrolyzer"],
@@ -267,7 +408,7 @@
                 "**Covers:** {item:arcforge:settings_card}, {item:arcforge:security_terminal}"
             ],
             x: 3d,
-            y: 1.25d,
+            y: 6.25d,
             dependencies: ["plastic"],
             tasks: [
                 {
@@ -308,7 +449,7 @@
                 "**Covers:** {item:arcforge:steam_cracker_casing}, {item:arcforge:steam_cracker_controller}"
             ],
             x: 3d,
-            y: 2.5d,
+            y: 7.5d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["plastic"],
@@ -345,7 +486,7 @@
                 "Ethylene also comes from Ethanol over Sulfuric Acid. 120 mB is two Plastic Sheets, and with Chlorine it's PVC."
             ],
             x: 4.5d,
-            y: 2.5d,
+            y: 7.5d,
             dependencies: ["steam_cracker"],
             tasks: [
                 {
@@ -382,7 +523,7 @@
                 "**Covers:** {item:arcforge:pvc_sheet}"
             ],
             x: 6d,
-            y: 2.5d,
+            y: 7.5d,
             dependencies: ["ethylene"],
             tasks: [
                 {
@@ -412,7 +553,7 @@
                 "**Covers:** {item:arcforge:polypropylene_sheet}"
             ],
             x: 4.5d,
-            y: 3.75d,
+            y: 8.75d,
             dependencies: ["steam_cracker"],
             tasks: [
                 {
@@ -451,7 +592,7 @@
                 "**Covers:** {item:arcforge:synthetic_rubber}"
             ],
             x: 6d,
-            y: 3.75d,
+            y: 10d,
             dependencies: ["polypropylene"],
             tasks: [
                 {
@@ -490,7 +631,7 @@
                 "**Covers:** {item:arcforge:carbon_reclaimer}"
             ],
             x: 1.5d,
-            y: 3.75d,
+            y: 5d,
             dependencies: ["electrolyzer"],
             tasks: [
                 {
@@ -527,7 +668,7 @@
                 "**Covers:** {item:arcforge:gasifier}"
             ],
             x: 1.5d,
-            y: 6.25d,
+            y: 8.75d,
             dependencies: ["chemical_reactor"],
             tasks: [
                 {
@@ -565,7 +706,7 @@
                 "**Covers:** {item:arcforge:fischer_tropsch_reactor}"
             ],
             x: 3d,
-            y: 7.5d,
+            y: 11.25d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["gasifier"],
@@ -604,7 +745,7 @@
                 "**Covers:** {item:arcforge:silica_dust}"
             ],
             x: 1.5d,
-            y: 7.5d,
+            y: 1.25d,
             dependencies: ["chemical_reactor"],
             tasks: [
                 {
@@ -634,7 +775,7 @@
                 "**Covers:** {item:arcforge:ferrosilicon}"
             ],
             x: 3d,
-            y: 10d,
+            y: 1.25d,
             dependencies: ["silica"],
             tasks: [
                 {
@@ -664,7 +805,7 @@
                 "**Covers:** {item:arcforge:sodium_silicate_bucket}, {item:arcforge:silica_gel}"
             ],
             x: 3d,
-            y: 8.75d,
+            y: 5d,
             dependencies: ["silica", "sulfuric_acid"],
             tasks: [
                 {
@@ -714,7 +855,7 @@
                 "**Covers:** {item:arcforge:silicon_carbide_blend}, {item:arcforge:silicon_carbide}, {item:arcforge:silicon_carbide_mesh}"
             ],
             x: 3d,
-            y: 11.25d,
+            y: 2.5d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["silica"],
@@ -746,7 +887,7 @@
                 "**Covers:** {item:arcforge:metallurgical_silicon}, {item:arcforge:trichlorosilane_bucket}, {item:arcforge:polysilicon}"
             ],
             x: 3d,
-            y: 6.25d,
+            y: 3.75d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["silica", "electrolyzer"],
@@ -791,7 +932,7 @@
                 "**Covers:** {item:arcforge:cinnabar_dust}"
             ],
             x: 1.5d,
-            y: 0d,
+            y: 10d,
             dependencies: ["chemical_reactor"],
             tasks: [
                 {
@@ -821,7 +962,7 @@
                 "**Covers:** {item:arcforge:mercury_bucket}"
             ],
             x: 3d,
-            y: 0d,
+            y: 8.75d,
             shape: "hexagon",
             size: 1.5d,
             dependencies: ["cinnabar", "electrolyzer"],
@@ -865,15 +1006,15 @@
             title: "Amalgamation",
             icon: "arcforge:gold_amalgam",
             description: [
-                "Raw Gold or Raw Silver dissolved in 100 mB of Mercury gives an amalgam. The Induction Furnace retorts it into 4 Dust, one more than leaching, and gives 90 mB of the Mercury back through a By-product face.",
+                "The 4x rung of the ore ladder. Any raw ore dissolved in 400 mB of Mercury gives 4 Amalgams. The Induction Furnace or its Array retorts each into a Clump and gives 90 mB of the Mercury back through a By-product face.",
                 "",
-                "**Covers:** {item:arcforge:gold_amalgam}, {item:arcforge:silver_amalgam}"
+                "**Covers:** {item:arcforge:iron_amalgam}, {item:arcforge:copper_amalgam}, {item:arcforge:gold_amalgam}, {item:arcforge:silver_amalgam}, {item:arcforge:nickel_amalgam}, {item:arcforge:tungsten_amalgam}, {item:arcforge:bismuth_amalgam}, {item:arcforge:lead_amalgam}, {item:arcforge:uraninite_amalgam}, {item:arcforge:arcite_amalgam}, {item:arcforge:ancient_debris_amalgam}, {item:arcforge:fluorite_amalgam}, {item:arcforge:iolite_amalgam}, {item:arcforge:nether_quartz_amalgam}, {item:arcforge:diamond_amalgam}, {item:arcforge:emerald_amalgam}, {item:arcforge:lapis_amalgam}, {item:arcforge:redstone_amalgam}, {item:arcforge:coal_amalgam}, {item:arcforge:salt_amalgam}, {item:arcforge:spodumene_amalgam}, {item:arcforge:sulfur_amalgam}"
             ],
             x: 4.5d,
-            y: 1.25d,
+            y: 6.25d,
             shape: "hexagon",
             size: 1.5d,
-            dependencies: ["mercury", "leaching"],
+            dependencies: ["mercury", "roasting"],
             tasks: [
                 {
                     type: "criterion",
@@ -882,13 +1023,36 @@
                         conditions: {
                             items: [
                                 {
-                                    items: ["arcforge:gold_amalgam", "arcforge:silver_amalgam"]
+                                    items: [
+                                        "arcforge:iron_amalgam",
+                                        "arcforge:copper_amalgam",
+                                        "arcforge:gold_amalgam",
+                                        "arcforge:silver_amalgam",
+                                        "arcforge:nickel_amalgam",
+                                        "arcforge:tungsten_amalgam",
+                                        "arcforge:bismuth_amalgam",
+                                        "arcforge:lead_amalgam",
+                                        "arcforge:uraninite_amalgam",
+                                        "arcforge:arcite_amalgam",
+                                        "arcforge:ancient_debris_amalgam",
+                                        "arcforge:fluorite_amalgam",
+                                        "arcforge:iolite_amalgam",
+                                        "arcforge:nether_quartz_amalgam",
+                                        "arcforge:diamond_amalgam",
+                                        "arcforge:emerald_amalgam",
+                                        "arcforge:lapis_amalgam",
+                                        "arcforge:redstone_amalgam",
+                                        "arcforge:coal_amalgam",
+                                        "arcforge:salt_amalgam",
+                                        "arcforge:spodumene_amalgam",
+                                        "arcforge:sulfur_amalgam"
+                                    ]
                                 }
                             ]
                         }
                     },
                     title: "Make an amalgam",
-                    icon: "arcforge:gold_amalgam"
+                    icon: "arcforge:iron_amalgam"
                 }
             ],
             rewards: [
@@ -913,7 +1077,7 @@
                 "**Covers:** {item:arcforge:mercury_vapour_lamp}"
             ],
             x: 4.5d,
-            y: 0d,
+            y: 10d,
             dependencies: ["mercury"],
             tasks: [
                 {
@@ -957,7 +1121,7 @@
                 "**Covers:** {item:arcforge:chemical_reactor_array_casing}"
             ],
             x: 1.5d,
-            y: 8.75d,
+            y: 0d,
             shape: "gear",
             size: 1.5d,
             dependencies: ["chemical_reactor"],
@@ -994,7 +1158,7 @@
                 "Plastic, PVC, Polypropylene and Synthetic Rubber from your own olefins, and carbon that goes round in a circle."
             ],
             x: 7.5d,
-            y: 5d,
+            y: 8.75d,
             shape: "gear",
             size: 1.5d,
             dependencies: ["pvc", "synthetic_rubber", "carbon_capture", "fischer_tropsch", "leaching"],

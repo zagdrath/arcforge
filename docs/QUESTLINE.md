@@ -239,7 +239,9 @@ The Electrolyzer and the Chemical Reactor: hydrogen and oxygen, acids and leachi
 - **Electrolysis in Bulk** `electrolyzing_array`: Form an Electrolyzing Array. After: electrolyzer. Rewards: 1× Hardened Pressurized Cylinder, 10 lvl
 - ★ **Chemical Reactor** `chemical_reactor`: Place Chemical Reactor. After: arcforge_steelmaking/hardened_alloy. Rewards: 1× Hardened Fluid Tank, 8 lvl
 - **Sulfuric Acid** `sulfuric_acid`: Make Sulfuric Acid. After: chemical_reactor. Rewards: 16× Sulfur Dust, 5 lvl
-- ★ **Leaching** `leaching`: Leach a raw ore; Precipitate a dust. After: sulfuric_acid. Rewards: 2× Sulfuric Acid Bucket, 8 lvl
+- ★ **Roasting** `roasting`: Roast an ore into Clumps; Crush a Clump into Grit. After: chemical_reactor, electrolyzer. Rewards: 1× Steel Mesh, 8 lvl
+- ★ **Leaching** `leaching`: Leach an ore; Wash a Dirty Slurry. After: sulfuric_acid. Rewards: 2× Sulfuric Acid Bucket, 8 lvl
+- ◆ **Five for One** `concentrate`: Crystallise a Concentrate. After: leaching, amalgamation. Rewards: 1× Mercury Bucket, 15 lvl
 - ★ **Plastic** `plastic`: Obtain Plastic Sheet. After: chemical_reactor, electrolyzer. Rewards: 8× Plastic Sheet, 6 lvl
 - **Cards and Keys** `settings_and_security`: Obtain Settings Card or Security Terminal. After: plastic. Rewards: 2× Settings Card, 4 lvl
 - ★ **Steam Cracker** `steam_cracker`: Crack with steam. After: plastic. Rewards: 8× Steam Cracker Casing, 8 lvl
@@ -257,7 +259,7 @@ The Electrolyzer and the Chemical Reactor: hydrogen and oxygen, acids and leachi
 - ★ **Polysilicon** `polysilicon`: Obtain Metallurgical Silicon; Deposit Polysilicon. After: silica, electrolyzer. Rewards: 2× Hydrochloric Acid Bucket, 10 lvl
 - **Cinnabar** `cinnabar`: Obtain Cinnabar Dust. After: chemical_reactor. Rewards: 16× Cinnabar, 3 lvl
 - ★ **Quicksilver** `mercury`: Roast Mercury; Collect Sulfur Dioxide. After: cinnabar, electrolyzer. Rewards: 1× Tempered Fluid Tank, 8 lvl
-- ★ **Amalgamation** `amalgamation`: Make an amalgam. After: mercury, leaching. Rewards: 8× Raw Gold, 10 lvl
+- ★ **Amalgamation** `amalgamation`: Make an amalgam. After: mercury, roasting. Rewards: 8× Raw Gold, 10 lvl
 - **Mercury Vapour Lamp** `mercury_vapour_lamp`: Place Mercury Vapour Lamp. After: mercury. Rewards: 4× Steel Plate, 4 lvl
 - ◆ **Chemical Reactor Array** `chemical_reactor_array`: Form the Chemical Reactor Array. After: chemical_reactor. Rewards: 4× Hardened Alloy, 15 lvl
 - ◆ **Petrochemist** `petrochemist`: Obtain Plastic Sheet; Obtain PVC Sheet; Obtain Polypropylene Sheet; Obtain Synthetic Rubber. After: pvc, synthetic_rubber, carbon_capture, fischer_tropsch, leaching. Rewards: 4× Arcforged Alloy, 20 lvl

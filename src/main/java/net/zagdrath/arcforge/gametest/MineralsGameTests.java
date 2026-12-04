@@ -61,6 +61,9 @@ public final class MineralsGameTests {
         helper.assertTrue(gives(deep, ModItems.TUNGSTEN_DUST.get()), "Deepslate Gravel doesn't sift into tungsten dust");
         double best = Math.max(ArcforgeConfig.SIFTER_TUNGSTEN_CHANCE.getAsDouble(), ArcforgeConfig.SIFTER_INVAR_CHANCE.getAsDouble());
         for (var holder : level.recipeAccess().recipeMap().byType(ModRecipes.SIFTING.get())) {
+            if (holder.id().identifier().getPath().startsWith("sifting/ore_ladder/")) {
+                continue; // The ore ladder's Grits: one product each by design, not a block sifted for traces.
+            }
             double metal = 0;
             for (var output : holder.value().outputs()) {
                 var id = BuiltInRegistries.ITEM.getKey(output.item().create().getItem());

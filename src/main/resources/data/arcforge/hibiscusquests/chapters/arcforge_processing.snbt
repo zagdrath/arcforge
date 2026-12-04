@@ -551,7 +551,7 @@
             title: "Three by Three",
             icon: "arcforge:arc_crushing_array_casing",
             description: [
-                "Each processing machine has a 3×3×3 array of 27 casings (the machine, Tempered Alloy and steel plates make four): the Arc Crushing Array (3 lanes, 2× speed, 60% less FE, double ore dust), Induction Furnace Array and Metal Pressing Array (each lane with its own die). Start with the crushers.",
+                "Each processing machine has a 3×3×3 array of 27 casings (the machine, Tempered Alloy and steel plates make four): the Arc Crushing Array (3 lanes, 2× speed, 60% less FE), Induction Furnace Array and Metal Pressing Array (each lane with its own die). Start with the crushers.",
                 "",
                 "**Covers:** {item:arcforge:arc_crushing_array_casing}, {item:arcforge:induction_furnace_array_casing}, {item:arcforge:metal_pressing_array_casing}"
             ],

@@ -59,6 +59,7 @@ public final class ArrayMultiblockSpecs {
                 .slot(InductionFurnaceArrayBlockEntity.inputSlot(2), SlotRole.INPUT)
                 .items(InductionFurnaceArrayBlockEntity::getItems, be -> be.getItemHandler(null))
                 .tank(SlotRole.OUTPUT, be -> be.getBank().getTank())
+                .tank(SlotRole.OUTPUT, InductionFurnaceArrayBlockEntity::getMercuryTank)
                 .progress(lanes(InductionFurnaceArrayBlockEntity.LANES, be -> lane -> be.getLane(lane).getProgress(), be -> lane -> be.getLane(lane).getTotal()))
                 .remaining(lanesRemaining(InductionFurnaceArrayBlockEntity.LANES, be -> lane -> be.getLane(lane).getProgress(), be -> lane -> be.getLane(lane).getTotal()))
                 .build());

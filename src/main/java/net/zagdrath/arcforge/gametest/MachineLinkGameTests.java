@@ -130,7 +130,7 @@ public final class MachineLinkGameTests {
         tag(helper, "dusts/iolite", ModItems.IOLITE_DUST.get());
         tag(helper, "storage_blocks/iolite", ModItems.IOLITE_BLOCK.get());
         tag(helper, "ores_in_ground/end_stone", ModItems.IOLITE_ORE.get());
-        for (String recipe : List.of("crafting/iolite_block", "crafting/iolite_crystal_from_iolite_block", "crushing/iolite_dust_from_iolite_ore",
+        for (String recipe : List.of("crafting/iolite_block", "crafting/iolite_crystal_from_iolite_block", "crushing/ore_ladder/iolite_from_ore",
                 "crushing/iolite_dust_from_iolite_crystal", "iolite_crystal_from_smelting_dust", "crafting/link_conduit", "crafting/wired_machine_link")) {
             helper.assertTrue(level.recipeAccess().recipeMap().byKey(ResourceKey.create(Registries.RECIPE,
                     Identifier.fromNamespaceAndPath(Arcforge.MODID, recipe))) != null, recipe + " didn't load");

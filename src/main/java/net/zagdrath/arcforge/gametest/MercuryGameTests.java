@@ -140,7 +140,7 @@ public final class MercuryGameTests {
         InductionFurnaceBlockEntity furnace = helper.getBlockEntity(furnacePos, InductionFurnaceBlockEntity.class);
         CrushingGameTests.charge(furnace.getEnergy(), 20_000);
         helper.startSequence()
-                .thenIdle(105)
+                .thenIdle(165) // amalgamating a raw ore takes 160 ticks
                 .thenExecute(() -> {
                     ItemStack amalgam = reactor.getItems().getStack(ChemicalReactorBlockEntity.SLOT_OUTPUT);
                     helper.assertTrue(amalgam.is(ModItems.GOLD_AMALGAM.get()) && amalgam.getCount() == 4, "The reactor made " + amalgam);
